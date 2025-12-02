@@ -2,48 +2,45 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
+/* Neumorphic Light Theme Design System */
 
 @layer base {
   :root {
-    --background: 220 25% 6%;
-    --foreground: 180 100% 95%;
+    --background: 220 20% 91%;
+    --foreground: 220 30% 15%;
 
-    --card: 220 20% 10%;
-    --card-foreground: 180 100% 95%;
+    --card: 220 20% 95%;
+    --card-foreground: 220 30% 15%;
 
-    --popover: 220 20% 10%;
-    --popover-foreground: 180 100% 95%;
+    --popover: 220 20% 95%;
+    --popover-foreground: 220 30% 15%;
 
-    --primary: 180 100% 50%;
-    --primary-foreground: 220 25% 6%;
+    --primary: 211 100% 50%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 200 100% 45%;
-    --secondary-foreground: 180 100% 95%;
+    --secondary: 220 15% 85%;
+    --secondary-foreground: 220 30% 15%;
 
-    --muted: 220 15% 15%;
-    --muted-foreground: 180 10% 60%;
+    --muted: 220 15% 80%;
+    --muted-foreground: 220 20% 40%;
 
-    --accent: 170 80% 50%;
-    --accent-foreground: 220 25% 6%;
+    --accent: 211 100% 50%;
+    --accent-foreground: 0 0% 100%;
 
     --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 220 15% 20%;
-    --input: 220 15% 20%;
-    --ring: 180 100% 50%;
+    --border: 220 15% 85%;
+    --input: 220 15% 85%;
+    --ring: 211 100% 50%;
 
-    --radius: 0.75rem;
+    --radius: 1rem;
 
-    --gradient-primary: linear-gradient(135deg, hsl(180 100% 50%) 0%, hsl(200 100% 45%) 100%);
-    --gradient-secondary: linear-gradient(135deg, hsl(220 25% 6%) 0%, hsl(220 20% 12%) 100%);
-    --gradient-accent: linear-gradient(135deg, hsl(170 80% 50%) 0%, hsl(180 100% 50%) 100%);
-    
-    --shadow-glow: 0 0 40px hsl(180 100% 50% / 0.3);
-    --shadow-card: 0 10px 30px -10px hsl(0 0% 0% / 0.5);
+    /* Neumorphic shadows */
+    --shadow-neumorphic: 8px 8px 16px rgba(163, 177, 198, 0.6), -8px -8px 16px rgba(255, 255, 255, 0.5);
+    --shadow-neumorphic-inset: inset 8px 8px 16px rgba(163, 177, 198, 0.6), inset -8px -8px 16px rgba(255, 255, 255, 0.5);
+    --shadow-neumorphic-hover: 12px 12px 24px rgba(163, 177, 198, 0.7), -12px -12px 24px rgba(255, 255, 255, 0.6);
+    --shadow-soft: 0 4px 12px rgba(163, 177, 198, 0.3);
     
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
@@ -55,6 +52,28 @@ All colors MUST be HSL.
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display;
+  }
+}
+
+@layer utilities {
+  .neumorphic {
+    box-shadow: var(--shadow-neumorphic);
+  }
+
+  .neumorphic-inset {
+    box-shadow: var(--shadow-neumorphic-inset);
+  }
+
+  .neumorphic-hover:hover {
+    box-shadow: var(--shadow-neumorphic-hover);
+  }
+
+  .shadow-soft {
+    box-shadow: var(--shadow-soft);
   }
 }
