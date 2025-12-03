@@ -1,6 +1,5 @@
 import { Mail, Globe, Linkedin } from "lucide-react";
 import { motion } from "framer-motion";
-import profilePhoto from "@/assets/profile-photo.jpg";
 import FloatingElements from "./FloatingElements";
 
 const Hero = () => {
@@ -69,30 +68,19 @@ const Hero = () => {
             </div>
           </motion.div>
 
-          {/* Right Content - Profile Photo with Floating Cards */}
+          {/* Right Content - Floating Skill Cards */}
           <motion.div
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8, delay: 0.2 }}
-            className="relative flex justify-center items-center"
+            className="relative flex justify-center items-center min-h-[300px]"
           >
-            {/* Profile Photo */}
-            <div className="relative z-10">
-              <div className="w-80 h-80 rounded-full overflow-hidden neumorphic">
-                <img
-                  src={profilePhoto}
-                  alt="Ananthu Vinod NM"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            </div>
-
             {/* Floating Skill Cards */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.5 }}
-              className="absolute -top-4 -left-8 bg-card px-6 py-3 rounded-2xl neumorphic"
+              className="absolute top-8 left-0 bg-card px-6 py-3 rounded-2xl neumorphic"
             >
               <p className="text-sm font-semibold text-primary">MERN Stack Developer</p>
             </motion.div>
@@ -101,7 +89,7 @@ const Hero = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.7 }}
-              className="absolute top-20 -right-12 bg-card px-6 py-3 rounded-2xl neumorphic"
+              className="absolute top-1/2 right-0 -translate-y-1/2 bg-card px-6 py-3 rounded-2xl neumorphic"
             >
               <p className="text-sm font-semibold text-accent">React JS Developer</p>
             </motion.div>
@@ -110,7 +98,7 @@ const Hero = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.9 }}
-              className="absolute -bottom-8 left-12 bg-card px-6 py-3 rounded-2xl neumorphic"
+              className="absolute bottom-8 left-12 bg-card px-6 py-3 rounded-2xl neumorphic"
             >
               <p className="text-sm font-semibold text-foreground">Full Stack Dev</p>
             </motion.div>

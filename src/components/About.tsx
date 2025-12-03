@@ -1,6 +1,5 @@
 import { motion } from "framer-motion";
 import { GraduationCap, Briefcase, Code2 } from "lucide-react";
-import profilePhoto from "@/assets/profile-photo.jpg";
 
 const About = () => {
   const experiences = [
@@ -43,25 +42,8 @@ const About = () => {
         </motion.div>
 
         {/* Content Grid */}
-        <div className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-12 items-start">
-          {/* Left Column - Profile Photo */}
-          <motion.div
-            initial={{ opacity: 0, x: -40 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
-            className="sticky top-24"
-          >
-            <div className="rounded-3xl overflow-hidden neumorphic">
-              <img
-                src={profilePhoto}
-                alt="Ananthu Vinod NM"
-                className="w-full h-auto object-cover"
-              />
-            </div>
-          </motion.div>
-
-          {/* Right Column - Bio & Experience */}
+        <div className="max-w-4xl mx-auto">
+          {/* Bio & Experience */}
           <motion.div
             initial={{ opacity: 0, x: 40 }}
             whileInView={{ opacity: 1, x: 0 }}
