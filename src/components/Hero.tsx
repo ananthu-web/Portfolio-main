@@ -1,6 +1,5 @@
 import { Mail, Globe, Linkedin } from "lucide-react";
 import { motion } from "framer-motion";
-import FloatingElements from "./FloatingElements";
 
 const Hero = () => {
   const scrollToSection = (id: string) => {
@@ -12,7 +11,6 @@ const Hero = () => {
 
   return (
     <section id="home" className="relative min-h-screen flex items-center justify-center pt-16 overflow-hidden">
-      <FloatingElements />
       
       <div className="container mx-auto px-4">
         <div className="grid lg:grid-cols-2 gap-12 items-center">
@@ -68,19 +66,27 @@ const Hero = () => {
             </div>
           </motion.div>
 
-          {/* Right Content - Floating Skill Cards */}
+          {/* Right Content - Floating Skill Cards with Bubbles */}
           <motion.div
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8, delay: 0.2 }}
-            className="relative flex justify-center items-center min-h-[300px]"
+            className="relative flex justify-center items-center min-h-[350px]"
           >
+            {/* Floating Bubbles in this area */}
+            <div className="absolute top-0 left-8 w-16 h-16 rounded-full bg-gradient-to-br from-primary/25 to-primary/5 neumorphic animate-float" />
+            <div className="absolute top-12 right-4 w-10 h-10 rounded-full bg-primary/20 animate-float" style={{ animationDelay: "0.5s" }} />
+            <div className="absolute bottom-0 right-12 w-20 h-20 rounded-full border-4 border-primary/20 animate-float" style={{ animationDelay: "1s" }} />
+            <div className="absolute bottom-16 left-0 w-8 h-8 rounded-full bg-accent/25 animate-float" style={{ animationDelay: "1.5s" }} />
+            <div className="absolute top-1/3 left-1/2 w-6 h-6 rounded-full bg-primary/30 animate-float" style={{ animationDelay: "2s" }} />
+            <div className="absolute top-2/3 right-1/4 w-12 h-12 rounded-full bg-gradient-to-br from-accent/20 to-accent/5 neumorphic animate-float" style={{ animationDelay: "2.5s" }} />
+
             {/* Floating Skill Cards */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.5 }}
-              className="absolute top-8 left-0 bg-card px-6 py-3 rounded-2xl neumorphic"
+              className="absolute top-8 left-16 bg-card px-6 py-3 rounded-2xl neumorphic z-10"
             >
               <p className="text-sm font-semibold text-primary">MERN Stack Developer</p>
             </motion.div>
@@ -89,7 +95,7 @@ const Hero = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.7 }}
-              className="absolute top-1/2 right-0 -translate-y-1/2 bg-card px-6 py-3 rounded-2xl neumorphic"
+              className="absolute top-1/2 right-4 -translate-y-1/2 bg-card px-6 py-3 rounded-2xl neumorphic z-10"
             >
               <p className="text-sm font-semibold text-accent">React JS Developer</p>
             </motion.div>
@@ -98,7 +104,7 @@ const Hero = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.9 }}
-              className="absolute bottom-8 left-12 bg-card px-6 py-3 rounded-2xl neumorphic"
+              className="absolute bottom-8 left-20 bg-card px-6 py-3 rounded-2xl neumorphic z-10"
             >
               <p className="text-sm font-semibold text-foreground">Full Stack Dev</p>
             </motion.div>
