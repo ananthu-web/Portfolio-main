@@ -13,8 +13,8 @@ const Portfolio = () => {
       id: 1,
       title: "Gadget Store",
       description: "A full-featured e-commerce platform built with the MERN stack. Features include user authentication, product catalog, shopping cart, and secure checkout.",
-      category: "MERN",
-      technologies: ["React", "Node.js", "Express", "MongoDB", "Tailwind CSS"],
+      category: "Backend",
+      technologies: [ "Node.js", "Express", "MongoDB", "Tailwind CSS"],
       features: [
         "User Authentication & Authorization",
         "Product Management System",
@@ -24,7 +24,7 @@ const Portfolio = () => {
       ],
       github: "https://github.com/ananthu-web",
       live: "https://gadget-store-demo.vercel.app",
-      image: "/placeholder.svg",
+      image: "/src/assets/image.png",
     },
     {
       id: 2,
@@ -41,7 +41,7 @@ const Portfolio = () => {
       ],
       github: "https://github.com/ananthu-web",
       live: "https://netflix-clone-demo.vercel.app",
-      image: "/placeholder.svg",
+      image: "hhnnns/src/assets/Screenshot 2025-12-10 at 10.04.09 AM.png",
     },
     {
       id: 3,
@@ -58,7 +58,7 @@ const Portfolio = () => {
       ],
       github: "https://github.com/ananthu-web",
       live: "https://sportspot-demo.vercel.app",
-      image: "/placeholder.svg",
+      image: "/src/assets/Screenshot 2025-12-10 at 10.04.09 AM.png",
     },
     {
       id: 4,
@@ -75,7 +75,7 @@ const Portfolio = () => {
       ],
       github: "https://github.com/ananthu-web",
       live: "https://doorstep-mechanic-demo.vercel.app",
-      image: "/placeholder.svg",
+      image: "https://www.shutterstock.com/image-illustration/coming-soon-black-color-background-600nw-2659927991.jpg",
     },
   ];
 

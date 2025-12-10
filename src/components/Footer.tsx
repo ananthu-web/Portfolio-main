@@ -11,14 +11,14 @@ const Footer = () => {
         <div className="flex flex-col md:flex-row justify-between items-center gap-6">
           <div className="text-center md:text-left">
             <p className="text-foreground font-semibold mb-1">
-              ananthu<span className="text-primary">.</span>
+              Ananthu<span className="text-primary">.</span>
             </p>
             <p className="text-sm text-muted-foreground">
               © 2024 Ananthu Vinod NM. All rights reserved.
             </p>
-            <p className="text-sm text-muted-foreground flex items-center justify-center md:justify-start gap-1 mt-1">
+            {/* <p className="text-sm text-muted-foreground flex items-center justify-center md:justify-start gap-1 mt-1">
               Built with <Heart className="w-4 h-4 text-primary fill-primary" /> using React & Tailwind CSS
-            </p>
+            </p> */}
           </div>
 
           <div className="flex items-center gap-4">

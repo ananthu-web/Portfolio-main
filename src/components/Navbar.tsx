@@ -33,7 +33,7 @@ const Navbar = () => {
             }}
             className="text-xl font-bold text-foreground"
           >
-            ananthu<span className="text-primary">.</span>
+            Ananthu<span className="text-primary">.</span>
           </a>
 
           {/* Desktop Navigation */}

@@ -118,7 +118,7 @@ const Hero = () => {
             <div>
               <p className="text-muted-foreground text-lg mb-2">Hello, I'm</p>
               <h1 className="text-6xl lg:text-7xl font-bold text-foreground mb-4">
-                ANANTHU
+                Ananthu Vinod
                 <span className="block h-2 w-48 bg-gradient-to-r from-primary to-accent rounded-full mt-2" />
               </h1>
             </div>
