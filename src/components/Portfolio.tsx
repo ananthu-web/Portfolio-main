@@ -8,22 +8,60 @@ const Portfolio = () => {
 
   const filters = ["All", "MERN", "Frontend", "Backend"];
 
-  const project = {
-    id: 1,
-    title: "Gadget Store",
-    description: "A full-featured e-commerce platform built with the MERN stack. Features include user authentication, product catalog, shopping cart, and secure checkout.",
-    category: "MERN",
-    technologies: ["React", "Node.js", "Express", "MongoDB", "Tailwind CSS"],
-    features: [
-      "User Authentication & Authorization",
-      "Product Management System",
-      "Shopping Cart Functionality",
-      "Secure Payment Integration",
-      "Admin Dashboard",
-    ],
-    github: "https://github.com/ananthu-web",
-    image: "/placeholder.svg",
-  };
+  const projects = [
+    {
+      id: 1,
+      title: "Gadget Store",
+      description: "A full-featured e-commerce platform built with the MERN stack. Features include user authentication, product catalog, shopping cart, and secure checkout.",
+      category: "MERN",
+      technologies: ["React", "Node.js", "Express", "MongoDB", "Tailwind CSS"],
+      features: [
+        "User Authentication & Authorization",
+        "Product Management System",
+        "Shopping Cart Functionality",
+        "Secure Payment Integration",
+        "Admin Dashboard",
+      ],
+      github: "https://github.com/ananthu-web",
+      image: "/placeholder.svg",
+    },
+    {
+      id: 2,
+      title: "Netflix Clone",
+      description: "A streaming platform clone replicating Netflix's UI and core functionality. Browse movies, view details, and enjoy a seamless viewing experience.",
+      category: "Frontend",
+      technologies: ["React", "Tailwind CSS", "TMDB API", "Firebase"],
+      features: [
+        "Movie & TV Show Browsing",
+        "Dynamic Content Loading",
+        "Responsive Design",
+        "User Authentication",
+        "Watchlist Feature",
+      ],
+      github: "https://github.com/ananthu-web",
+      image: "/placeholder.svg",
+    },
+    {
+      id: 3,
+      title: "SportSpot",
+      description: "A sports court booking application that allows users to find, book, and manage sports facility reservations with ease.",
+      category: "MERN",
+      technologies: ["React", "Node.js", "Express", "MongoDB", "Stripe"],
+      features: [
+        "Court Search & Filtering",
+        "Real-time Availability",
+        "Booking Management",
+        "Payment Integration",
+        "User Reviews & Ratings",
+      ],
+      github: "https://github.com/ananthu-web",
+      image: "/placeholder.svg",
+    },
+  ];
+
+  const filteredProjects = activeFilter === "All" 
+    ? projects 
+    : projects.filter(project => project.category === activeFilter);
 
   return (
     <section id="portfolio" className="py-20 bg-background relative overflow-hidden">
@@ -65,19 +103,20 @@ const Portfolio = () => {
           ))}
         </motion.div>
 
-        {/* Featured Project */}
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8, delay: 0.3 }}
-          className="max-w-6xl mx-auto"
-        >
-          <div className="grid lg:grid-cols-2 gap-12 items-center bg-card rounded-3xl p-8 lg:p-12 neumorphic">
-            {/* Project Image with Device Mockup */}
-            <div className="relative">
-              <div className="bg-gradient-to-br from-primary/20 to-accent/20 rounded-2xl p-8 neumorphic-inset">
-                <div className="bg-foreground/5 rounded-xl aspect-video flex items-center justify-center border-4 border-card shadow-soft">
+        {/* Projects Grid */}
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
+          {filteredProjects.map((project, index) => (
+            <motion.div
+              key={project.id}
+              initial={{ opacity: 0, y: 40 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, delay: index * 0.1 }}
+              className="bg-card rounded-2xl p-6 neumorphic hover:neumorphic-hover transition-all"
+            >
+              {/* Project Image */}
+              <div className="bg-gradient-to-br from-primary/20 to-accent/20 rounded-xl p-4 mb-6 neumorphic-inset">
+                <div className="bg-foreground/5 rounded-lg aspect-video flex items-center justify-center border-2 border-card">
                   <img
                     src={project.image}
                     alt={project.title}
@@ -85,91 +124,58 @@ const Portfolio = () => {
                   />
                 </div>
               </div>
-              {/* Mobile Mockup Overlay */}
-              <div className="absolute -bottom-6 -right-6 w-32 h-48 bg-card rounded-2xl p-2 neumorphic hidden lg:block">
-                <div className="w-full h-full bg-foreground/5 rounded-xl border-2 border-card" />
-              </div>
-            </div>
 
-            {/* Project Details */}
-            <div className="space-y-6">
-              <div>
-                <h3 className="text-3xl font-bold text-foreground mb-3">
-                  {project.title}
-                </h3>
-                <p className="text-muted-foreground leading-relaxed">
-                  {project.description}
-                </p>
-              </div>
+              {/* Project Details */}
+              <div className="space-y-4">
+                <div>
+                  <span className="text-xs font-medium text-primary bg-primary/10 px-3 py-1 rounded-full">
+                    {project.category}
+                  </span>
+                  <h3 className="text-xl font-bold text-foreground mt-3">
+                    {project.title}
+                  </h3>
+                  <p className="text-muted-foreground text-sm mt-2 line-clamp-2">
+                    {project.description}
+                  </p>
+                </div>
 
-              {/* Technologies */}
-              <div>
-                <h4 className="text-sm font-semibold text-foreground mb-3">
-                  Technologies Used
-                </h4>
+                {/* Technologies */}
                 <div className="flex flex-wrap gap-2">
-                  {project.technologies.map((tech) => (
+                  {project.technologies.slice(0, 3).map((tech) => (
                     <span
                       key={tech}
-                      className="px-4 py-2 bg-background rounded-full text-xs font-medium text-foreground neumorphic-inset"
+                      className="px-3 py-1 bg-background rounded-full text-xs font-medium text-foreground neumorphic-inset"
                     >
                       {tech}
                     </span>
                   ))}
+                  {project.technologies.length > 3 && (
+                    <span className="px-3 py-1 bg-background rounded-full text-xs font-medium text-muted-foreground neumorphic-inset">
+                      +{project.technologies.length - 3}
+                    </span>
+                  )}
                 </div>
-              </div>
 
-              {/* Key Features */}
-              <div>
-                <h4 className="text-sm font-semibold text-foreground mb-3">
-                  Key Features
-                </h4>
-                <ul className="space-y-2">
-                  {project.features.map((feature, index) => (
-                    <li
-                      key={index}
-                      className="flex items-start gap-2 text-sm text-muted-foreground"
-                    >
-                      <span className="text-primary mt-1">✦</span>
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Links */}
-              <div className="flex gap-4 pt-4">
+                {/* Link */}
                 <Button
                   asChild
-                  className="neumorphic hover:neumorphic-hover"
+                  size="sm"
+                  className="w-full neumorphic hover:neumorphic-hover"
                 >
                   <a
                     href={project.github}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-2"
+                    className="flex items-center justify-center gap-2"
                   >
-                    <Github size={18} />
+                    <Github size={16} />
                     View on GitHub
                   </a>
                 </Button>
               </div>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* More Projects Coming Soon */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.5 }}
-          className="text-center mt-16"
-        >
-          <p className="text-muted-foreground text-lg">
-            More amazing projects coming soon...
-          </p>
-        </motion.div>
+            </motion.div>
+          ))}
+        </div>
       </div>
     </section>
   );
