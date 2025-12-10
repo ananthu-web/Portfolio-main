@@ -23,6 +23,7 @@ const Portfolio = () => {
         "Admin Dashboard",
       ],
       github: "https://github.com/ananthu-web",
+      live: "https://gadget-store-demo.vercel.app",
       image: "/placeholder.svg",
     },
     {
@@ -39,6 +40,7 @@ const Portfolio = () => {
         "Watchlist Feature",
       ],
       github: "https://github.com/ananthu-web",
+      live: "https://netflix-clone-demo.vercel.app",
       image: "/placeholder.svg",
     },
     {
@@ -55,6 +57,7 @@ const Portfolio = () => {
         "User Reviews & Ratings",
       ],
       github: "https://github.com/ananthu-web",
+      live: "https://sportspot-demo.vercel.app",
       image: "/placeholder.svg",
     },
     {
@@ -71,6 +74,7 @@ const Portfolio = () => {
         "Service History & Invoices",
       ],
       github: "https://github.com/ananthu-web",
+      live: "https://doorstep-mechanic-demo.vercel.app",
       image: "/placeholder.svg",
     },
   ];
@@ -172,22 +176,40 @@ const Portfolio = () => {
                   )}
                 </div>
 
-                {/* Link */}
-                <Button
-                  asChild
-                  size="sm"
-                  className="w-full neumorphic hover:neumorphic-hover"
-                >
-                  <a
-                    href={project.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-2"
+                {/* Links */}
+                <div className="flex gap-3">
+                  <Button
+                    asChild
+                    size="sm"
+                    variant="outline"
+                    className="flex-1 neumorphic hover:neumorphic-hover"
                   >
-                    <Github size={16} />
-                    View on GitHub
-                  </a>
-                </Button>
+                    <a
+                      href={project.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-center gap-2"
+                    >
+                      <Github size={16} />
+                      GitHub
+                    </a>
+                  </Button>
+                  <Button
+                    asChild
+                    size="sm"
+                    className="flex-1 neumorphic hover:neumorphic-hover"
+                  >
+                    <a
+                      href={project.live}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-center gap-2"
+                    >
+                      <ExternalLink size={16} />
+                      Live Demo
+                    </a>
+                  </Button>
+                </div>
               </div>
             </motion.div>
           ))}
