@@ -108,36 +108,12 @@ const Hero = () => {
       
       <div className="container mx-auto px-4 z-20 relative">
         <div className="grid lg:grid-cols-2 gap-12 items-center">
-          {/* Left - Photo Section */}
+          {/* Left Content */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8 }}
-            className="relative flex justify-center lg:justify-start order-2 lg:order-1"
-          >
-            {/* Photo Container with floating elements around it */}
-            <div className="relative">
-              {/* Main Photo */}
-              <div className="w-72 h-72 md:w-80 md:h-80 lg:w-96 lg:h-96 rounded-full overflow-hidden neumorphic border-4 border-card relative z-10">
-                <img
-                  src="/src/assets/profile-photo.jpg"
-                  alt="Ananthu"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              
-              {/* Decorative ring */}
-              <div className="absolute inset-0 w-72 h-72 md:w-80 md:h-80 lg:w-96 lg:h-96 rounded-full border-2 border-primary/20 scale-110" />
-              <div className="absolute inset-0 w-72 h-72 md:w-80 md:h-80 lg:w-96 lg:h-96 rounded-full border border-accent/10 scale-125" />
-            </div>
-          </motion.div>
-
-          {/* Right Content */}
-          <motion.div
-            initial={{ opacity: 0, x: 50 }}
+            initial={{ opacity: 0, x: -50 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8 }}
-            className="space-y-6 order-1 lg:order-2"
+            className="space-y-6"
           >
             <div>
               <p className="text-muted-foreground text-lg mb-2">Hello, I'm</p>
@@ -183,6 +159,9 @@ const Hero = () => {
               </a>
             </div>
           </motion.div>
+
+          {/* Empty space for balance */}
+          <div className="hidden lg:block" />
         </div>
 
         {/* Scroll Indicator */}
