@@ -57,9 +57,25 @@ const Portfolio = () => {
       github: "https://github.com/ananthu-web",
       image: "/placeholder.svg",
     },
+    {
+      id: 4,
+      title: "Doorstep Mechanic",
+      description: "An on-demand mechanic booking platform that connects users with certified mechanics for doorstep vehicle services and repairs.",
+      category: "MERN",
+      technologies: ["React", "Node.js", "Express", "MongoDB", "Socket.io"],
+      features: [
+        "Real-time Mechanic Tracking",
+        "Service Booking System",
+        "In-app Chat Support",
+        "Payment Integration",
+        "Service History & Invoices",
+      ],
+      github: "https://github.com/ananthu-web",
+      image: "/placeholder.svg",
+    },
   ];
 
-  const filteredProjects = activeFilter === "All" 
+  const filteredProjects = activeFilter === "All"
     ? projects 
     : projects.filter(project => project.category === activeFilter);
 
