@@ -24,7 +24,7 @@ const Portfolio = () => {
       ],
       github: "https://github.com/ananthu-web",
       live: "https://mini-amazon-ten.vercel.app/",
-      image: "/public/image.png",
+      image: "/public/images/image.png",
     },
     {
       id: 2,
@@ -58,7 +58,7 @@ const Portfolio = () => {
       ],
       github: "https://github.com/ananthu-web",
       live: "https://sportspot-1.onrender.com",
-      image: "/src/assets/Screenshot 2025-12-10 at 10.04.09 AM.png",
+      image: "/public/images/Screenshot 2025-12-10 at 10.04.09 AM.png",
     },
     {
       id: 4,
@@ -92,7 +92,7 @@ const Portfolio = () => {
       ],
       github: "https://github.com/ananthu-web",
       live: "https://doorstep-mechanic-demo.vercel.app",
-      image: "/src/assets/image copy.png",
+      image: "/public/images/image copy.png",
     },
   ];
 
