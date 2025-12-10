@@ -57,7 +57,7 @@ const Portfolio = () => {
         "User Reviews & Ratings",
       ],
       github: "https://github.com/ananthu-web",
-      live: "https://sportspot-demo.vercel.app",
+      live: "https://sportspot-1.onrender.com",
       image: "/src/assets/Screenshot 2025-12-10 at 10.04.09 AM.png",
     },
     {
@@ -76,6 +76,23 @@ const Portfolio = () => {
       github: "https://github.com/ananthu-web",
       live: "https://doorstep-mechanic-demo.vercel.app",
       image: "https://www.shutterstock.com/image-illustration/coming-soon-black-color-background-600nw-2659927991.jpg",
+    },
+    {
+      id: 5,
+      title: "Portfolio Website",
+      description: "A personal portfolio website showcasing my skills, projects, and experience as a MERN stack developer. Designed with a modern UI to highlight my technical expertise and development journey",
+      category: "Frontend",
+      technologies: ["React", "JavaScript (ES6+)", "vite", "React Icons", "Render","Git&GitHub"],
+      features: [
+        "Responsive Design",
+        " Modern UI/UX",
+        "Smooth Navigation",
+        "Project Showcase",
+        "Reusable React Components",
+      ],
+      github: "https://github.com/ananthu-web",
+      live: "https://doorstep-mechanic-demo.vercel.app",
+      image: "/src/assets/image copy.png",
     },
   ];
 
