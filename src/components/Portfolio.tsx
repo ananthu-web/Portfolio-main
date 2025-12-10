@@ -23,7 +23,7 @@ const Portfolio = () => {
         "Admin Dashboard",
       ],
       github: "https://github.com/ananthu-web",
-      live: "https://gadget-store-demo.vercel.app",
+      live: "https://mini-amazon-ten.vercel.app/",
       image: "/src/assets/image.png",
     },
     {
