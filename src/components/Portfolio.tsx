@@ -24,7 +24,7 @@ const Portfolio = () => {
       ],
       github: "https://github.com/ananthu-web",
       live: "https://mini-amazon-ten.vercel.app/",
-      image: "/public/images/image.png",
+      image: "/images/image.png",
     },
     {
       id: 2,
