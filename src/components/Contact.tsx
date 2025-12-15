@@ -6,9 +6,11 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Mail, Phone, Linkedin, Github } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import emailjs from '@emailjs/browser';
 
 const Contact = () => {
   const ref = useRef(null);
+  const formRef = useRef<HTMLFormElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -17,15 +19,28 @@ const Contact = () => {
     e.preventDefault();
     setIsSubmitting(true);
 
-    // Simulate form submission
-    setTimeout(() => {
+    try {
+      await emailjs.sendForm(
+        'service_txte4eb',
+        'template_xh7aq3u',
+        e.currentTarget,
+        { publicKey: 'R0mwegvFWaA8mZ5ph' }
+      );
+      
       toast({
         title: "Message Sent!",
         description: "Thank you for reaching out. I'll get back to you soon!",
       });
-      setIsSubmitting(false);
       (e.target as HTMLFormElement).reset();
-    }, 1000);
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to send message. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const contactInfo = [
@@ -131,6 +146,7 @@ const Contact = () => {
                 <div>
                   <Input
                     type="text"
+                    name="user_name"
                     placeholder="Your Name"
                     required
                     className="bg-background neumorphic-inset border-0 focus:ring-2 focus:ring-primary"
@@ -140,6 +156,7 @@ const Contact = () => {
                 <div>
                   <Input
                     type="email"
+                    name="user_email"
                     placeholder="Your Email"
                     required
                     className="bg-background neumorphic-inset border-0 focus:ring-2 focus:ring-primary"
@@ -148,6 +165,7 @@ const Contact = () => {
                 
                 <div>
                   <Textarea
+                    name="message"
                     placeholder="Your Message"
                     required
                     rows={6}
