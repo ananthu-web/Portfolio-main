@@ -22,7 +22,7 @@ const Contact = () => {
     try {
       await emailjs.sendForm(
         'service_txte4eb',
-        'template_xh7aq3u',
+        'template_gj7ycu8',
         e.currentTarget,
         { publicKey: 'R0mwegvFWaA8mZ5ph' }
       );
