@@ -146,7 +146,7 @@ const Contact = () => {
                 <div>
                   <Input
                     type="text"
-                    name="user_name"
+                    name="from_name"
                     placeholder="Your Name"
                     required
                     className="bg-background neumorphic-inset border-0 focus:ring-2 focus:ring-primary"
@@ -156,7 +156,7 @@ const Contact = () => {
                 <div>
                   <Input
                     type="email"
-                    name="user_email"
+                    name="from_email"
                     placeholder="Your Email"
                     required
                     className="bg-background neumorphic-inset border-0 focus:ring-2 focus:ring-primary"
