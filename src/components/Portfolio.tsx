@@ -14,7 +14,7 @@ const Portfolio = () => {
       title: "Gadget Store",
       description: "A full-featured e-commerce platform built with the MERN stack. Features include user authentication, product catalog, shopping cart, and secure checkout.",
       category: "Backend",
-      technologies: [ "Node.js", "Express", "MongoDB", "Tailwind CSS"],
+      technologies: ["Node.js", "Express", "MongoDB", "Tailwind CSS"],
       features: [
         "User Authentication & Authorization",
         "Product Management System",
@@ -48,7 +48,7 @@ const Portfolio = () => {
       title: "Portfolio Website",
       description: "A personal portfolio website showcasing my skills, projects, and experience as a MERN stack developer. Designed with a modern UI to highlight my technical expertise and development journey",
       category: "Frontend",
-      technologies: ["React", "JavaScript (ES6+)", "vite", "React Icons", "Render","Git&GitHub"],
+      technologies: ["React", "JavaScript (ES6+)", "vite", "React Icons", "Render", "Git&GitHub"],
       features: [
         "Responsive Design",
         " Modern UI/UX",
@@ -77,9 +77,29 @@ const Portfolio = () => {
       live: "https://sportspot-1.onrender.com",
       image: "/images/Screenshot 2025-12-10 at 10.04.09 AM.png",
     },
-    
     {
       id: 5,
+      title: "Expense Tracker",
+      description: "A modern expense tracking web application that helps users manage income and expenses, analyze spending, and improve financial habits.",
+      category: "MERN",
+      technologies: ["React", "Node.js", "Express", "MongoDB", "JWT"],
+      features: [
+        "Add & Manage Expenses and Income",
+        "Monthly Expense & Income Tracking",
+        "Category-wise Expense Analysis",
+        "Dashboard with Insights",
+        "Calendar View for Daily Tracking",
+        "Dark Mode / Light Mode",
+        "Custom Categories (Other Option)",
+        "AI-like Smart Suggestions",
+      ],
+      github: "https://github.com/ananthu-web/Expense-Tracker",
+      live: "https://expense-tracker-xi-mauve-74.vercel.app/",
+      image: "/images/Screenshot 2026-04-09 at 3.46.12 PM.png",
+    },
+
+    {
+      id: 6,
       title: "Doorstep Mechanic",
       description: "An on-demand mechanic booking platform that connects users with certified mechanics for doorstep vehicle services and repairs.",
       category: "MERN",
@@ -95,11 +115,11 @@ const Portfolio = () => {
       live: "https://doorstep-mechanic-demo.vercel.app",
       image: "https://www.shutterstock.com/image-illustration/coming-soon-black-color-background-600nw-2659927991.jpg",
     },
-    
+
   ];
 
   const filteredProjects = activeFilter === "All"
-    ? projects 
+    ? projects
     : projects.filter(project => project.category === activeFilter);
 
   return (
@@ -131,11 +151,10 @@ const Portfolio = () => {
             <button
               key={filter}
               onClick={() => setActiveFilter(filter)}
-              className={`px-6 py-2 rounded-full text-sm font-medium transition-all ${
-                activeFilter === filter
+              className={`px-6 py-2 rounded-full text-sm font-medium transition-all ${activeFilter === filter
                   ? "bg-primary text-primary-foreground neumorphic"
                   : "bg-card text-muted-foreground hover:text-foreground neumorphic hover:neumorphic-hover"
-              }`}
+                }`}
             >
               {filter}
             </button>
