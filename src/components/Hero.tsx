@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Mail, Globe, Linkedin, Download, ArrowDown, Code2 } from "lucide-react";
+import { Mail, Globe, Linkedin, Download, ArrowDown } from "lucide-react";
+import HeroDeck from "./HeroDeck";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 const ROTATING_TITLES = [
@@ -24,71 +25,46 @@ const Plus = ({ className }: { className: string }) => (
   </span>
 );
 
-/* The fanned cards, left to right. x / rotate are the final resting pose. */
-const CARDS = [
-  { key: "stat", x: -270, y: 40, rotate: -28, z: 1 },
-  { key: "code", x: -140, y: 0, rotate: -14, z: 2 },
-  { key: "photo", x: 0, y: -18, rotate: 0, z: 5 },
-  { key: "obsera", x: 140, y: 0, rotate: 14, z: 3 },
-  { key: "nexus", x: 270, y: 40, rotate: 28, z: 1 },
-] as const;
-
-const CardFace = ({ kind }: { kind: (typeof CARDS)[number]["key"] }) => {
-  switch (kind) {
-    case "photo":
-      return (
-        <div className="relative w-full h-full bg-neutral-900">
-          <img
-            src="/images/profile-photo.jpg"
-            alt="Ananthu Vinod NM"
-            className="w-full h-full object-cover grayscale contrast-125"
-          />
-          <span className="absolute top-2 right-2 font-display text-[0.5rem] font-bold leading-tight text-white/80 text-right">
-            AVN
-            <br />
-            2026
-          </span>
-        </div>
-      );
-    case "code":
-      return (
-        <div className="w-full h-full bg-primary flex flex-col items-center justify-center gap-3 text-neutral-950">
-          <span className="w-1.5 h-1.5 rounded-full bg-neutral-950 absolute top-3" />
-          <Code2 className="w-16 h-16" strokeWidth={2.5} />
-          <span className="font-display text-[0.6rem] font-bold uppercase tracking-[0.25em]">Full Stack</span>
-        </div>
-      );
-    case "obsera":
-      return (
-        <div className="w-full h-full bg-neutral-100 text-neutral-950 p-3 flex flex-col">
-          <span className="text-lg leading-none self-end">✦</span>
-          <span className="mt-auto font-display text-[0.55rem] font-semibold">ERP</span>
-          <span className="font-display text-xl font-extrabold uppercase leading-none">Obsera</span>
-          <span className="mt-2 h-px bg-neutral-400" />
-          <span className="mt-1 text-[0.5rem] uppercase tracking-widest text-neutral-500">Web · Android</span>
-        </div>
-      );
-    case "nexus":
-      return (
-        <div className="w-full h-full bg-neutral-950 text-white p-3 flex flex-col border border-white/10">
-          <span className="font-display text-[0.55rem] uppercase tracking-[0.3em] text-white/60">D-AIDE</span>
-          <span className="font-display text-lg font-extrabold uppercase leading-none mt-1">Nexus</span>
-          <div className="mt-auto grid grid-cols-6 gap-0.5" aria-hidden="true">
-            {Array.from({ length: 24 }).map((_, i) => (
-              <span key={i} className={`aspect-square ${i % 5 === 0 ? "bg-primary" : "bg-white/20"}`} />
-            ))}
-          </div>
-        </div>
-      );
-    case "stat":
-      return (
-        <div className="w-full h-full bg-neutral-800 text-white p-3 flex flex-col justify-end">
-          <span className="font-display text-3xl font-extrabold leading-none text-primary">416</span>
-          <span className="text-[0.55rem] uppercase tracking-widest text-white/70 mt-1">passing tests</span>
-        </div>
-      );
-  }
-};
+/* One row of letters; each letter rides a sine wave so the word ripples.
+   The outlined row runs in the opposite phase, so the two layers cross. */
+const WaveWord = ({
+  word,
+  outline,
+  reduceMotion,
+  className = "",
+}: {
+  word: string;
+  outline?: boolean;
+  reduceMotion: boolean;
+  className?: string;
+}) => (
+  <span aria-hidden="true" className={`flex ${className}`}>
+    {word.split("").map((ch, i) => (
+      <motion.span
+        key={i}
+        className={`inline-block ${outline ? "text-transparent" : ""}`}
+        style={outline ? { WebkitTextStroke: "2px #0a0a0a" } : undefined}
+        initial={{ opacity: 0, y: outline ? "18%" : "-18%" }}
+        animate={
+          reduceMotion
+            ? { opacity: 1, y: outline ? "18%" : "-18%" }
+            : {
+                opacity: 1,
+                y: outline ? ["18%", "-18%", "18%"] : ["-18%", "18%", "-18%"],
+                scaleY: [1, 0.82, 1],
+              }
+        }
+        transition={{
+          opacity: { duration: 0.5, delay: 0.2 + i * 0.04 },
+          y: { duration: 3.2, repeat: Infinity, ease: "easeInOut", delay: i * 0.14 },
+          scaleY: { duration: 1.6, repeat: Infinity, ease: "easeInOut", delay: i * 0.14 },
+        }}
+      >
+        {ch}
+      </motion.span>
+    ))}
+  </span>
+);
 
 const Hero = () => {
   const [titleIndex, setTitleIndex] = useState(0);
@@ -164,32 +140,13 @@ const Hero = () => {
             className="absolute left-1/2 -translate-x-1/2 top-[5%] h-[30%] w-[18%] max-w-[140px] bg-primary origin-top"
           />
 
-          {/* PORTFOLIO wordmark: outlined ghost + solid, with a glitch shift */}
+          {/* PORTFOLIO wordmark: solid + outlined layers waving past each other */}
           <div className="absolute left-0 right-0 top-[13%] md:top-[12%] flex justify-center">
-            <div className="relative">
-              <motion.span
-                aria-hidden="true"
-                animate={reduceMotion ? undefined : { x: [0, -10, 6, 0], opacity: [0.9, 0.6, 0.9, 0.9] }}
-                transition={{ duration: 2.6, repeat: Infinity, repeatDelay: 1.4 }}
-                className="absolute inset-0 font-display font-extrabold uppercase text-transparent text-[10.5vw] md:text-[9vw] 2xl:text-[8.5rem] leading-none tracking-tight"
-                style={{ WebkitTextStroke: "2px #0a0a0a", y: "16%" }}
-              >
-                Portfolio
-              </motion.span>
-              <motion.h1
-                initial={{ opacity: 0, y: 20 }}
-                animate={reduceMotion ? { opacity: 1, y: 0 } : { opacity: 1, y: 0, x: [0, 4, -3, 0] }}
-                transition={{
-                  opacity: { duration: 0.6, delay: 0.3 },
-                  y: { duration: 0.6, delay: 0.3 },
-                  x: { duration: 0.3, repeat: Infinity, repeatDelay: 3.6, delay: 1.2 },
-                }}
-                className="relative font-display font-extrabold uppercase text-[10.5vw] md:text-[9vw] 2xl:text-[8.5rem] leading-none tracking-tight"
-              >
-                <span className="sr-only">Ananthu Vinod NM, </span>
-                Portfolio
-              </motion.h1>
-            </div>
+            <h1 className="relative font-display font-extrabold uppercase text-[10.5vw] md:text-[9vw] 2xl:text-[8.5rem] leading-none tracking-tight">
+              <span className="sr-only">Ananthu Vinod NM, Portfolio</span>
+              <WaveWord word="Portfolio" outline reduceMotion={!!reduceMotion} />
+              <WaveWord word="Portfolio" reduceMotion={!!reduceMotion} className="absolute inset-0" />
+            </h1>
           </div>
 
           {/* name / role captions */}
@@ -200,55 +157,11 @@ const Hero = () => {
             Full Stack Software Engineer
           </p>
 
-          {/* disc with circular text */}
-          <div
-            aria-hidden="true"
-            className="absolute left-1/2 -translate-x-1/2 bottom-[-55%] w-[620px] h-[620px] md:w-[760px] md:h-[760px] rounded-full bg-neutral-200/70 border border-neutral-400/60"
-          >
-            <motion.svg
-              viewBox="0 0 200 200"
-              className="absolute inset-0 w-full h-full text-neutral-500"
-              animate={reduceMotion ? undefined : { rotate: 360 }}
-              transition={{ duration: 60, repeat: Infinity, ease: "linear" }}
-            >
-              <defs>
-                <path id="disc-text" d="M100,100 m-82,0 a82,82 0 1,1 164,0 a82,82 0 1,1 -164,0" />
-              </defs>
-              <text fontSize="5" letterSpacing="3" fill="currentColor" className="font-display uppercase">
-                <textPath href="#disc-text">
-                  Portfolio · Portfolio · Portfolio · Portfolio · Portfolio · Portfolio · Portfolio ·
-                </textPath>
-              </text>
-            </motion.svg>
-          </div>
-          <p
-            aria-hidden="true"
-            className="absolute left-1/2 -translate-x-1/2 bottom-[6%] font-display text-xs font-extrabold uppercase text-center leading-tight z-10"
-          >
-            ▲
-            <br />
-            Me
+          {/* rotating card wheel; click a card to open it full screen */}
+          <HeroDeck />
+          <p className="hidden sm:block absolute bottom-4 left-5 md:left-10 font-display text-[0.6rem] font-bold uppercase tracking-[0.25em] text-neutral-800 z-10">
+            Tap a card
           </p>
-
-          {/* fanned cards */}
-          <div
-            aria-hidden="true"
-            className="absolute left-1/2 bottom-[17%] md:bottom-[16%] w-0 h-0 scale-[0.6] sm:scale-75 md:scale-100 origin-bottom"
-          >
-            {CARDS.map((card, i) => (
-              <motion.div
-                key={card.key}
-                initial={{ x: -72, y: 120, rotate: 0, opacity: 0 }}
-                animate={{ x: card.x - 72, y: card.y - 210, rotate: card.rotate, opacity: 1 }}
-                transition={{ duration: 0.9, delay: 0.6 + i * 0.08, ease: [0.2, 0.8, 0.2, 1] }}
-                whileHover={reduceMotion ? undefined : { y: card.y - 230, scale: 1.04 }}
-                className="absolute left-0 top-0 w-36 h-52 rounded-xl overflow-hidden shadow-[0_20px_40px_rgba(0,0,0,0.35)]"
-                style={{ zIndex: card.z }}
-              >
-                <CardFace kind={card.key} />
-              </motion.div>
-            ))}
-          </div>
         </div>
 
         {/* ── Intro text + actions (dark) ── */}
