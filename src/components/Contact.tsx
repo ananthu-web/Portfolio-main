@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Mail, Phone, Linkedin, Github } from "lucide-react";
+import { Mail, Phone, Linkedin, Github, MapPin } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import emailjs from '@emailjs/browser';
 
@@ -57,10 +57,16 @@ const Contact = () => {
       href: "tel:+919656121945",
     },
     {
+      icon: <MapPin className="w-5 h-5 text-primary" />,
+      label: "Location",
+      value: "Calicut (Kozhikode), Kerala, India",
+      href: "https://www.google.com/maps/search/?api=1&query=Calicut+Kozhikode+Kerala+India",
+    },
+    {
       icon: <Linkedin className="w-5 h-5 text-primary" />,
       label: "LinkedIn",
-      value: "Ananthu Vinod NM",
-      href: "https://www.linkedin.com/in/ananthu-vinod-nm-a35063335",
+      value: "ananthu-vinod-a35063335",
+      href: "https://www.linkedin.com/in/ananthu-vinod-a35063335",
     },
     {
       icon: <Github className="w-5 h-5 text-primary" />,

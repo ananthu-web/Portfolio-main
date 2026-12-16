@@ -1,4 +1,4 @@
-import { Github, Linkedin, Mail, Heart } from "lucide-react";
+import { Github, Linkedin, Mail } from "lucide-react";
 
 const Footer = () => {
   const scrollToTop = () => {
@@ -14,7 +14,7 @@ const Footer = () => {
               Ananthu<span className="text-primary">.</span>
             </p>
             <p className="text-sm text-muted-foreground">
-              © 2024 Ananthu Vinod NM. All rights reserved.
+              © {new Date().getFullYear()} Ananthu Vinod NM. All rights reserved.
             </p>
             {/* <p className="text-sm text-muted-foreground flex items-center justify-center md:justify-start gap-1 mt-1">
               Built with <Heart className="w-4 h-4 text-primary fill-primary" /> using React & Tailwind CSS
@@ -33,7 +33,7 @@ const Footer = () => {
                 <Github className="w-5 h-5 text-muted-foreground hover:text-primary transition-colors" />
               </a>
               <a
-                href="https://www.linkedin.com/in/ananthu-vinod-nm-a35063335"
+                href="https://www.linkedin.com/in/ananthu-vinod-a35063335"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="p-3 bg-card rounded-full neumorphic hover:neumorphic-hover transition-all"
