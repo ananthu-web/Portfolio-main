@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useState } from "react";
 import { Mail, Globe, Linkedin, Download } from "lucide-react";
 import { motion } from "framer-motion";

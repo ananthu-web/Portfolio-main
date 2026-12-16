@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { ExternalLink, Github, Lock } from "lucide-react";
@@ -87,57 +89,6 @@ const Portfolio = () => {
   ];
 
   const projects: Project[] = [
-    {
-      id: 1,
-      title: "Gadget Store",
-      description: "A full-featured e-commerce platform built with the MERN stack. Features include user authentication, product catalog, shopping cart, and secure checkout.",
-      categories: ["Backend"],
-      technologies: ["Node.js", "Express", "MongoDB", "Tailwind CSS"],
-      features: [
-        "User Authentication & Authorization",
-        "Product Management System",
-        "Shopping Cart Functionality",
-        "Secure Payment Integration",
-        "Admin Dashboard",
-      ],
-      github: "https://github.com/ananthu-web/Gadget-store.git",
-      live: "https://mini-amazon-ten.vercel.app/",
-      image: "/images/image.png",
-    },
-    {
-      id: 2,
-      title: "Netflix Clone",
-      description: "A streaming platform clone replicating Netflix's UI and core functionality. Browse movies, view details, and enjoy a seamless viewing experience.",
-      categories: ["Frontend"],
-      technologies: ["React", "React Youtube", "TMDB API", "Firebase"],
-      features: [
-        "Movie & TV Show Browsing",
-        "Dynamic Content Loading",
-        "Responsive Design",
-        "User Authentication",
-        "Watchlist Feature",
-      ],
-      github: "https://github.com/ananthu-web/Netflixclone.git",
-      live: "https://netflixclone-8iah.onrender.com",
-      image: "/images/Screenshot 2025-12-16 at 11.46.01 AM.png",
-    },
-    {
-      id: 3,
-      title: "Portfolio Website",
-      description: "A personal portfolio website showcasing my skills, projects, and experience as a full stack software engineer. Designed with a modern UI to highlight my technical expertise and development journey",
-      categories: ["Frontend"],
-      technologies: ["React", "JavaScript (ES6+)", "vite", "React Icons", "Render", "Git&GitHub"],
-      features: [
-        "Responsive Design",
-        " Modern UI/UX",
-        "Smooth Navigation",
-        "Project Showcase",
-        "Reusable React Components",
-      ],
-      github: "https://github.com/ananthu-web/Portfolio-main.git",
-      live: "https://portfolio-main-5qok.onrender.com",
-      image: "/images/image copy.png",
-    },
     {
       id: 6,
       title: "Doorstep Mechanic",

@@ -1,3 +1,5 @@
+"use client";
+
 import { motion } from "framer-motion";
 import { GraduationCap, Briefcase, Code2, Award } from "lucide-react";
 
