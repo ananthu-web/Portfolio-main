@@ -2,46 +2,42 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Neumorphic Light Theme Design System */
+/* Dark "design board" theme: near-black canvas, charcoal panels,
+   one red-orange accent, wide uppercase display type. */
 
 @layer base {
   :root {
-    --background: 220 20% 91%;
-    --foreground: 220 30% 15%;
+    --background: 0 0% 4%;
+    --foreground: 0 0% 96%;
 
-    --card: 220 20% 95%;
-    --card-foreground: 220 30% 15%;
+    --card: 0 0% 7.5%;
+    --card-foreground: 0 0% 96%;
 
-    --popover: 220 20% 95%;
-    --popover-foreground: 220 30% 15%;
+    --popover: 0 0% 7.5%;
+    --popover-foreground: 0 0% 96%;
 
-    --primary: 211 100% 50%;
-    --primary-foreground: 0 0% 100%;
+    /* #E8412B */
+    --primary: 7 80% 54%;
+    --primary-foreground: 0 0% 4%;
 
-    --secondary: 220 15% 85%;
-    --secondary-foreground: 220 30% 15%;
+    --secondary: 0 0% 12%;
+    --secondary-foreground: 0 0% 96%;
 
-    --muted: 220 15% 80%;
-    --muted-foreground: 220 20% 40%;
+    --muted: 0 0% 14%;
+    --muted-foreground: 0 0% 62%;
 
-    --accent: 211 100% 50%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 7 80% 54%;
+    --accent-foreground: 0 0% 4%;
 
-    --destructive: 0 84.2% 60.2%;
+    --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 15% 85%;
-    --input: 220 15% 85%;
-    --ring: 211 100% 50%;
+    --border: 0 0% 16%;
+    --input: 0 0% 18%;
+    --ring: 7 80% 54%;
 
-    --radius: 1rem;
+    --radius: 0.75rem;
 
-    /* Neumorphic shadows */
-    --shadow-neumorphic: 8px 8px 16px rgba(163, 177, 198, 0.6), -8px -8px 16px rgba(255, 255, 255, 0.5);
-    --shadow-neumorphic-inset: inset 8px 8px 16px rgba(163, 177, 198, 0.6), inset -8px -8px 16px rgba(255, 255, 255, 0.5);
-    --shadow-neumorphic-hover: 12px 12px 24px rgba(163, 177, 198, 0.7), -12px -12px 24px rgba(255, 255, 255, 0.6);
-    --shadow-soft: 0 4px 12px rgba(163, 177, 198, 0.3);
-    
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 }
@@ -51,29 +47,57 @@
     @apply border-border;
   }
 
+  html {
+    color-scheme: dark;
+  }
+
   body {
-    @apply bg-background text-foreground font-sans;
+    @apply bg-background text-foreground font-sans antialiased;
   }
 
   h1, h2, h3, h4, h5, h6 {
     @apply font-display;
   }
+
+  ::selection {
+    @apply bg-primary text-primary-foreground;
+  }
 }
 
 @layer utilities {
+  /* Former neumorphic utilities, now flat dark panels with hairline borders. */
   .neumorphic {
-    box-shadow: var(--shadow-neumorphic);
+    border: 1px solid hsl(var(--border));
   }
 
   .neumorphic-inset {
-    box-shadow: var(--shadow-neumorphic-inset);
+    border: 1px solid hsl(var(--border));
+    background-color: hsl(0 0% 5.5%);
+  }
+
+  .neumorphic-hover {
+    transition: border-color 0.3s ease, transform 0.3s ease;
   }
 
   .neumorphic-hover:hover {
-    box-shadow: var(--shadow-neumorphic-hover);
+    border-color: hsl(var(--primary) / 0.6);
   }
 
   .shadow-soft {
-    box-shadow: var(--shadow-soft);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  }
+
+  /* Faint wireframe grid behind boards. */
+  .bg-wireframe {
+    background-image:
+      linear-gradient(hsl(0 0% 100% / 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(0 0% 100% / 0.035) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+
+  /* Spaced grey year / meta labels. */
+  .label-spaced {
+    @apply font-display uppercase text-muted-foreground;
+    letter-spacing: 0.25em;
   }
 }

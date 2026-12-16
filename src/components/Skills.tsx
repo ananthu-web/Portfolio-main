@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { useInView } from "framer-motion";
 import { useRef } from "react";
+import { SectionHeading } from "./BoardElements";
 import { Database, Server, Globe, Code2, Layers, Smartphone, Plug, Cloud, FlaskConical } from "lucide-react";
 
 const Skills = () => {
@@ -13,55 +14,46 @@ const Skills = () => {
     {
       icon: Code2,
       name: "Languages",
-      color: "from-primary to-secondary",
       items: ["JavaScript (ES6+)", "TypeScript", "SQL", "HTML5", "CSS3"],
     },
     {
       icon: Globe,
       name: "Frontend",
-      color: "from-secondary to-accent",
       items: ["Next.js", "React", "Tailwind CSS", "shadcn/ui", "TanStack Query/Table", "React Hook Form", "Zustand", "Framer Motion", "GSAP", "Recharts"],
     },
     {
       icon: Smartphone,
       name: "Mobile",
-      color: "from-accent to-primary",
       items: ["React Native (Expo)", "NativeWind", "Reanimated", "Firebase Cloud Messaging"],
     },
     {
       icon: Server,
       name: "Backend",
-      color: "from-primary to-accent",
       items: ["Node.js", "Express", "REST APIs", "Zod", "BullMQ", "Socket.IO", "JWT", "Redis sessions", "Helmet", "Rate limiting"],
     },
     {
       icon: Database,
       name: "Databases",
-      color: "from-secondary to-primary",
       items: ["PostgreSQL", "Drizzle ORM", "MongoDB (Mongoose, Atlas)", "Redis"],
     },
     {
       icon: Plug,
       name: "Integrations",
-      color: "from-accent to-secondary",
       items: ["Razorpay", "PaddleOCR", "Tesseract.js", "AWS S3 / Backblaze B2", "ExcelJS", "PDFKit"],
     },
     {
       icon: Cloud,
       name: "DevOps",
-      color: "from-primary to-secondary",
       items: ["Ubuntu Linux VPS", "SSH", "Nginx", "PM2", "Let's Encrypt SSL", "Vercel", "Render", "Google Play Console", "Git", "GitHub"],
     },
     {
       icon: FlaskConical,
       name: "Testing",
-      color: "from-secondary to-accent",
       items: ["Vitest", "Supertest", "Playwright"],
     },
     {
       icon: Layers,
       name: "Concepts",
-      color: "from-accent to-primary",
       items: ["System Design", "RBAC", "Double-Entry Accounting", "Data Migration", "Idempotency", "Offline-First Sync", "Audit Logging", "API Security"],
     },
   ];
@@ -86,20 +78,16 @@ const Skills = () => {
   };
 
   return (
-    <section id="skills" className="py-20 relative overflow-hidden">
-      <div className="absolute inset-0 bg-gradient-to-b from-card/30 to-background" />
-      
+    <section id="skills" className="py-24 relative overflow-hidden">
       <div className="container mx-auto px-4 relative z-10" ref={ref}>
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6 }}
-          className="text-center mb-16"
+          className="mb-14 space-y-4"
         >
-          <h2 className="text-4xl md:text-5xl font-display font-bold mb-4">
-            Technical <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">Skills</span>
-          </h2>
-          <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+          <SectionHeading>Skills</SectionHeading>
+          <p className="text-muted-foreground text-lg max-w-2xl">
             The tools I use to design, build, test and ship production systems
           </p>
         </motion.div>
@@ -108,56 +96,49 @@ const Skills = () => {
           variants={containerVariants}
           initial="hidden"
           animate={isInView ? "visible" : "hidden"}
-          className="grid md:grid-cols-2 lg:grid-cols-3 gap-6"
+          className="grid md:grid-cols-2 lg:grid-cols-3 border-t border-l border-border"
         >
           {skillGroups.map((group) => (
             <motion.div
               key={group.name}
               variants={itemVariants}
-              className="group relative bg-card/50 backdrop-blur-sm border border-border rounded-2xl p-6 hover:border-primary/50 transition-all overflow-hidden"
+              className="group p-7 border-r border-b border-border hover:bg-card transition-colors"
             >
-              {/* Glow Effect on Hover */}
-              <div className={`absolute inset-0 bg-gradient-to-br ${group.color} opacity-0 group-hover:opacity-10 transition-opacity`} />
-
-              <div className="relative z-10">
-                <div className="flex items-center gap-4 mb-4">
-                  <div className={`p-3 bg-gradient-to-br ${group.color} rounded-lg`}>
-                    <group.icon className="w-6 h-6 text-primary-foreground" />
-                  </div>
-                  <h3 className="text-xl font-display font-semibold text-foreground">{group.name}</h3>
+              <div className="flex items-center gap-4 mb-5">
+                <div className="p-2.5 bg-foreground rounded-lg group-hover:bg-primary transition-colors">
+                  <group.icon className="w-5 h-5 text-background" aria-hidden="true" />
                 </div>
-
-                <ul className="flex flex-wrap gap-2">
-                  {group.items.map((item) => (
-                    <li
-                      key={item}
-                      className="px-3 py-1 bg-primary/10 border border-primary/20 rounded-full text-sm text-foreground hover:bg-primary/20 hover:border-primary/40 transition-all cursor-default"
-                    >
-                      {item}
-                    </li>
-                  ))}
-                </ul>
+                <h3 className="font-display text-base font-bold uppercase tracking-wider text-foreground">
+                  {group.name}
+                </h3>
               </div>
+
+              <ul className="flex flex-wrap gap-x-5 gap-y-2.5">
+                {group.items.map((item) => (
+                  <li key={item} className="text-sm text-foreground/85">
+                    {item}
+                  </li>
+                ))}
+              </ul>
             </motion.div>
           ))}
         </motion.div>
 
-        {/* Soft Skills */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6, delay: 0.4 }}
-          className="mt-12 text-center"
+          className="mt-16 space-y-6"
         >
-          <h3 className="text-2xl font-display font-semibold mb-6 text-foreground">Additional Strengths</h3>
-          <div className="flex flex-wrap justify-center gap-3">
+          <SectionHeading as="h3" size="md">Additional Strengths</SectionHeading>
+          <div className="flex flex-wrap gap-3">
             {["Problem Solving", "Teamwork", "Adaptability", "Communication", "Strategic Thinking"].map((skill, index) => (
               <motion.span
-                key={index}
-                initial={{ opacity: 0, scale: 0.8 }}
+                key={skill}
+                initial={{ opacity: 0, scale: 0.9 }}
                 animate={isInView ? { opacity: 1, scale: 1 } : {}}
-                transition={{ duration: 0.3, delay: 0.5 + index * 0.1 }}
-                className="px-6 py-3 bg-primary/10 border border-primary/20 rounded-full text-foreground font-medium hover:bg-primary/20 hover:border-primary/40 transition-all cursor-default"
+                transition={{ duration: 0.3, delay: 0.5 + index * 0.08 }}
+                className="px-5 py-2 border-2 border-foreground/80 rounded-full font-display text-xs font-bold uppercase tracking-[0.15em] hover:border-primary hover:text-primary transition-colors cursor-default"
               >
                 {skill}
               </motion.span>

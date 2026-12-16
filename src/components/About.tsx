@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { GraduationCap, Briefcase, Code2, Award } from "lucide-react";
+import { Connector, PillTag, SectionHeading } from "./BoardElements";
 
 const About = () => {
   const experience = {
@@ -69,106 +69,99 @@ const About = () => {
   ];
 
   return (
-    <section id="about" className="py-20 bg-background relative overflow-hidden">
+    <section id="about" className="py-24 relative overflow-hidden">
       <div className="container mx-auto px-4">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
-        >
-          <h2 className="text-5xl lg:text-6xl font-display text-foreground mb-4 flex items-center justify-center gap-4">
-            <span className="text-primary">✦</span>
-            ABOUT ME
-            <span className="text-primary">✦</span>
-          </h2>
-        </motion.div>
-
-        {/* Content Grid */}
-        <div className="max-w-4xl mx-auto">
-          {/* Bio & Experience */}
+        <div className="grid lg:grid-cols-2 rounded-3xl overflow-hidden border border-border">
+          {/* Left panel */}
           <motion.div
-            initial={{ opacity: 0, x: 40 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
-            className="space-y-12"
+            transition={{ duration: 0.7 }}
+            className="relative p-8 md:p-12 bg-card bg-wireframe space-y-14"
           >
-            {/* Bio Section */}
-            <div className="bg-card rounded-3xl p-8 neumorphic">
-              <div className="flex items-center gap-3 mb-4">
-                <Code2 className="w-6 h-6 text-primary" />
-                <h3 className="text-2xl font-bold text-foreground">BIO</h3>
-              </div>
+            <div className="space-y-6">
+              <SectionHeading>About Me</SectionHeading>
+              <PillTag>Bio</PillTag>
+              <p className="text-foreground/90 leading-relaxed">
+                I'm a <strong className="text-foreground">Full Stack Software Engineer</strong> who builds and runs production ERP systems end to end. I co-architected D-AIDE Nexus and single-handedly built Obsera, two enterprise ERPs that manage 8,000+ students with their admissions, documents, payments and EMIs.
+              </p>
               <p className="text-muted-foreground leading-relaxed">
-                I'm a Full Stack Software Engineer who builds and runs production ERP systems end to end. I co-architected D-AIDE Nexus and single-handedly built Obsera, two enterprise ERPs that manage 8,000+ students with their admissions, documents, payments and EMIs. I'm strong in payments and reconciliation, double-entry accounting, OCR, background jobs, data migration and VPS deployment, backed by 416 passing API tests. Outside code I enjoy sports and investing, which keep me thinking strategically.
+                I'm strong in payments and reconciliation, double-entry accounting, OCR, background jobs, data migration and VPS deployment, backed by 416 passing API tests. Outside code I enjoy sports and investing, which keep me thinking strategically.
               </p>
             </div>
 
-            {/* Education Section */}
-            <div className="bg-card rounded-3xl p-8 neumorphic">
-              <div className="flex items-center gap-3 mb-4">
-                <GraduationCap className="w-6 h-6 text-primary" />
-                <h3 className="text-2xl font-bold text-foreground">EDUCATION</h3>
-              </div>
-              <div className="space-y-5">
+            <div className="space-y-6">
+              <SectionHeading as="h3" size="md">Education</SectionHeading>
+              <ul className="space-y-6">
                 {education.map((item) => (
-                  <div key={item.title}>
-                    <p className="text-sm text-primary font-semibold">{item.period}</p>
+                  <li key={item.title}>
+                    <p className="label-spaced text-xs mb-1.5">· {item.period}</p>
                     <p className="font-semibold text-foreground">{item.title}</p>
                     <p className="text-sm text-muted-foreground">{item.place}</p>
-                  </div>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
 
-            {/* Certifications Section */}
-            <div className="bg-card rounded-3xl p-8 neumorphic">
-              <div className="flex items-center gap-3 mb-4">
-                <Award className="w-6 h-6 text-primary" />
-                <h3 className="text-2xl font-bold text-foreground">CERTIFICATIONS</h3>
-              </div>
-              <div className="space-y-5">
+            <div className="space-y-6">
+              <SectionHeading as="h3" size="md">Certifications</SectionHeading>
+              <ul className="space-y-6">
                 {certifications.map((item) => (
-                  <div key={item.title}>
-                    <p className="text-sm text-primary font-semibold">{item.period}</p>
+                  <li key={item.title}>
+                    <p className="label-spaced text-xs mb-1.5">· {item.period}</p>
                     <p className="font-semibold text-foreground">{item.title}</p>
                     <p className="text-sm text-muted-foreground">{item.place}</p>
-                  </div>
+                  </li>
                 ))}
+              </ul>
+            </div>
+          </motion.div>
+
+          {/* Right panel */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.7, delay: 0.15 }}
+            className="p-8 md:p-12 bg-background space-y-8"
+          >
+            <SectionHeading>Work Experience</SectionHeading>
+
+            <p className="label-spaced text-sm">· {experience.year}</p>
+
+            <div className="space-y-2">
+              <div className="flex items-center gap-4">
+                <span className="font-semibold text-foreground">{experience.company}</span>
+                <Connector />
+                <span className="text-foreground/90">{experience.title}</span>
               </div>
+              <p className="text-sm text-muted-foreground">{experience.subsidiaries}</p>
             </div>
 
-            {/* Experience Timeline */}
-            <div className="bg-card rounded-3xl p-8 neumorphic">
-              <div className="flex items-center gap-3 mb-6">
-                <Briefcase className="w-6 h-6 text-primary" />
-                <h3 className="text-2xl font-bold text-foreground">EXPERIENCE</h3>
-              </div>
-              <div className="relative pl-8 border-l-2 border-primary/30">
-                <div className="absolute -left-2 top-0 w-4 h-4 rounded-full bg-primary" />
-                <p className="text-sm text-primary font-semibold mb-1">{experience.year}</p>
-                <h4 className="text-lg font-bold text-foreground mb-1">{experience.title}</h4>
-                <p className="text-sm text-foreground font-medium">{experience.company}</p>
-                <p className="text-sm text-muted-foreground mb-4">{experience.subsidiaries}</p>
-                <div className="space-y-5">
-                  {experience.projects.map((project) => (
-                    <div key={project.name}>
-                      <h5 className="font-semibold text-foreground">{project.name}</h5>
-                      {project.subtitle && (
-                        <p className="text-sm text-muted-foreground mb-2">{project.subtitle}</p>
-                      )}
-                      <ul className="list-disc pl-5 space-y-1.5 text-sm text-muted-foreground leading-relaxed mt-1">
-                        {project.points.map((point) => (
-                          <li key={point}>{point}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
+            <div className="space-y-8 border-l border-border pl-6">
+              {experience.projects.map((project) => (
+                <div key={project.name} className="relative">
+                  <span
+                    aria-hidden="true"
+                    className="absolute -left-[1.85rem] top-1.5 w-2.5 h-2.5 rounded-full bg-primary"
+                  />
+                  <h4 className="font-display text-base font-bold uppercase tracking-wide text-foreground">
+                    {project.name}
+                  </h4>
+                  {project.subtitle && (
+                    <p className="text-sm text-primary/90 mt-0.5">{project.subtitle}</p>
+                  )}
+                  <ul className="mt-3 space-y-2 text-sm text-muted-foreground leading-relaxed">
+                    {project.points.map((point) => (
+                      <li key={point} className="flex gap-2.5">
+                        <span aria-hidden="true" className="text-foreground/40 mt-px">—</span>
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-              </div>
+              ))}
             </div>
           </motion.div>
         </div>

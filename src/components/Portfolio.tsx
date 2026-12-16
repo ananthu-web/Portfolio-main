@@ -4,6 +4,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { ExternalLink, Github, Lock } from "lucide-react";
 import { Button } from "./ui/button";
+import { BracketCaption, Crosshair, SectionHeading } from "./BoardElements";
 
 // TODO: add the Obsera Google Play Store URL here. Until then the card shows a
 // disabled "Play Store link coming soon" button instead of a link.
@@ -73,7 +74,7 @@ const Portfolio = () => {
       ],
       github: "https://github.com/ananthu-web/Expense-Tracker",
       live: "https://expense-tracker-xi-mauve-74.vercel.app",
-      image: "/images/Screenshot 2026-04-09 at 3.46.12 PM.png",
+      image: "/images/expensetrack.png",
     },
     {
       id: 104,
@@ -84,7 +85,7 @@ const Portfolio = () => {
       features: ["JWT login", "Slot reservation"],
       github: "https://github.com/ananthu-web/SportSpot",
       live: "https://sportspot-1.onrender.com",
-      image: "/images/Screenshot 2025-12-10 at 10.04.09 AM.png",
+      image: "/images/sportspot.png",
     },
   ];
 
@@ -117,7 +118,7 @@ const Portfolio = () => {
   const externalLinkClass = "flex items-center justify-center gap-2";
 
   return (
-    <section id="portfolio" className="py-20 bg-background relative overflow-hidden">
+    <section id="portfolio" className="py-24 relative overflow-hidden">
       <div className="container mx-auto px-4">
         {/* Header */}
         <motion.div
@@ -125,12 +126,9 @@ const Portfolio = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="text-center mb-16"
+          className="mb-10"
         >
-          <h2 className="text-5xl lg:text-6xl font-display italic text-foreground mb-4">
-            SELECTED WORKS
-          </h2>
-          <div className="w-24 h-1 bg-primary mx-auto" />
+          <SectionHeading>Selected Works</SectionHeading>
         </motion.div>
 
         {/* Filter Tabs */}
@@ -139,16 +137,16 @@ const Portfolio = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6, delay: 0.2 }}
-          className="flex justify-center gap-4 mb-12 flex-wrap"
+          className="flex gap-3 mb-12 flex-wrap"
         >
           {filters.map((filter) => (
             <button
               key={filter}
               onClick={() => setActiveFilter(filter)}
               aria-pressed={activeFilter === filter}
-              className={`px-6 py-2 rounded-full text-sm font-medium transition-all ${activeFilter === filter
-                  ? "bg-primary text-primary-foreground neumorphic"
-                  : "bg-card text-muted-foreground hover:text-foreground neumorphic hover:neumorphic-hover"
+              className={`px-5 py-1.5 rounded-full border-2 font-display text-xs font-bold uppercase tracking-[0.15em] transition-colors ${activeFilter === filter
+                  ? "bg-primary border-primary text-primary-foreground"
+                  : "border-foreground/30 text-muted-foreground hover:border-foreground hover:text-foreground"
                 }`}
             >
               {filter}
@@ -158,7 +156,7 @@ const Portfolio = () => {
 
         {/* Featured Projects */}
         {filteredFeatured.length > 0 && (
-          <div className="grid lg:grid-cols-2 gap-8 max-w-6xl mx-auto mb-12">
+          <div className="grid lg:grid-cols-2 gap-8 mb-12">
             {filteredFeatured.map((project, index) => (
               <motion.div
                 key={project.id}
@@ -166,39 +164,42 @@ const Portfolio = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.6, delay: index * 0.1 }}
-                className="bg-card rounded-3xl p-8 neumorphic hover:neumorphic-hover transition-all flex flex-col"
+                className="bg-card rounded-2xl p-6 md:p-8 neumorphic neumorphic-hover flex flex-col group"
               >
                 {/* Visual */}
-                <div className="bg-gradient-to-br from-primary/20 to-accent/20 rounded-xl p-4 mb-6 neumorphic-inset">
-                  <div className="bg-foreground/5 rounded-lg aspect-video flex items-center justify-center border-2 border-card overflow-hidden">
-                    {project.image ? (
-                      <img
-                        src={project.image}
-                        alt={`${project.title} screenshot`}
-                        loading="lazy"
-                        className="w-full h-full object-cover rounded-lg"
-                      />
-                    ) : (
-                      <span className="text-3xl font-display font-bold text-primary px-4 text-center">
+                <div className="relative rounded-xl overflow-hidden border border-border bg-background bg-wireframe aspect-video mb-6 flex items-center justify-center">
+                  {project.image ? (
+                    <img
+                      src={project.image}
+                      alt={`${project.title} screenshot`}
+                      loading="lazy"
+                      className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                    />
+                  ) : (
+                    <div className="flex flex-col items-center gap-4 px-4 text-center">
+                      <span className="font-display text-3xl md:text-4xl font-extrabold uppercase text-foreground">
                         {project.title}
                       </span>
-                    )}
-                  </div>
+                      <BracketCaption left={project.title.replace(/\s+/g, "_")} right="ERP" />
+                    </div>
+                  )}
+                  <Crosshair className="absolute top-3 left-3" />
+                  <Crosshair className="absolute top-3 right-3" />
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-medium text-primary bg-primary/10 px-3 py-1 rounded-full">
+                  <span className="label-spaced text-[0.65rem] text-primary">
                     Featured
                   </span>
                   {project.badge && (
-                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground bg-accent/20 px-3 py-1 rounded-full">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground border border-border px-3 py-1 rounded-full">
                       <Lock size={12} aria-hidden="true" />
                       {project.badge}
                     </span>
                   )}
                 </div>
 
-                <h3 className="text-2xl font-bold text-foreground mt-3">{project.title}</h3>
+                <h3 className="font-display text-2xl font-bold uppercase text-foreground mt-3">{project.title}</h3>
                 <p className="text-muted-foreground text-sm mt-2 leading-relaxed">
                   {project.description}
                 </p>
@@ -213,7 +214,7 @@ const Portfolio = () => {
                   {project.technologies.map((tech) => (
                     <span
                       key={tech}
-                      className="px-3 py-1 bg-background rounded-full text-xs font-medium text-foreground neumorphic-inset"
+                      className="px-3 py-1 rounded-full text-xs font-medium text-foreground neumorphic-inset"
                     >
                       {tech}
                     </span>
@@ -223,7 +224,7 @@ const Portfolio = () => {
                 {/* Links */}
                 <div className="flex gap-3 mt-auto pt-6">
                   {project.github && (
-                    <Button asChild size="sm" variant="outline" className="flex-1 neumorphic hover:neumorphic-hover">
+                    <Button asChild size="sm" variant="outline" className="flex-1 ">
                       <a href={project.github} target="_blank" rel="noopener noreferrer" className={externalLinkClass}>
                         <Github size={16} />
                         GitHub
@@ -231,7 +232,7 @@ const Portfolio = () => {
                     </Button>
                   )}
                   {project.live && (
-                    <Button asChild size="sm" className="flex-1 neumorphic hover:neumorphic-hover">
+                    <Button asChild size="sm" className="flex-1 ">
                       <a href={project.live} target="_blank" rel="noopener noreferrer" className={externalLinkClass}>
                         <ExternalLink size={16} />
                         Live Demo
@@ -240,7 +241,7 @@ const Portfolio = () => {
                   )}
                   {project.id === 102 &&
                     (OBSERA_PLAY_STORE_URL ? (
-                      <Button asChild size="sm" className="flex-1 neumorphic hover:neumorphic-hover">
+                      <Button asChild size="sm" className="flex-1 ">
                         <a href={OBSERA_PLAY_STORE_URL} target="_blank" rel="noopener noreferrer" className={externalLinkClass}>
                           <ExternalLink size={16} />
                           Google Play
@@ -265,10 +266,8 @@ const Portfolio = () => {
         {/* More Projects */}
         {filteredProjects.length > 0 && (
           <>
-            <h3 className="text-center text-2xl font-display font-semibold text-foreground mb-8">
-              More Projects
-            </h3>
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
+            <SectionHeading as="h3" size="md" className="mb-8">More Projects</SectionHeading>
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredProjects.map((project, index) => (
                 <motion.div
                   key={project.id}
@@ -276,16 +275,16 @@ const Portfolio = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.6, delay: index * 0.1 }}
-                  className="bg-card rounded-2xl p-6 neumorphic hover:neumorphic-hover transition-all"
+                  className="bg-card rounded-2xl p-6 neumorphic neumorphic-hover"
                 >
                   {/* Project Image */}
-                  <div className="bg-gradient-to-br from-primary/20 to-accent/20 rounded-xl p-4 mb-6 neumorphic-inset">
-                    <div className="bg-foreground/5 rounded-lg aspect-video flex items-center justify-center border-2 border-card">
+                  <div className="rounded-xl overflow-hidden border border-border mb-6">
+                    <div className="aspect-video flex items-center justify-center">
                       <img
                         src={project.image}
                         alt={`${project.title} screenshot`}
                         loading="lazy"
-                        className="w-full h-full object-cover rounded-lg"
+                        className="w-full h-full object-cover"
                       />
                     </div>
                   </div>
@@ -293,10 +292,10 @@ const Portfolio = () => {
                   {/* Project Details */}
                   <div className="space-y-4">
                     <div>
-                      <span className="text-xs font-medium text-primary bg-primary/10 px-3 py-1 rounded-full">
+                      <span className="label-spaced text-[0.65rem] text-primary">
                         {project.categories[0]}
                       </span>
-                      <h3 className="text-xl font-bold text-foreground mt-3">
+                      <h3 className="font-display text-lg font-bold uppercase text-foreground mt-3">
                         {project.title}
                       </h3>
                       <p className="text-muted-foreground text-sm mt-2 line-clamp-2">
@@ -309,13 +308,13 @@ const Portfolio = () => {
                       {project.technologies.slice(0, 3).map((tech) => (
                         <span
                           key={tech}
-                          className="px-3 py-1 bg-background rounded-full text-xs font-medium text-foreground neumorphic-inset"
+                          className="px-3 py-1 rounded-full text-xs font-medium text-foreground neumorphic-inset"
                         >
                           {tech}
                         </span>
                       ))}
                       {project.technologies.length > 3 && (
-                        <span className="px-3 py-1 bg-background rounded-full text-xs font-medium text-muted-foreground neumorphic-inset">
+                        <span className="px-3 py-1 rounded-full text-xs font-medium text-muted-foreground neumorphic-inset">
                           +{project.technologies.length - 3}
                         </span>
                       )}
@@ -323,13 +322,13 @@ const Portfolio = () => {
 
                     {/* Links */}
                     <div className="flex gap-3">
-                      <Button asChild size="sm" variant="outline" className="flex-1 neumorphic hover:neumorphic-hover">
+                      <Button asChild size="sm" variant="outline" className="flex-1 ">
                         <a href={project.github} target="_blank" rel="noopener noreferrer" className={externalLinkClass}>
                           <Github size={16} />
                           GitHub
                         </a>
                       </Button>
-                      <Button asChild size="sm" className="flex-1 neumorphic hover:neumorphic-hover">
+                      <Button asChild size="sm" className="flex-1 ">
                         <a href={project.live} target="_blank" rel="noopener noreferrer" className={externalLinkClass}>
                           <ExternalLink size={16} />
                           Live Demo

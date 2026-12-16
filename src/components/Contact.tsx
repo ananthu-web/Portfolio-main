@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Mail, Phone, Linkedin, Github, MapPin } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import emailjs from '@emailjs/browser';
+import { SectionHeading } from "./BoardElements";
 
 const Contact = () => {
   const ref = useRef(null);
@@ -98,28 +99,27 @@ const Contact = () => {
   };
 
   return (
-    <section id="contact" className="py-20 bg-card/30 relative overflow-hidden">
+    <section id="contact" className="py-24 relative overflow-hidden">
       <div className="container mx-auto px-4 relative z-10" ref={ref}>
         <motion.div
           variants={containerVariants}
           initial="hidden"
           animate={isInView ? "visible" : "hidden"}
-          className="max-w-6xl mx-auto"
+          
         >
-          <div className="text-center mb-16">
-            <motion.h2 variants={itemVariants} className="text-5xl lg:text-6xl font-display text-foreground mb-4 flex items-center justify-center gap-4">
-              LET'S WORK TOGETHER
-              <span className="text-primary">✦</span>
-            </motion.h2>
-            <motion.p variants={itemVariants} className="text-muted-foreground text-lg max-w-2xl mx-auto">
+          <div className="mb-14 space-y-4">
+            <motion.div variants={itemVariants}>
+              <SectionHeading>Contact</SectionHeading>
+            </motion.div>
+            <motion.p variants={itemVariants} className="text-muted-foreground text-lg max-w-2xl">
               Have a project in mind? Let's work together to bring your ideas to life.
             </motion.p>
           </div>
 
           <div className="grid md:grid-cols-2 gap-12">
             {/* Contact Information */}
-            <motion.div variants={containerVariants} className="space-y-6">
-              <h3 className="text-2xl font-bold mb-6 text-foreground">Contact Information</h3>
+            <motion.div variants={containerVariants} className="space-y-3">
+              <p className="label-spaced text-xs mb-2">· Reach me at</p>
               
               {contactInfo.map((info, index) => (
                 <motion.a
@@ -128,20 +128,20 @@ const Contact = () => {
                   href={info.href}
                   target={info.href.startsWith('http') ? '_blank' : undefined}
                   rel={info.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                  className="flex items-center gap-4 p-6 bg-card rounded-2xl neumorphic hover:neumorphic-hover transition-all group"
+                  className="flex items-center gap-4 p-4 bg-card rounded-xl neumorphic neumorphic-hover group"
                 >
-                  <div className="p-3 bg-primary/10 rounded-xl group-hover:bg-primary/20 transition-colors">
+                  <div className="p-2.5 bg-foreground rounded-lg group-hover:bg-primary transition-colors [&_svg]:text-background">
                     {info.icon}
                   </div>
                   <div>
-                    <p className="text-sm text-muted-foreground">{info.label}</p>
+                    <p className="label-spaced text-[0.65rem]">{info.label}</p>
                     <p className="font-medium text-foreground">{info.value}</p>
                   </div>
                 </motion.a>
               ))}
 
-              <motion.div variants={itemVariants} className="mt-8 p-6 bg-gradient-to-br from-primary/5 to-accent/5 rounded-2xl neumorphic-inset">
-                <h4 className="font-semibold mb-2 text-primary">Let's Build Something Great</h4>
+              <motion.div variants={itemVariants} className="mt-6 p-6 rounded-xl neumorphic-inset">
+                <h4 className="font-display text-sm font-bold uppercase tracking-wider mb-2 text-primary">Let's Build Something Great</h4>
                 <p className="text-sm text-muted-foreground">
                   Whether you have a project idea or just want to connect, I'm always open to discussing new opportunities and collaborations.
                 </p>
@@ -150,14 +150,14 @@ const Contact = () => {
 
             {/* Contact Form */}
             <motion.div variants={itemVariants}>
-              <form onSubmit={handleSubmit} className="space-y-6 p-8 bg-card rounded-3xl neumorphic">
+              <form onSubmit={handleSubmit} className="space-y-6 p-8 bg-card bg-wireframe rounded-2xl neumorphic">
                 <div>
                   <Input
                     type="text"
                     name="from_name"
                     placeholder="Your Name"
                     required
-                    className="bg-background neumorphic-inset border-0 focus:ring-2 focus:ring-primary"
+                    className="bg-background border border-border focus-visible:ring-primary"
                   />
                 </div>
                 
@@ -167,7 +167,7 @@ const Contact = () => {
                     name="from_email"
                     placeholder="Your Email"
                     required
-                    className="bg-background neumorphic-inset border-0 focus:ring-2 focus:ring-primary"
+                    className="bg-background border border-border focus-visible:ring-primary"
                   />
                 </div>
                 
@@ -177,14 +177,14 @@ const Contact = () => {
                     placeholder="Your Message"
                     required
                     rows={6}
-                    className="bg-background neumorphic-inset border-0 resize-none focus:ring-2 focus:ring-primary"
+                    className="bg-background border border-border resize-none focus-visible:ring-primary"
                   />
                 </div>
                 
                 <Button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full neumorphic hover:neumorphic-hover"
+                  className="w-full rounded-full font-bold uppercase tracking-wider"
                   size="lg"
                 >
                   {isSubmitting ? "Sending..." : "Send Message"}

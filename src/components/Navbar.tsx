@@ -23,7 +23,7 @@ const Navbar = () => {
   ];
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b border-border">
+    <nav className="fixed top-0 left-0 right-0 z-50 bg-background/85 backdrop-blur-md border-b border-border">
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
@@ -33,7 +33,7 @@ const Navbar = () => {
               e.preventDefault();
               scrollToSection("home");
             }}
-            className="text-xl font-bold text-foreground"
+            className="font-display text-lg font-extrabold uppercase tracking-wider text-foreground"
           >
             Ananthu<span className="text-primary">.</span>
           </a>
@@ -48,7 +48,7 @@ const Navbar = () => {
                   e.preventDefault();
                   scrollToSection(link.id);
                 }}
-                className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+                className="font-display text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground hover:text-primary transition-colors"
               >
                 {link.name}
               </a>
@@ -60,7 +60,7 @@ const Navbar = () => {
             <Button
               asChild
               variant="outline"
-              className="neumorphic hover:neumorphic-hover"
+              className="rounded-full border-foreground/40 font-bold uppercase tracking-wider text-xs"
             >
               <a href="/Ananthu_Vinod_NM_Resume.pdf" download>
                 <Download size={16} className="mr-2" />
@@ -69,7 +69,7 @@ const Navbar = () => {
             </Button>
             <Button
               onClick={() => scrollToSection("contact")}
-              className="neumorphic hover:neumorphic-hover"
+              className="rounded-full font-bold uppercase tracking-wider text-xs"
             >
               LET'S TALK
             </Button>
@@ -97,12 +97,12 @@ const Navbar = () => {
                   e.preventDefault();
                   scrollToSection(link.id);
                 }}
-                className="block text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+                className="block font-display text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground hover:text-foreground transition-colors"
               >
                 {link.name}
               </a>
             ))}
-            <Button asChild variant="outline" className="w-full neumorphic">
+            <Button asChild variant="outline" className="w-full rounded-full font-bold uppercase tracking-wider">
               <a href="/Ananthu_Vinod_NM_Resume.pdf" download>
                 <Download size={16} className="mr-2" />
                 Download Resume
@@ -110,7 +110,7 @@ const Navbar = () => {
             </Button>
             <Button
               onClick={() => scrollToSection("contact")}
-              className="w-full neumorphic"
+              className="w-full rounded-full font-bold uppercase tracking-wider"
             >
               LET'S TALK
             </Button>
