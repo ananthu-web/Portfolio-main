@@ -1,7 +1,31 @@
-import { Mail, Globe, Linkedin } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Mail, Globe, Linkedin, Download } from "lucide-react";
 import { motion } from "framer-motion";
 
+const ROTATING_TITLES = [
+  "Full Stack Software Engineer",
+  "React / Next.js Developer",
+  "Node.js and PostgreSQL Engineer",
+];
+
+const STATS = [
+  { value: "8,000+", label: "students managed" },
+  { value: "416", label: "passing API tests" },
+  { value: "2", label: "production ERPs" },
+  { value: "183", label: "REST endpoints" },
+];
+
 const Hero = () => {
+  const [titleIndex, setTitleIndex] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(
+      () => setTitleIndex((i) => (i + 1) % ROTATING_TITLES.length),
+      3000
+    );
+    return () => clearInterval(timer);
+  }, []);
+
   const scrollToSection = (id: string) => {
     const element = document.getElementById(id);
     if (element) {
@@ -69,7 +93,7 @@ const Hero = () => {
         }}
         className="absolute top-28 right-[25%] bg-card px-6 py-3 rounded-2xl neumorphic z-10"
       >
-        <p className="text-sm font-semibold text-primary">MERN Stack Developer</p>
+        <p className="text-sm font-semibold text-primary">Full Stack Software Engineer</p>
       </motion.div>
 
       <motion.div
@@ -86,7 +110,7 @@ const Hero = () => {
         }}
         className="absolute top-[50%] right-[10%] bg-card px-6 py-3 rounded-2xl neumorphic z-10"
       >
-        <p className="text-sm font-semibold text-accent">React JS Developer</p>
+        <p className="text-sm font-semibold text-accent">React / Next.js Developer</p>
       </motion.div>
 
       <motion.div
@@ -103,7 +127,7 @@ const Hero = () => {
         }}
         className="absolute bottom-32 right-[30%] bg-card px-6 py-3 rounded-2xl neumorphic z-10"
       >
-        <p className="text-sm font-semibold text-foreground">Full Stack Dev</p>
+        <p className="text-sm font-semibold text-foreground">Node.js &amp; PostgreSQL</p>
       </motion.div>
       
       <div className="container mx-auto px-4 z-20 relative">
@@ -123,13 +147,36 @@ const Hero = () => {
               </h1>
             </div>
 
-            <p className="text-muted-foreground text-lg leading-relaxed max-w-xl">
-              A passionate MERN Stack Developer who crafts modern, responsive web experiences. 
-              I blend creativity with code, bringing ideas to life through technology, sports, and strategic thinking.
+            <p
+              className="text-xl font-semibold text-primary min-h-[2rem]"
+              aria-live="off"
+            >
+              {ROTATING_TITLES[titleIndex]}
             </p>
 
+            <p className="text-muted-foreground text-lg leading-relaxed max-w-xl">
+              I build and run production ERP systems end to end, from database design to Play Store release to Linux server.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-4">
+              <a
+                href="/Ananthu_Vinod_NM_Resume.pdf"
+                download
+                className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground rounded-full text-sm font-medium neumorphic hover:neumorphic-hover transition-all"
+              >
+                <Download size={16} />
+                Download Resume
+              </a>
+              <button
+                onClick={() => scrollToSection("portfolio")}
+                className="px-6 py-3 bg-card text-foreground rounded-full text-sm font-medium neumorphic hover:neumorphic-hover transition-all"
+              >
+                View Work
+              </button>
+            </div>
+
             {/* Contact Info */}
-            <div className="flex items-center gap-4 pt-4">
+            <div className="flex flex-wrap items-center gap-4 pt-4">
               <a
                 href="mailto:ananthuvinodjr11@gmail.com"
                 className="flex items-center gap-2 px-4 py-2 bg-card rounded-full neumorphic hover:neumorphic-hover transition-all text-sm"
@@ -139,7 +186,7 @@ const Hero = () => {
               </a>
               
               <a
-                href="https://www.linkedin.com/in/ananthu-vinod-nm-a35063335"
+                href="https://www.linkedin.com/in/ananthu-vinod-a35063335"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="p-3 bg-card rounded-full neumorphic hover:neumorphic-hover transition-all"
@@ -158,6 +205,22 @@ const Hero = () => {
                 <Globe size={20} className="text-primary" />
               </a>
             </div>
+
+            {/* Stat counters */}
+            <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6 max-w-xl">
+              {STATS.map((stat) => (
+                <div
+                  key={stat.label}
+                  className="bg-card rounded-2xl px-3 py-4 neumorphic text-center"
+                >
+                  <dt className="sr-only">{stat.label}</dt>
+                  <dd className="text-2xl font-bold text-primary">{stat.value}</dd>
+                  <p className="text-xs text-muted-foreground mt-1" aria-hidden="true">
+                    {stat.label}
+                  </p>
+                </div>
+              ))}
+            </dl>
           </motion.div>
 
           {/* Empty space for balance */}

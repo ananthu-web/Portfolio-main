@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu, X, Download } from "lucide-react";
 import { Button } from "./ui/button";
 
 const Navbar = () => {
@@ -53,19 +53,32 @@ const Navbar = () => {
             ))}
           </div>
 
-          {/* CTA Button */}
-          <Button
-            onClick={() => scrollToSection("contact")}
-            className="hidden md:inline-flex neumorphic hover:neumorphic-hover"
-          >
-            LET'S TALK
-          </Button>
+          {/* CTA Buttons */}
+          <div className="hidden md:flex items-center gap-3">
+            <Button
+              asChild
+              variant="outline"
+              className="neumorphic hover:neumorphic-hover"
+            >
+              <a href="/Ananthu_Vinod_NM_Resume.pdf" download>
+                <Download size={16} className="mr-2" />
+                Resume
+              </a>
+            </Button>
+            <Button
+              onClick={() => scrollToSection("contact")}
+              className="neumorphic hover:neumorphic-hover"
+            >
+              LET'S TALK
+            </Button>
+          </div>
 
           {/* Mobile Menu Button */}
           <button
             onClick={() => setIsOpen(!isOpen)}
             className="md:hidden p-2 text-foreground"
             aria-label="Toggle menu"
+            aria-expanded={isOpen}
           >
             {isOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
@@ -87,6 +100,12 @@ const Navbar = () => {
                 {link.name}
               </a>
             ))}
+            <Button asChild variant="outline" className="w-full neumorphic">
+              <a href="/Ananthu_Vinod_NM_Resume.pdf" download>
+                <Download size={16} className="mr-2" />
+                Download Resume
+              </a>
+            </Button>
             <Button
               onClick={() => scrollToSection("contact")}
               className="w-full neumorphic"
