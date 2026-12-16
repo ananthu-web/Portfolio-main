@@ -1,54 +1,66 @@
 import { motion } from "framer-motion";
 import { useInView } from "framer-motion";
 import { useRef } from "react";
-import { Database, Server, Globe, Code2, Layers, Zap } from "lucide-react";
+import { Database, Server, Globe, Code2, Layers, Smartphone, Plug, Cloud, FlaskConical } from "lucide-react";
 
 const Skills = () => {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
 
-  const skills = [
+  const skillGroups = [
+    {
+      icon: Code2,
+      name: "Languages",
+      color: "from-primary to-secondary",
+      items: ["JavaScript (ES6+)", "TypeScript", "SQL", "HTML5", "CSS3"],
+    },
     {
       icon: Globe,
-      name: "React.js",
-      category: "Frontend",
-      level: 90,
-      color: "from-primary to-secondary",
+      name: "Frontend",
+      color: "from-secondary to-accent",
+      items: ["Next.js", "React", "Tailwind CSS", "shadcn/ui", "TanStack Query/Table", "React Hook Form", "Zustand", "Framer Motion", "GSAP", "Recharts"],
+    },
+    {
+      icon: Smartphone,
+      name: "Mobile",
+      color: "from-accent to-primary",
+      items: ["React Native (Expo)", "NativeWind", "Reanimated", "Firebase Cloud Messaging"],
     },
     {
       icon: Server,
-      name: "Node.js",
-      category: "Backend",
-      level: 85,
-      color: "from-secondary to-accent",
+      name: "Backend",
+      color: "from-primary to-accent",
+      items: ["Node.js", "Express", "REST APIs", "Zod", "BullMQ", "Socket.IO", "JWT", "Redis sessions", "Helmet", "Rate limiting"],
     },
     {
       icon: Database,
-      name: "MongoDB",
-      category: "Database",
-      level: 80,
-      color: "from-accent to-primary",
+      name: "Databases",
+      color: "from-secondary to-primary",
+      items: ["PostgreSQL", "Drizzle ORM", "MongoDB (Mongoose, Atlas)", "Redis"],
     },
     {
-      icon: Code2,
-      name: "Express.js",
-      category: "Backend",
-      level: 85,
-      color: "from-primary to-accent",
+      icon: Plug,
+      name: "Integrations",
+      color: "from-accent to-secondary",
+      items: ["Razorpay", "PaddleOCR", "Tesseract.js", "AWS S3 / Backblaze B2", "ExcelJS", "PDFKit"],
+    },
+    {
+      icon: Cloud,
+      name: "DevOps",
+      color: "from-primary to-secondary",
+      items: ["Ubuntu Linux VPS", "SSH", "Nginx", "PM2", "Let's Encrypt SSL", "Vercel", "Render", "Google Play Console", "Git", "GitHub"],
+    },
+    {
+      icon: FlaskConical,
+      name: "Testing",
+      color: "from-secondary to-accent",
+      items: ["Vitest", "Supertest", "Playwright"],
     },
     {
       icon: Layers,
-      name: "Full Stack",
-      category: "Integration",
-      level: 88,
-      color: "from-secondary to-primary",
-    },
-    {
-      icon: Zap,
-      name: "Web Development",
-      category: "General",
-      level: 92,
-      color: "from-accent to-secondary",
+      name: "Concepts",
+      color: "from-accent to-primary",
+      items: ["System Design", "RBAC", "Double-Entry Accounting", "Data Migration", "Idempotency", "Offline-First Sync", "Audit Logging", "API Security"],
     },
   ];
 
@@ -86,7 +98,7 @@ const Skills = () => {
             Technical <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">Skills</span>
           </h2>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            Expertise in modern web technologies and MERN stack development
+            The tools I use to design, build, test and ship production systems
           </p>
         </motion.div>
 
@@ -96,41 +108,33 @@ const Skills = () => {
           animate={isInView ? "visible" : "hidden"}
           className="grid md:grid-cols-2 lg:grid-cols-3 gap-6"
         >
-          {skills.map((skill, index) => (
+          {skillGroups.map((group) => (
             <motion.div
-              key={index}
+              key={group.name}
               variants={itemVariants}
               className="group relative bg-card/50 backdrop-blur-sm border border-border rounded-2xl p-6 hover:border-primary/50 transition-all overflow-hidden"
             >
               {/* Glow Effect on Hover */}
-              <div className={`absolute inset-0 bg-gradient-to-br ${skill.color} opacity-0 group-hover:opacity-10 transition-opacity`} />
-              
+              <div className={`absolute inset-0 bg-gradient-to-br ${group.color} opacity-0 group-hover:opacity-10 transition-opacity`} />
+
               <div className="relative z-10">
                 <div className="flex items-center gap-4 mb-4">
-                  <div className={`p-3 bg-gradient-to-br ${skill.color} rounded-lg`}>
-                    <skill.icon className="w-6 h-6 text-primary-foreground" />
+                  <div className={`p-3 bg-gradient-to-br ${group.color} rounded-lg`}>
+                    <group.icon className="w-6 h-6 text-primary-foreground" />
                   </div>
-                  <div>
-                    <h3 className="text-xl font-display font-semibold text-foreground">{skill.name}</h3>
-                    <p className="text-sm text-muted-foreground">{skill.category}</p>
-                  </div>
+                  <h3 className="text-xl font-display font-semibold text-foreground">{group.name}</h3>
                 </div>
 
-                {/* Progress Bar */}
-                <div className="space-y-2">
-                  <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Proficiency</span>
-                    <span className="text-foreground font-semibold">{skill.level}%</span>
-                  </div>
-                  <div className="h-2 bg-muted rounded-full overflow-hidden">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      animate={isInView ? { width: `${skill.level}%` } : { width: 0 }}
-                      transition={{ duration: 1, delay: index * 0.1 }}
-                      className={`h-full bg-gradient-to-r ${skill.color} rounded-full`}
-                    />
-                  </div>
-                </div>
+                <ul className="flex flex-wrap gap-2">
+                  {group.items.map((item) => (
+                    <li
+                      key={item}
+                      className="px-3 py-1 bg-primary/10 border border-primary/20 rounded-full text-sm text-foreground hover:bg-primary/20 hover:border-primary/40 transition-all cursor-default"
+                    >
+                      {item}
+                    </li>
+                  ))}
+                </ul>
               </div>
             </motion.div>
           ))}

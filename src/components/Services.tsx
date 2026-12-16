@@ -1,22 +1,22 @@
 import { motion } from "framer-motion";
-import { Code, Database, Layers } from "lucide-react";
+import { Layers, Landmark, Rocket } from "lucide-react";
 
 const Services = () => {
   const services = [
     {
-      icon: <Code className="w-12 h-12 text-primary" />,
-      title: "Frontend Development",
-      description: "Creating beautiful, responsive user interfaces with React, modern CSS frameworks, and attention to detail that brings designs to life.",
-    },
-    {
-      icon: <Database className="w-12 h-12 text-primary" />,
-      title: "Backend Development",
-      description: "Building robust server-side applications with Node.js, Express, and MongoDB, ensuring scalability and performance.",
-    },
-    {
       icon: <Layers className="w-12 h-12 text-primary" />,
-      title: "Full Stack Solutions",
-      description: "End-to-end web application development using the complete MERN stack, from concept to deployment and maintenance.",
+      title: "Full Stack Product Development",
+      description: "Next.js / React front ends with Node.js, Express and PostgreSQL or MongoDB back ends.",
+    },
+    {
+      icon: <Landmark className="w-12 h-12 text-primary" />,
+      title: "ERP, Payments & Accounting Systems",
+      description: "Razorpay, reconciliation, double-entry ledgers, reports.",
+    },
+    {
+      icon: <Rocket className="w-12 h-12 text-primary" />,
+      title: "Deployment & Performance",
+      description: "VPS setup with Nginx, PM2 and SSL, plus production debugging.",
     },
   ];
 
