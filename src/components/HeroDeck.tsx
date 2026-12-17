@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Code2, Lock, Mail, X } from "lucide-react";
 import About from "./About";
@@ -275,13 +275,49 @@ const DECK: CardDef[] = [
 
 /* ───────────────────────── Geometry ───────────────────────── */
 
+/* Measured from the reference video (board ≈ 1048 × 1120):
+   card ≈ 20.7% of the board's width and 30.5% of its height (ratio 0.635),
+   neighbours ≈ 1.06 card widths apart, card centre at ~64.5% of the height,
+   disc edge ~0.65 card heights below the card centres, wheel tilted back in
+   perspective so the outer cards foreshorten. All numbers below are in
+   unscaled "card" units; the whole wheel is scaled to the board (see useBoard). */
 const CARD_W = 144;
-const CARD_H = 208;
-const RADIUS = 380; // card centre distance from wheel centre (unscaled px)
+const CARD_H = 290; // taller than 0.635 so it reads 0.635 once the wheel leans back
 const COPIES = 2; // the deck is repeated so the wheel is full all the way round
 const SLOTS = DECK.length * COPIES;
 const SPACING = 360 / SLOTS;
-const STEP_MS = 2600;
+const RADIUS = Math.round((0.92 * CARD_W) / (2 * Math.sin(((SPACING / 2) * Math.PI) / 180))); // ≈ 340
+const DISC_R = Math.round(RADIUS - 0.65 * CARD_H);
+const TILT = 26; // wheel leans back, degrees
+const PERSPECTIVE = 1100;
+/* how much the tilt shrinks the top card and pulls it toward the wheel centre */
+const TOP_Z = RADIUS * Math.sin((TILT * Math.PI) / 180);
+const TOP_K = PERSPECTIVE / (PERSPECTIVE + TOP_Z);
+const TOP_Y = RADIUS * Math.cos((TILT * Math.PI) / 180) * TOP_K;
+
+/* The reference is a pendulum: hold, swing one card in ~0.7 s, hold, swing back.
+   Rest: "about" (the photo) in the centre with the red "skills" card on its
+   left; swing: the red card comes to the centre. */
+const REST = -2 * SPACING;
+const SWUNG = -1 * SPACING;
+const HOLD_MS = 3300;
+const SWING_S = 0.72;
+
+/* Fit the wheel to the board: same proportions as the reference. */
+const useBoard = (ref: RefObject<HTMLElement>) => {
+  const [size, setSize] = useState({ w: 1440, h: 900 });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setSize({ w: e.contentRect.width, h: e.contentRect.height }));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ref]);
+  const cardW = Math.min(0.194 * size.h, 0.34 * size.w); // on-screen width of the top card
+  const scale = cardW / (CARD_W * TOP_K);
+  const cardCentre = 0.645 * size.h;
+  return { scale, wheelTop: cardCentre + TOP_Y * scale };
+};
 
 const normalize = (deg: number) => ((((deg + 180) % 360) + 360) % 360) - 180;
 
@@ -291,30 +327,28 @@ type Opened = { card: CardDef; rect: { x: number; y: number; w: number; h: numbe
 
 export const HeroDeck = () => {
   const reduceMotion = useReducedMotion();
-  const [step, setStep] = useState(0);
+  const boardRef = useRef<HTMLDivElement>(null);
+  const { scale, wheelTop } = useBoard(boardRef);
+  const [swung, setSwung] = useState(false);
   const [hovering, setHovering] = useState(false);
   const [opened, setOpened] = useState<Opened | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
 
   const paused = hovering || !!opened || !!reduceMotion;
 
+  /* pendulum: hold, swing, hold, swing back */
   useEffect(() => {
     if (paused) return;
-    const t = setInterval(() => setStep((s) => s + 1), STEP_MS);
-    return () => clearInterval(t);
-  }, [paused]);
+    const t = setTimeout(() => setSwung((v) => !v), HOLD_MS + SWING_S * 1000);
+    return () => clearTimeout(t);
+  }, [paused, swung]);
 
-  /* Rock like the reference: swing forward two cards, fall back one,
-     so the wheel sways back and forth but still brings every card round.
-     positions: 0, 2, 1, 3, 2, 4, 3 … */
-  const position = step % 2 === 0 ? step / 2 : (step + 3) / 2;
-  const wheelRotate = -position * SPACING;
+  const wheelRotate = swung ? SWUNG : REST;
 
   const open = (card: CardDef, slot: number, el: HTMLButtonElement) => {
     const r = el.getBoundingClientRect();
-    const scale = window.innerWidth < 640 ? 0.7 : window.innerWidth < 768 ? 0.75 : 1;
-    const w = CARD_W * scale;
-    const h = CARD_H * scale;
+    const w = CARD_W * scale * TOP_K;
+    const h = CARD_H * scale * TOP_K;
     triggerRef.current = el;
     setOpened({
       card,
@@ -334,7 +368,7 @@ export const HeroDeck = () => {
     setTimeout(() => triggerRef.current?.focus({ preventScroll: true }), 50);
   }, []);
 
-  /* open a card by id, from the navbar or from another card's link */
+  /* open a card by id, from another card's link */
   const openRef = useRef(open);
   openRef.current = open;
   const openById = useCallback((id: string) => {
@@ -358,84 +392,93 @@ export const HeroDeck = () => {
 
   return (
     <>
-      {/* Wheel: everything rotates around a point below the board */}
+      {/* measures the board so the wheel keeps the reference's proportions */}
+      <div ref={boardRef} aria-hidden="true" className="absolute inset-0 pointer-events-none" />
+
+      {/* Wheel: rotates around a point below the board, leaning back in perspective */}
       <div
-        className="absolute left-1/2 top-[calc(100%+60px)] [@media(min-height:740px)]:top-[calc(100%-40px)] sm:top-[calc(100%+120px)] sm:[@media(min-height:740px)]:top-[calc(100%+120px)] md:top-[calc(100%+160px)] md:[@media(min-height:740px)]:top-[calc(100%+160px)] md:[@media(min-height:860px)]:top-[calc(100%+70px)] w-0 h-0 scale-[0.7] sm:scale-75 md:scale-100"
+        className="absolute left-1/2 w-0 h-0 z-0"
+        style={{ top: wheelTop, transform: `scale(${scale})`, perspective: PERSPECTIVE }}
         onMouseEnter={() => setHovering(true)}
         onMouseLeave={() => setHovering(false)}
         onFocus={() => setHovering(true)}
         onBlur={() => setHovering(false)}
       >
-        <span
-          aria-hidden="true"
-          className="absolute -translate-x-1/2 font-display text-sm font-extrabold uppercase text-center leading-tight text-neutral-950 z-10"
-          style={{ left: 0, top: -250 }}
-        >
-          ▲
-          <br />
-          Me
-        </span>
-        <motion.div
-          className="absolute left-0 top-0 w-0 h-0"
-          animate={{ rotate: wheelRotate }}
-          transition={{ type: "spring", stiffness: 55, damping: 11, mass: 1.1 }}
-        >
-          {/* disc */}
-          <div
-            aria-hidden="true"
-            className="absolute rounded-full bg-neutral-200/80 border border-neutral-400/60"
-            style={{ width: 660, height: 660, left: -330, top: -330 }}
+        <div className="absolute left-0 top-0 w-0 h-0" style={{ transform: `rotateX(${TILT}deg)` }}>
+          <motion.div
+            className="absolute left-0 top-0 w-0 h-0"
+            initial={false}
+            animate={{ rotate: wheelRotate }}
+            transition={{ duration: SWING_S, ease: [0.65, 0, 0.35, 1] }}
           >
-            <svg viewBox="0 0 200 200" className="absolute inset-0 w-full h-full text-neutral-500">
-              <defs>
-                <path id="disc-text" d="M100,100 m-88,0 a88,88 0 1,1 176,0 a88,88 0 1,1 -176,0" />
-              </defs>
-              <text fontSize="4.6" letterSpacing="3" fill="currentColor" className="font-display uppercase">
-                <textPath href="#disc-text">
-                  Portfolio · Portfolio · Portfolio · Portfolio · Portfolio · Portfolio · Portfolio · Portfolio ·
-                </textPath>
-              </text>
-              <circle cx="100" cy="100" r="80" fill="none" stroke="currentColor" strokeWidth="0.3" strokeDasharray="1 2" />
-            </svg>
-          </div>
+            {/* disc */}
+            <div
+              aria-hidden="true"
+              className="absolute rounded-full bg-gradient-to-b from-neutral-200 to-neutral-300 shadow-[0_-10px_40px_rgba(0,0,0,0.08)]"
+              style={{ width: DISC_R * 2, height: DISC_R * 2, left: -DISC_R, top: -DISC_R }}
+            >
+              <svg viewBox="0 0 200 200" className="absolute inset-0 w-full h-full text-neutral-500">
+                <defs>
+                  <path id="disc-text" d="M100,100 m-64,0 a64,64 0 1,1 128,0 a64,64 0 1,1 -128,0" />
+                </defs>
+                <text fontSize="3.6" letterSpacing="2.4" fill="currentColor" className="font-display uppercase">
+                  <textPath href="#disc-text">
+                    Portfolio · Portfolio · Portfolio · Portfolio · Portfolio · Portfolio · Portfolio ·
+                  </textPath>
+                </text>
+                <circle cx="100" cy="100" r="76" fill="none" stroke="currentColor" strokeWidth="0.4" strokeDasharray="1 2.5" />
+              </svg>
+            </div>
 
-          {/* cards */}
-          {Array.from({ length: SLOTS }).map((_, slot) => {
-            const card = DECK[slot % DECK.length];
-            const isCopy = slot >= DECK.length;
-            const isOpen = opened?.card.id === card.id;
-            return (
-              <div
-                key={slot}
-                className="absolute"
-                style={{
-                  width: CARD_W,
-                  height: CARD_H,
-                  left: -CARD_W / 2,
-                  top: -CARD_H / 2,
-                  transform: `rotate(${slot * SPACING}deg) translateY(-${RADIUS}px)`,
-                }}
-              >
-                <motion.button
-                  type="button"
-                  aria-label={card.label}
-                  data-card={card.id}
-                  data-slot={slot}
-                  aria-hidden={isCopy || undefined}
-                  tabIndex={isCopy ? -1 : 0}
-                  onClick={(e) => open(card, slot, e.currentTarget)}
-                  whileHover={reduceMotion ? undefined : { y: -16, scale: 1.05 }}
-                  whileTap={{ scale: 0.97 }}
-                  className={`relative block w-full h-full rounded-xl overflow-hidden shadow-[0_18px_36px_rgba(0,0,0,0.35)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary transition-opacity ${
-                    isOpen ? "opacity-0" : "opacity-100"
-                  }`}
+            {/* cards */}
+            {Array.from({ length: SLOTS }).map((_, slot) => {
+              const card = DECK[slot % DECK.length];
+              const isCopy = slot >= DECK.length;
+              const isOpen = opened?.card.id === card.id;
+              return (
+                <div
+                  key={slot}
+                  className="absolute"
+                  style={{
+                    width: CARD_W,
+                    height: CARD_H,
+                    left: -CARD_W / 2,
+                    top: -CARD_H / 2,
+                    transform: `rotate(${slot * SPACING}deg) translateY(-${RADIUS}px)`,
+                  }}
                 >
-                  {card.face}
-                </motion.button>
-              </div>
-            );
-          })}
-        </motion.div>
+                  <motion.button
+                    type="button"
+                    aria-label={card.label}
+                    data-card={card.id}
+                    data-slot={slot}
+                    aria-hidden={isCopy || undefined}
+                    tabIndex={isCopy ? -1 : 0}
+                    onClick={(e) => open(card, slot, e.currentTarget)}
+                    whileHover={reduceMotion ? undefined : { y: -14, scale: 1.04 }}
+                    whileTap={{ scale: 0.97 }}
+                    className={`relative block w-full h-full rounded-[12px] overflow-hidden shadow-[0_14px_30px_rgba(0,0,0,0.28)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary transition-opacity ${
+                      isOpen ? "opacity-0" : "opacity-100"
+                    }`}
+                  >
+                    {card.face}
+                  </motion.button>
+                </div>
+              );
+            })}
+          </motion.div>
+
+          {/* "▲ ME" sits on the disc's top edge and does not turn */}
+          <span
+            aria-hidden="true"
+            className="absolute -translate-x-1/2 font-display text-sm font-extrabold uppercase text-center leading-tight text-neutral-950"
+            style={{ left: 0, top: -DISC_R + 8 }}
+          >
+            ▲
+            <br />
+            Me
+          </span>
+        </div>
       </div>
 
       <AnimatePresence>{opened && (

@@ -12,7 +12,7 @@ const ROTATING_TITLES = [
 
 /* Small "+" marks scattered on the intro board. */
 const Plus = ({ className }: { className: string }) => (
-  <span aria-hidden="true" className={`absolute text-neutral-500 text-sm leading-none select-none ${className}`}>
+  <span aria-hidden="true" className={`absolute -translate-x-1/2 -translate-y-1/2 text-neutral-500 text-sm leading-none select-none ${className}`}>
     +
   </span>
 );
@@ -79,8 +79,12 @@ const Hero = () => {
             className="absolute inset-0 bg-gradient-to-b from-neutral-200 via-neutral-300 to-neutral-400"
           />
 
+          {/* Layout follows the reference board: a 14% / 86% column grid,
+              wordmark centred at ~20% height, captions and "+" marks on one
+              line at 36%, the red bar from 5.4% down to that line. */}
+
           {/* top row */}
-          <p className="absolute top-5 left-5 md:top-8 md:left-10 font-display font-extrabold uppercase leading-[0.95] text-sm md:text-lg">
+          <p className="absolute top-[5.4%] left-[6%] sm:left-[14%] font-display font-extrabold uppercase leading-[0.95] text-sm md:text-lg">
             Welcome
             <br />
             to my
@@ -88,7 +92,7 @@ const Hero = () => {
           <svg
             aria-hidden="true"
             viewBox="0 0 24 24"
-            className="absolute top-5 right-5 md:top-8 md:right-10 w-7 h-7"
+            className="absolute top-[5.4%] right-[6%] sm:right-[14%] w-7 h-7 md:w-8 md:h-8"
             fill="none"
             stroke="currentColor"
             strokeWidth="1.5"
@@ -98,50 +102,52 @@ const Hero = () => {
             <circle cx="12" cy="12" r="3" fill="currentColor" />
           </svg>
 
-          {/* scattered plus marks */}
-          <Plus className="top-[12%] left-[30%]" />
-          <Plus className="top-[12%] right-[30%]" />
-          <Plus className="top-[38%] left-[4%]" />
-          <Plus className="top-[38%] right-[4%]" />
-          <Plus className="top-[38%] left-[30%]" />
-          <Plus className="top-[38%] right-[30%]" />
+          {/* "+" marks: a top row and a row on the caption line */}
+          <Plus className="top-[6.5%] left-[37%]" />
+          <Plus className="top-[6.5%] left-[63%]" />
+          <Plus className="top-[6.5%] left-[96%]" />
+          <Plus className="top-[36%] left-[3.8%]" />
+          <Plus className="top-[36%] left-[37%]" />
+          <Plus className="top-[36%] left-[63%]" />
+          <Plus className="top-[36%] left-[96%]" />
 
           {/* side triangles */}
           <span
             aria-hidden="true"
-            className="absolute top-[22%] left-4 md:left-8 w-2.5 h-3.5 bg-neutral-950"
+            className="absolute top-[21%] left-[3%] sm:left-[4.3%] w-2.5 h-3.5 bg-neutral-950"
             style={{ clipPath: "polygon(0 0, 100% 50%, 0 100%)" }}
           />
           <span
             aria-hidden="true"
-            className="absolute top-[22%] right-4 md:right-8 w-2.5 h-3.5 bg-neutral-950"
+            className="absolute top-[21%] right-[3%] sm:right-[4.3%] w-2.5 h-3.5 bg-neutral-950"
             style={{ clipPath: "polygon(100% 0, 0 50%, 100% 100%)" }}
           />
 
-          {/* red bar */}
+          {/* red bar: about 1.56 x the wordmark's font size wide */}
           <motion.div
             aria-hidden="true"
             initial={{ scaleY: 0 }}
             animate={{ scaleY: 1 }}
             transition={{ duration: 0.7, ease: [0.7, 0, 0.3, 1] }}
-            className="absolute left-1/2 -translate-x-1/2 top-[5%] h-[28%] max-h-[280px] w-[18%] max-w-[140px] bg-primary origin-top"
+            style={{ x: "-50%" }}
+            className="absolute left-1/2 top-[5.4%] h-[30.6%] w-[calc(min(10.2vw,12.5vh)*1.56)] bg-primary origin-top"
           />
 
           {/* PORTFOLIO wordmark: solid + outlined layers waving past each other */}
-          <div className="absolute left-0 right-0 top-[13%] md:top-[12%] flex justify-center">
-            <h1 className="relative font-display font-extrabold uppercase text-[10.5vw] md:text-[9vw] 2xl:text-[8.5rem] leading-none tracking-tight">
+          <div className="absolute left-0 right-0 top-[20.5%] -translate-y-1/2 flex justify-center">
+            <h1 className="relative font-display font-extrabold uppercase text-[min(10.2vw,12.5vh)] leading-none tracking-tight">
               <span className="sr-only">Ananthu Vinod NM, Portfolio</span>
               <WaveWord word="Portfolio" outline reduceMotion={!!reduceMotion} />
               <WaveWord word="Portfolio" reduceMotion={!!reduceMotion} className="absolute inset-0" />
             </h1>
           </div>
 
-          {/* name / role captions */}
-          <p className="absolute top-[40%] left-[6%] md:left-[10%] font-display text-[0.55rem] md:text-[0.65rem] font-semibold uppercase tracking-[0.15em]">
+          {/* name / role captions, on the "+" line */}
+          <p className="absolute top-[36%] -translate-y-[30%] left-[6%] sm:left-[14%] font-display text-[0.55rem] md:text-[0.65rem] font-semibold uppercase tracking-[0.15em]">
             Ananthu Vinod NM
           </p>
           <div
-            className="absolute top-[45%] md:top-[40%] right-[6%] md:right-[10%] h-4 overflow-hidden text-right"
+            className="absolute top-[39.5%] sm:top-[36%] -translate-y-[30%] right-[6%] sm:right-[14%] h-4 overflow-hidden text-right"
             aria-live="off"
           >
             <AnimatePresence mode="wait">
@@ -164,13 +170,13 @@ const Hero = () => {
 
           {/* rotating card wheel; click a card to open it full screen */}
           <HeroDeck />
-          <p className="hidden sm:block absolute bottom-4 left-5 md:left-10 font-display text-[0.6rem] font-bold uppercase tracking-[0.25em] text-neutral-800 z-10">
+          <p className="hidden sm:block absolute bottom-4 left-5 md:left-10 font-display text-[0.6rem] font-bold uppercase tracking-[0.25em] text-white mix-blend-difference z-20">
             Tap a card
           </p>
           <a
             href="/Ananthu_Vinod_NM_Resume.pdf"
             download
-            className="absolute bottom-4 right-5 md:right-10 font-display text-[0.6rem] font-bold uppercase tracking-[0.25em] text-neutral-950 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary z-10"
+            className="absolute bottom-4 right-5 md:right-10 font-display text-[0.6rem] font-bold uppercase tracking-[0.25em] text-white mix-blend-difference underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary z-20"
           >
             ↓ Resume
           </a>
