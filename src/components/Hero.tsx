@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import HeroDeck from "./HeroDeck";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 const ROTATING_TITLES = [
   "Full Stack Software Engineer",
@@ -17,35 +17,49 @@ const Plus = ({ className }: { className: string }) => (
   </span>
 );
 
-/* The PORTFOLIO wordmark rolls, like the reference: each letter is printed
-   around a drum, alternating solid and outlined copies every 90 degrees, and
-   the drum turns so letters come over the top edge-on, open to full height at
-   the front and flatten away under the bottom. Two copies are always in view,
-   stacked. Each letter's drum runs a little behind the one before it, so the
-   roll travels across the word. Pure CSS 3D (see .roll-* in globals.css). */
-const ROLL_LAG = 0.17; // seconds each letter trails the previous one
-
-const RollWord = ({ word }: { word: string }) => (
-  <span aria-hidden="true" className="roll-word flex">
+/* One row of letters; each letter rides a sine wave so the word ripples.
+   The outlined row runs in the opposite phase, so the two layers cross. */
+const WaveWord = ({
+  word,
+  outline,
+  reduceMotion,
+  className = "",
+}: {
+  word: string;
+  outline?: boolean;
+  reduceMotion: boolean;
+  className?: string;
+}) => (
+  <span aria-hidden="true" className={`flex ${className}`}>
     {word.split("").map((ch, i) => (
-      <span key={i} className="roll-letter" style={{ animationDelay: `${-i * ROLL_LAG}s` }}>
-        {/* invisible copy gives the drum the letter's width */}
-        <span className="invisible">{ch}</span>
-        {[0, 1, 2, 3].map((face) => (
-          <span
-            key={face}
-            className={`roll-face ${face % 2 ? "roll-outline" : ""}`}
-            style={{ transform: `rotateX(${face * 90}deg) translateZ(0.62em)` }}
-          >
-            {ch}
-          </span>
-        ))}
-      </span>
+      <motion.span
+        key={i}
+        className={`inline-block ${outline ? "text-transparent" : ""}`}
+        style={outline ? { WebkitTextStroke: "2px #0a0a0a" } : undefined}
+        initial={{ opacity: 0, y: outline ? "18%" : "-18%" }}
+        animate={
+          reduceMotion
+            ? { opacity: 1, y: outline ? "18%" : "-18%" }
+            : {
+                opacity: 1,
+                y: outline ? ["18%", "-18%", "18%"] : ["-18%", "18%", "-18%"],
+                scaleY: [1, 0.82, 1],
+              }
+        }
+        transition={{
+          opacity: { duration: 0.5, delay: 0.2 + i * 0.04 },
+          y: { duration: 3.2, repeat: Infinity, ease: "easeInOut", delay: i * 0.14 },
+          scaleY: { duration: 1.6, repeat: Infinity, ease: "easeInOut", delay: i * 0.14 },
+        }}
+      >
+        {ch}
+      </motion.span>
     ))}
   </span>
 );
 
 const Hero = () => {
+  const reduceMotion = useReducedMotion();
   const [titleIndex, setTitleIndex] = useState(0);
 
   useEffect(() => {
@@ -121,9 +135,10 @@ const Hero = () => {
 
           {/* PORTFOLIO wordmark: solid + outlined layers waving past each other */}
           <div className="absolute left-0 right-0 top-[20.5%] -translate-y-1/2 flex justify-center">
-            <h1 className="relative font-display font-bold uppercase text-[min(10.2vw,12.5vh)] leading-none tracking-tight">
+            <h1 className="relative font-display font-extrabold uppercase text-[min(10.2vw,12.5vh)] leading-none tracking-tight">
               <span className="sr-only">Ananthu Vinod NM, Portfolio</span>
-              <RollWord word="Portfolio" />
+              <WaveWord word="Portfolio" outline reduceMotion={!!reduceMotion} />
+              <WaveWord word="Portfolio" reduceMotion={!!reduceMotion} className="absolute inset-0" />
             </h1>
           </div>
 
