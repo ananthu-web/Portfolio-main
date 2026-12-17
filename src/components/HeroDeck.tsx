@@ -6,9 +6,7 @@ import {
   animate,
   motion,
   useMotionValue,
-  useMotionValueEvent,
   useReducedMotion,
-  useVelocity,
 } from "framer-motion";
 import { ArrowRight, Code2, Lock, Mail, X } from "lucide-react";
 import About from "./About";
@@ -293,33 +291,30 @@ const DECK: CardDef[] = [
 
 /* ───────────────────────── Geometry ───────────────────────── */
 
-/* Measured from reference-video.mp4 (696 × 744, 60 fps), as fractions of the
-   screen height (the reference is 744 px tall):
-   - the wheel is flat (no perspective): every card is the same size, 161 × 230
-     (0.70 shape, 30.9% of the height), rotated by its angle on the wheel;
-   - cards sit 30deg apart on a radius of 288 px (38.7%); the top card's centre
-     is at 63.4%, so the wheel's centre is at 102.1%, just below the screen;
-   - each card overlaps the one to its left;
-   - soft shadows fall inward onto the dial, darkening its rim;
-   - the dashed ring (r 135 = 0.47 R) and the "PORTFOLIO" text ring (r 94 =
-     0.33 R) turn with the wheel, and so do the "▲ LABEL" spokes, one under
-     each card.
+/* Card size from reference-video.mp4: 161 × 230 (0.70 shape, 30.9% of the
+   screen height), the top card's centre at 63.4% of the height.
+   The wheel itself is wide and gentle: a radius of 900 card units (about
+   1,200 px on a 900 px-tall desktop), centred far below the screen, with cards
+   13deg apart so neighbours have clear space between them (≈ 80 px at their
+   centres, ≈ 45 px at the bottom corners). A large flat dial sits just under
+   the cards' bottom edges with the "▲ LABEL" spokes, a dashed ring and the
+   "• PORTFOLIO •" text ring, all turning with the cards on the same centre.
    Numbers below are unscaled "card" units; the wheel is scaled to the board. */
 const CARD_W = 144;
 const CARD_H = 206; // 0.70 shape
-const SLOTS = 12; // 30deg apart
-const SPACING = 360 / SLOTS;
-const RADIUS = Math.round((288 / 161) * CARD_W); // 258: 1.79 card widths
-const RING_R = Math.round(0.468 * RADIUS); // dashed ring, "▲" on it
-const TEXT_R = Math.round(0.326 * RADIUS); // PORTFOLIO text ring
-const LABEL_R = Math.round(0.535 * RADIUS); // "▲ LABEL" spokes, on the disc's rim
-const DISC_R = Math.round(0.58 * RADIUS); // raised disc, just under the cards' bottom edges
+const SPACING = 13; // degrees between neighbouring cards
+const RADIUS = 900; // card centres
+const DISC_R = 770; // dial, peeking out just below the cards' bottom edges (797)
+const LABEL_R = 742; // "▲ LABEL" spokes
+const RING_R = 715; // dashed ring
+const TEXT_R = 688; // "• PORTFOLIO •" text ring
+const RING_TEXT = "• PORTFOLIO ".repeat(40);
 const N = DECK.length;
 const mod = (k: number) => ((k % N) + N) % N;
-/* The wheel is endless: position k on the wheel (any integer, angle k × 30deg)
+/* The wheel is endless: position k on the wheel (any integer, angle k × 13deg)
    shows card k mod 8. Only the positions near the top are rendered, so it
    loops forever in both directions with no reset. */
-const WINDOW = 5; // positions rendered either side (±150deg, well below the screen)
+const WINDOW = 6; // positions rendered either side (±78deg, off the screen's sides)
 
 /* Card shadow, fitted to the reference by sampling it at the same points
    (above the cards, on the card beneath, in the V gaps, on the dial's rim):
@@ -343,17 +338,10 @@ const HOLD_AFTER_RETURN_MS = 950;
 /* Steps the visitor makes: one card per gesture, a brisk start and a long,
    weighted settle into place. The swing above only plays until the first
    gesture, like the reference's idle loop. */
-const STEP_S = 0.9;
+const STEP_S = 0.85;
 const STEP_EASE = [0.22, 1, 0.36, 1] as const;
 const SWIPE_PX = 30; // a drag at least this far steps one card
-/* Motion blur, like the reference's render: at the fastest point of a swing
-   its card edges widen from ~2 px to ~4 px, a streak about one frame's travel
-   long. Each card is blurred only along its own direction of travel, with a
-   strength that follows the wheel's speed (0 at rest). */
-const BLUR_PER_PX_PER_FRAME = 0.38; // Gaussian sd per px moved per 60 fps frame
-const BLUR_ACROSS = 0.36; // a little softening across the direction of travel too
-const BLUR_MAX = 3;
-
+const COOLDOWN_MS = 450; // a gesture can't step again sooner than this
 /* Fit the wheel to the board: same proportions as the reference. */
 const useBoard = (ref: RefObject<HTMLElement>) => {
   const [size, setSize] = useState({ w: 1440, h: 900 });
@@ -390,7 +378,7 @@ export const HeroDeck = () => {
   const openedRef = useRef(opened);
   openedRef.current = opened;
 
-  /* the wheel's angle is a motion value so its speed can drive the blur */
+  /* the wheel's angle: animated on one element, as a transform only */
   const rot = useMotionValue(-REST * SPACING);
   const byUser = useRef(false);
   useEffect(() => {
@@ -418,29 +406,18 @@ export const HeroDeck = () => {
   }, [paused, index]);
 
   /* every step the visitor makes goes through here */
-  const goTo = useCallback((k: number) => {
+  const lastStepAt = useRef(0);
+  const goTo = useCallback((k: number, force = false) => {
+    const now = performance.now();
+    if (!force && now - lastStepAt.current < COOLDOWN_MS) return;
+    lastStepAt.current = now;
     byUser.current = true;
     setInteracted(true);
     setIndex(k);
   }, []);
   const step = useCallback((d: number) => goTo(indexRef.current + d), [goTo]);
 
-  const spin = useVelocity(rot); // deg / s
   const wheelRef = useRef<HTMLDivElement>(null);
-  const blurRef = useRef<SVGFEGaussianBlurElement>(null);
-  useMotionValueEvent(spin, "change", (v) => {
-    // px moved per frame at the card centres, in the wheel's own (unscaled) units
-    const perFrame = (Math.abs(v) * Math.PI * RADIUS) / 180 / 60;
-    const sd = Math.min(BLUR_MAX, perFrame * BLUR_PER_PX_PER_FRAME);
-    const wheel = wheelRef.current;
-    if (!wheel) return;
-    if (sd > 0.12) {
-      blurRef.current?.setAttribute("stdDeviation", `${sd.toFixed(2)} ${(sd * BLUR_ACROSS).toFixed(2)}`);
-      if (!wheel.hasAttribute("data-moving")) wheel.setAttribute("data-moving", "");
-    } else if (wheel.hasAttribute("data-moving")) {
-      wheel.removeAttribute("data-moving");
-    }
-  });
 
   const open = (pos: number, el: HTMLButtonElement) => {
     const r = el.getBoundingClientRect();
@@ -483,7 +460,7 @@ export const HeroDeck = () => {
         if (el) openRef.current(k, el);
         return;
       }
-      goTo(k);
+      goTo(k, true);
       setTimeout(() => {
         const el = cardAt(k);
         if (el) openRef.current(k, el);
@@ -518,7 +495,7 @@ export const HeroDeck = () => {
       const d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
       const mag = Math.abs(d);
       const newGesture = now - lastEvent > 160;
-      const newPush = now - lastStep > 400 && mag > 20 && mag > lastMag * 1.6;
+      const newPush = now - lastStep > COOLDOWN_MS && mag > 20 && mag > lastMag * 1.6;
       lastEvent = now;
       lastMag = mag;
       if (mag < 2 || !(newGesture || newPush)) return;
@@ -594,13 +571,6 @@ export const HeroDeck = () => {
       {/* measures the board so the wheel keeps the reference's proportions */}
       <div ref={boardRef} aria-hidden="true" className="absolute inset-0 pointer-events-none" />
 
-      {/* directional blur used while the wheel turns (see BLUR_*) */}
-      <svg aria-hidden="true" width="0" height="0" className="absolute">
-        <filter id="wheel-blur" x="-30%" y="-25%" width="160%" height="160%" colorInterpolationFilters="sRGB">
-          <feGaussianBlur ref={blurRef} stdDeviation="0 0" />
-        </filter>
-      </svg>
-
       <p id="wheel-help" className="sr-only">
         Use the left and right arrow keys, scroll, or swipe to turn the wheel one card at a time. Press Enter on the
         card at the top to open it.
@@ -623,7 +593,8 @@ export const HeroDeck = () => {
         onFocus={() => setHovering(true)}
         onBlur={() => setHovering(false)}
       >
-        <motion.div className="absolute left-0 top-0 w-0 h-0" style={{ rotate: rot }}>
+        {/* the one element that turns: cards, spokes and dial ride on it */}
+        <motion.div className="absolute left-0 top-0 w-0 h-0 will-change-transform" style={{ rotate: rot }}>
           {/* raised disc, turning with the cards around the same centre */}
           <div
             aria-hidden="true"
@@ -634,7 +605,7 @@ export const HeroDeck = () => {
               left: -DISC_R,
               top: -DISC_R,
               background: "#ECECEC",
-              boxShadow: "0 -6px 40px rgba(0,0,0,0.16), 0 0 0 1px rgba(0,0,0,0.03)",
+              boxShadow: "0 -12px 60px rgba(0,0,0,0.12), 0 -2px 10px rgba(0,0,0,0.05)",
             }}
           />
 
@@ -653,11 +624,9 @@ export const HeroDeck = () => {
                 d={`M ${-TEXT_R} 0 A ${TEXT_R} ${TEXT_R} 0 1 1 ${TEXT_R} 0 A ${TEXT_R} ${TEXT_R} 0 1 1 ${-TEXT_R} 0`}
               />
             </defs>
-            <circle r={RING_R} fill="none" stroke="currentColor" strokeWidth="1" strokeDasharray="6 6.5" />
-            <text fontSize="7.8" letterSpacing="2.6" fill="currentColor" className="font-wide uppercase">
-              <textPath href="#disc-text">
-                • Portfolio • Portfolio • Portfolio • Portfolio • Portfolio • Portfolio
-              </textPath>
+            <circle r={RING_R} fill="none" stroke="currentColor" strokeWidth="1" strokeDasharray="7 7" opacity="0.7" />
+            <text fontSize="8.5" letterSpacing="3" fill="currentColor" opacity="0.75" className="font-wide uppercase">
+              <textPath href="#disc-text">{RING_TEXT}</textPath>
             </text>
           </svg>
 
@@ -670,7 +639,7 @@ export const HeroDeck = () => {
                 {/* "▲ LABEL" on the disc's rim, under its card */}
                 <div
                   aria-hidden="true"
-                  className="wheel-blur-target absolute left-0 top-0 w-0 h-0"
+                  className="absolute left-0 top-0 w-0 h-0"
                   style={{ transform: `rotate(${pos * SPACING}deg) translateY(-${LABEL_R}px)` }}
                 >
                   <span className="absolute left-0 bottom-0 -translate-x-1/2 block w-0 h-0 border-x-[5px] border-x-transparent border-b-[7px] border-b-[#111111]" />
@@ -703,7 +672,7 @@ export const HeroDeck = () => {
                     whileHover={reduceMotion ? undefined : { y: -12, scale: 1.03 }}
                     whileTap={{ scale: 0.97 }}
                     transition={{ type: "spring", stiffness: 320, damping: 26 }}
-                    className={`wheel-blur-target relative block w-full h-full rounded-[9px] overflow-hidden focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary transition-opacity ${
+                    className={`relative block w-full h-full rounded-[9px] overflow-hidden focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary transition-opacity ${
                       isOpen ? "opacity-0" : "opacity-100"
                     }`}
                   >
