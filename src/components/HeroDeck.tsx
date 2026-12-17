@@ -24,6 +24,8 @@ type Theme = "red" | "light" | "dark" | "photo";
 type CardDef = {
   id: string;
   label: string; // accessible name
+  /** short label under the card on the dial ("▲ ME") */
+  wheelLabel: string;
   theme: Theme;
   face: ReactNode;
   title: string;
@@ -94,6 +96,7 @@ const ProjectBody = ({
 const DECK: CardDef[] = [
   {
     id: "stats",
+    wheelLabel: "Stats",
     label: "Open: numbers",
     theme: "dark",
     title: "By the numbers",
@@ -124,6 +127,7 @@ const DECK: CardDef[] = [
   },
   {
     id: "skills",
+    wheelLabel: "Stack",
     label: "Open: skills",
     theme: "red",
     title: "Full Stack",
@@ -140,6 +144,7 @@ const DECK: CardDef[] = [
   },
   {
     id: "about",
+    wheelLabel: "Me",
     label: "Open: about me",
     theme: "photo",
     title: "Ananthu Vinod NM",
@@ -159,6 +164,7 @@ const DECK: CardDef[] = [
   },
   {
     id: "nexus",
+    wheelLabel: "Nexus",
     label: "Open: D-AIDE Nexus project",
     theme: "dark",
     title: "D-AIDE Nexus",
@@ -196,6 +202,7 @@ const DECK: CardDef[] = [
   },
   {
     id: "obsera",
+    wheelLabel: "Obsera",
     label: "Open: Obsera project",
     theme: "light",
     title: "Obsera",
@@ -226,6 +233,7 @@ const DECK: CardDef[] = [
   },
   {
     id: "services",
+    wheelLabel: "Hire",
     label: "Open: services",
     theme: "light",
     title: "Services",
@@ -243,6 +251,7 @@ const DECK: CardDef[] = [
   },
   {
     id: "works",
+    wheelLabel: "Work",
     label: "Open: selected works",
     theme: "dark",
     title: "Selected Works",
@@ -261,6 +270,7 @@ const DECK: CardDef[] = [
   },
   {
     id: "contact",
+    wheelLabel: "Talk",
     label: "Open: contact",
     theme: "red",
     title: "Let's Talk",
@@ -292,8 +302,8 @@ const DECK: CardDef[] = [
    - each card overlaps the one to its left;
    - soft shadows fall inward onto the dial, darkening its rim;
    - the dashed ring (r 135 = 0.47 R) and the "PORTFOLIO" text ring (r 94 =
-     0.33 R) turn with the wheel, and so does "▲ ME", which always points at
-     the photo card.
+     0.33 R) turn with the wheel, and so do the "▲ LABEL" spokes, one under
+     each card.
    Numbers below are unscaled "card" units; the wheel is scaled to the board. */
 const CARD_W = 144;
 const CARD_H = 206; // 0.70 shape
@@ -302,15 +312,15 @@ const SPACING = 360 / SLOTS;
 const RADIUS = Math.round((288 / 161) * CARD_W); // 258: 1.79 card widths
 const RING_R = Math.round(0.468 * RADIUS); // dashed ring, "▲" on it
 const TEXT_R = Math.round(0.326 * RADIUS); // PORTFOLIO text ring
-/* slots 0-7 hold the deck; slots 10 and 11 (left of slot 0) show cards 6 and 7
-   so the eight slots that come into view (10, 11, 0 ... 5) are all different;
-   slots 6-9 stay below the screen and are hidden copies */
-const cardAt = (slot: number) => DECK[slot < DECK.length ? slot : slot - 4];
-const isHiddenCopy = (slot: number) => slot >= 6 && slot <= 9;
-/* stacking: each card covers the one to its left (the break is at slot 8,
-   straight down, out of view) */
-const stackAt = (slot: number) => (slot - 8 + SLOTS) % SLOTS;
-const ME_SLOT = 2; // "▲ ME" points at the photo card
+const LABEL_R = Math.round(0.535 * RADIUS); // "▲ LABEL" spokes, on the disc's rim
+const DISC_R = Math.round(0.58 * RADIUS); // raised disc, just under the cards' bottom edges
+const N = DECK.length;
+const mod = (k: number) => ((k % N) + N) % N;
+/* The wheel is endless: position k on the wheel (any integer, angle k × 30deg)
+   shows card k mod 8. Only the positions near the top are rendered, so it
+   loops forever in both directions with no reset. */
+const WINDOW = 5; // positions rendered either side (±150deg, well below the screen)
+
 /* Card shadow, fitted to the reference by sampling it at the same points
    (above the cards, on the card beneath, in the V gaps, on the dial's rim):
    a soft shadow falling inward plus one cast sideways onto the card beneath
@@ -324,12 +334,18 @@ const CARD_SHADOW = "0 20px 30px -8px rgba(0,0,0,0.5), -18px 6px 30px -8px rgba(
    0.6 s, swing back the same way, hold 0.95 s.
    Rest: "about" (the photo) in the centre with the red "skills" card on its
    left; swing: the red card comes to the centre. */
-const REST = -2 * SPACING;
-const SWUNG = -1 * SPACING;
+const REST = 2; // "about" (the photo) at the top
+const SWUNG = 1; // the red "skills" card at the top
 const SWING_S = 1.7;
 const SWING_EASE = [0.76, 0, 0.24, 1] as const;
 const HOLD_AFTER_SWING_MS = 600;
 const HOLD_AFTER_RETURN_MS = 950;
+/* Steps the visitor makes: one card per gesture, a brisk start and a long,
+   weighted settle into place. The swing above only plays until the first
+   gesture, like the reference's idle loop. */
+const STEP_S = 0.9;
+const STEP_EASE = [0.22, 1, 0.36, 1] as const;
+const SWIPE_PX = 30; // a drag at least this far steps one card
 /* Motion blur, like the reference's render: at the fastest point of a swing
    its card edges widen from ~2 px to ~4 px, a streak about one frame's travel
    long. Each card is blurred only along its own direction of travel, with a
@@ -356,7 +372,7 @@ const useBoard = (ref: RefObject<HTMLElement>) => {
 
 const normalize = (deg: number) => ((((deg + 180) % 360) + 360) % 360) - 180;
 
-type Opened = { card: CardDef; rect: { x: number; y: number; w: number; h: number; rotate: number } };
+type Opened = { card: CardDef; pos: number; rect: { x: number; y: number; w: number; h: number; rotate: number } };
 
 /* ───────────────────────── Wheel ───────────────────────── */
 
@@ -364,32 +380,51 @@ export const HeroDeck = () => {
   const reduceMotion = useReducedMotion();
   const boardRef = useRef<HTMLDivElement>(null);
   const { scale, wheelTop } = useBoard(boardRef);
-  const [swung, setSwung] = useState(false);
+  const [index, setIndex] = useState(REST); // the position at the top
+  const [interacted, setInteracted] = useState(false);
   const [hovering, setHovering] = useState(false);
   const [opened, setOpened] = useState<Opened | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const indexRef = useRef(index);
+  indexRef.current = index;
+  const openedRef = useRef(opened);
+  openedRef.current = opened;
 
-  const paused = hovering || !!opened || !!reduceMotion;
+  /* the wheel's angle is a motion value so its speed can drive the blur */
+  const rot = useMotionValue(-REST * SPACING);
+  const byUser = useRef(false);
+  useEffect(() => {
+    const t = reduceMotion
+      ? { duration: 0.01 }
+      : byUser.current
+        ? { duration: STEP_S, ease: STEP_EASE }
+        : { duration: SWING_S, ease: SWING_EASE };
+    const controls = animate(rot, -index * SPACING, t);
+    return () => controls.stop();
+  }, [rot, index, reduceMotion]);
 
-  /* pendulum: hold, swing, hold, swing back */
+  /* idle swing, like the reference: hold, swing one card, hold, swing back.
+     It stops for good once the visitor steps the wheel themselves. */
+  const paused = hovering || !!opened || !!reduceMotion || interacted;
   const started = useRef(false);
   useEffect(() => {
     if (paused) return;
+    const swung = index === SWUNG;
     const hold = swung ? HOLD_AFTER_SWING_MS : HOLD_AFTER_RETURN_MS;
     const wait = started.current ? SWING_S * 1000 + hold : hold;
     started.current = true;
-    const t = setTimeout(() => setSwung((v) => !v), wait);
+    const t = setTimeout(() => setIndex(swung ? REST : SWUNG), wait);
     return () => clearTimeout(t);
-  }, [paused, swung]);
+  }, [paused, index]);
 
-  const wheelRotate = swung ? SWUNG : REST;
+  /* every step the visitor makes goes through here */
+  const goTo = useCallback((k: number) => {
+    byUser.current = true;
+    setInteracted(true);
+    setIndex(k);
+  }, []);
+  const step = useCallback((d: number) => goTo(indexRef.current + d), [goTo]);
 
-  /* the wheel's angle is a motion value so its speed can drive the blur */
-  const rot = useMotionValue(REST);
-  useEffect(() => {
-    const controls = animate(rot, wheelRotate, { duration: SWING_S, ease: SWING_EASE });
-    return () => controls.stop();
-  }, [rot, wheelRotate]);
   const spin = useVelocity(rot); // deg / s
   const wheelRef = useRef<HTMLDivElement>(null);
   const blurRef = useRef<SVGFEGaussianBlurElement>(null);
@@ -407,22 +442,25 @@ export const HeroDeck = () => {
     }
   });
 
-  const open = (card: CardDef, slot: number, el: HTMLButtonElement) => {
+  const open = (pos: number, el: HTMLButtonElement) => {
     const r = el.getBoundingClientRect();
     const w = CARD_W * scale;
     const h = CARD_H * scale;
     triggerRef.current = el;
     setOpened({
-      card,
+      card: DECK[mod(pos)],
+      pos,
       rect: {
         x: r.left + r.width / 2 - w / 2,
         y: r.top + r.height / 2 - h / 2,
         w,
         h,
-        rotate: normalize(slot * SPACING + rot.get()),
+        rotate: normalize(pos * SPACING + rot.get()),
       },
     });
   };
+  const openRef = useRef(open);
+  openRef.current = open;
 
   const close = useCallback(() => {
     setOpened(null);
@@ -430,27 +468,126 @@ export const HeroDeck = () => {
     setTimeout(() => triggerRef.current?.focus({ preventScroll: true }), 50);
   }, []);
 
-  /* open a card by id, from another card's link */
-  const openRef = useRef(open);
-  openRef.current = open;
-  const openById = useCallback((id: string) => {
-    const el = document.querySelector<HTMLButtonElement>(`button[data-card="${id}"][tabindex="0"]`);
-    const card = DECK.find((c) => c.id === id);
-    if (!el || !card) return;
-    openRef.current(card, Number(el.dataset.slot), el);
-  }, []);
+  const cardAt = (pos: number) => document.querySelector<HTMLButtonElement>(`button[data-pos="${pos}"]`);
+
+  /* open a card by id (from another card's link): turn it to the top first */
+  const openById = useCallback(
+    (id: string) => {
+      const n = DECK.findIndex((c) => c.id === id);
+      if (n < 0) return;
+      const cur = indexRef.current;
+      let k = cur + mod(n - cur);
+      if (k - cur > N / 2) k -= N;
+      if (k === cur) {
+        const el = cardAt(k);
+        if (el) openRef.current(k, el);
+        return;
+      }
+      goTo(k);
+      setTimeout(() => {
+        const el = cardAt(k);
+        if (el) openRef.current(k, el);
+      }, STEP_S * 1000 + 60);
+    },
+    [goTo]
+  );
 
   useEffect(() => {
     const onOpen = (e: Event) => {
       const id = (e as CustomEvent<string>).detail;
-      if (opened) {
+      if (openedRef.current) {
         setOpened(null);
         setTimeout(() => openById(id), 750);
       } else openById(id);
     };
     window.addEventListener("open-card", onOpen);
     return () => window.removeEventListener("open-card", onOpen);
-  }, [opened, openById]);
+  }, [openById]);
+
+  /* ── controls: wheel / trackpad, arrow keys, swipe ── */
+  useEffect(() => {
+    // one step per scroll gesture: a burst of wheel events (including a
+    // trackpad's inertial tail) counts once; a clearly new push mid-burst
+    // counts again
+    let lastEvent = 0;
+    let lastStep = 0;
+    let lastMag = 0;
+    const onWheel = (e: WheelEvent) => {
+      if (openedRef.current) return;
+      const now = performance.now();
+      const d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      const mag = Math.abs(d);
+      const newGesture = now - lastEvent > 160;
+      const newPush = now - lastStep > 400 && mag > 20 && mag > lastMag * 1.6;
+      lastEvent = now;
+      lastMag = mag;
+      if (mag < 2 || !(newGesture || newPush)) return;
+      lastStep = now;
+      step(d > 0 ? 1 : -1);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (openedRef.current || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if (e.key === "ArrowRight") step(1);
+      else if (e.key === "ArrowLeft") step(-1);
+      else return;
+      e.preventDefault();
+    };
+    window.addEventListener("wheel", onWheel, { passive: true });
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [step]);
+
+  const drag = useRef<{ x: number; y: number } | null>(null);
+  const dragged = useRef(false);
+  useEffect(() => {
+    const down = (e: PointerEvent) => {
+      if (openedRef.current || !e.isPrimary) return;
+      const board = boardRef.current?.parentElement;
+      if (!board || !board.contains(e.target as Node)) return;
+      drag.current = { x: e.clientX, y: e.clientY };
+    };
+    const up = (e: PointerEvent) => {
+      const start = drag.current;
+      drag.current = null;
+      if (!start) return;
+      const dx = e.clientX - start.x;
+      const dy = e.clientY - start.y;
+      if (Math.abs(dx) < SWIPE_PX || Math.abs(dx) < Math.abs(dy)) return;
+      dragged.current = true; // swallow the click that follows the drag
+      setTimeout(() => (dragged.current = false), 0);
+      step(dx < 0 ? 1 : -1); // drag left: the card on the right comes up
+    };
+    window.addEventListener("pointerdown", down);
+    window.addEventListener("pointerup", up);
+    return () => {
+      window.removeEventListener("pointerdown", down);
+      window.removeEventListener("pointerup", up);
+    };
+  }, [step]);
+
+  /* keep keyboard focus on the card at the top as the wheel steps */
+  useEffect(() => {
+    const a = document.activeElement as HTMLElement | null;
+    if (a?.dataset.pos !== undefined && Number(a.dataset.pos) !== index) cardAt(index)?.focus({ preventScroll: true });
+  }, [index]);
+
+  const onCardClick = (pos: number, el: HTMLButtonElement) => {
+    if (dragged.current) return;
+    if (pos === indexRef.current) open(pos, el);
+    else goTo(pos);
+  };
+
+  /* positions to render: around where the wheel is now and where it's going */
+  const now = -rot.get() / SPACING;
+  const lo = Math.floor(Math.min(now, index)) - WINDOW;
+  const hi = Math.ceil(Math.max(now, index)) + WINDOW;
+  const positions = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
+  const active = DECK[mod(index)];
 
   return (
     <>
@@ -464,9 +601,21 @@ export const HeroDeck = () => {
         </filter>
       </svg>
 
+      <p id="wheel-help" className="sr-only">
+        Use the left and right arrow keys, scroll, or swipe to turn the wheel one card at a time. Press Enter on the
+        card at the top to open it.
+      </p>
+      <p className="sr-only" aria-live="polite">
+        {interacted ? `${active.title}, ${mod(index) + 1} of ${N}` : ""}
+      </p>
+
       {/* Wheel: a flat wheel turning around a point just below the board */}
       <div
         ref={wheelRef}
+        role="group"
+        aria-roledescription="carousel"
+        aria-label="Portfolio sections"
+        aria-describedby="wheel-help"
         className="wheel absolute left-1/2 w-0 h-0 z-0"
         style={{ top: wheelTop, transform: `scale(${scale})` }}
         onMouseEnter={() => setHovering(true)}
@@ -475,7 +624,21 @@ export const HeroDeck = () => {
         onBlur={() => setHovering(false)}
       >
         <motion.div className="absolute left-0 top-0 w-0 h-0" style={{ rotate: rot }}>
-          {/* dial: dashed ring and PORTFOLIO text ring (they turn with the wheel) */}
+          {/* raised disc, turning with the cards around the same centre */}
+          <div
+            aria-hidden="true"
+            className="absolute rounded-full"
+            style={{
+              width: DISC_R * 2,
+              height: DISC_R * 2,
+              left: -DISC_R,
+              top: -DISC_R,
+              background: "#ECECEC",
+              boxShadow: "0 -6px 40px rgba(0,0,0,0.16), 0 0 0 1px rgba(0,0,0,0.03)",
+            }}
+          />
+
+          {/* dial: dashed ring and PORTFOLIO text ring */}
           <svg
             aria-hidden="true"
             className="absolute overflow-visible text-neutral-500"
@@ -493,59 +656,60 @@ export const HeroDeck = () => {
             <circle r={RING_R} fill="none" stroke="currentColor" strokeWidth="1" strokeDasharray="6 6.5" />
             <text fontSize="7.8" letterSpacing="2.6" fill="currentColor" className="font-wide uppercase">
               <textPath href="#disc-text">
-                Portfolio · Portfolio · Portfolio · Portfolio · Portfolio · Portfolio ·
+                • Portfolio • Portfolio • Portfolio • Portfolio • Portfolio • Portfolio
               </textPath>
             </text>
           </svg>
 
-          {/* "▲ ME": on the dashed ring, pointing at the photo card */}
-          <div
-            aria-hidden="true"
-            className="wheel-blur-target absolute left-0 top-0 w-0 h-0"
-            style={{ transform: `rotate(${ME_SLOT * SPACING}deg) translateY(-${RING_R}px)` }}
-          >
-            <span className="absolute left-0 bottom-0 -translate-x-1/2 block w-0 h-0 border-x-[5px] border-x-transparent border-b-[7px] border-b-neutral-950" />
-            <span className="absolute left-0 top-[4px] -translate-x-1/2 font-wide text-[11.5px] leading-none uppercase text-neutral-950 [-webkit-text-stroke:0.035em_#0a0a0a]">
-              Me
-            </span>
-          </div>
-
-          {/* cards */}
-          {Array.from({ length: SLOTS }).map((_, slot) => {
-            const card = cardAt(slot);
-            const hidden = isHiddenCopy(slot);
-            const isOpen = opened?.card.id === card.id;
+          {positions.map((pos) => {
+            const card = DECK[mod(pos)];
+            const isActive = pos === index;
+            const isOpen = opened?.pos === pos;
             return (
-              <div
-                key={slot}
-                className="absolute"
-                style={{
-                  width: CARD_W,
-                  height: CARD_H,
-                  left: -CARD_W / 2,
-                  top: -CARD_H / 2,
-                  zIndex: stackAt(slot),
-                  transform: `rotate(${slot * SPACING}deg) translateY(-${RADIUS}px)`,
-                }}
-              >
-                <motion.button
-                  type="button"
-                  aria-label={card.label}
-                  data-card={card.id}
-                  data-slot={slot}
-                  aria-hidden={hidden || undefined}
-                  tabIndex={hidden ? -1 : 0}
-                  onClick={(e) => open(card, slot, e.currentTarget)}
-                  style={{ boxShadow: CARD_SHADOW }}
-                  whileHover={reduceMotion ? undefined : { y: -12, scale: 1.03 }}
-                  whileTap={{ scale: 0.97 }}
-                  transition={{ type: "spring", stiffness: 320, damping: 26 }}
-                  className={`wheel-blur-target relative block w-full h-full rounded-[9px] overflow-hidden focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary transition-opacity ${
-                    isOpen ? "opacity-0" : "opacity-100"
-                  }`}
+              <div key={pos}>
+                {/* "▲ LABEL" on the disc's rim, under its card */}
+                <div
+                  aria-hidden="true"
+                  className="wheel-blur-target absolute left-0 top-0 w-0 h-0"
+                  style={{ transform: `rotate(${pos * SPACING}deg) translateY(-${LABEL_R}px)` }}
                 >
-                  {card.face}
-                </motion.button>
+                  <span className="absolute left-0 bottom-0 -translate-x-1/2 block w-0 h-0 border-x-[5px] border-x-transparent border-b-[7px] border-b-[#111111]" />
+                  <span className="absolute left-0 top-[4px] -translate-x-1/2 font-wide text-[9px] tracking-[0.06em] leading-none uppercase whitespace-nowrap text-[#111111] [-webkit-text-stroke:0.035em_#111111]">
+                    {card.wheelLabel}
+                  </span>
+                </div>
+
+                {/* the card */}
+                <div
+                  className="absolute"
+                  style={{
+                    width: CARD_W,
+                    height: CARD_H,
+                    left: -CARD_W / 2,
+                    top: -CARD_H / 2,
+                    zIndex: 1 + pos - lo, // each card covers the one to its left
+                    transform: `rotate(${pos * SPACING}deg) translateY(-${RADIUS}px)`,
+                  }}
+                >
+                  <motion.button
+                    type="button"
+                    aria-label={isActive ? card.label : `Turn to ${card.title}`}
+                    aria-current={isActive || undefined}
+                    data-card={card.id}
+                    data-pos={pos}
+                    tabIndex={isActive ? 0 : -1}
+                    onClick={(e) => onCardClick(pos, e.currentTarget)}
+                    style={{ boxShadow: CARD_SHADOW }}
+                    whileHover={reduceMotion ? undefined : { y: -12, scale: 1.03 }}
+                    whileTap={{ scale: 0.97 }}
+                    transition={{ type: "spring", stiffness: 320, damping: 26 }}
+                    className={`wheel-blur-target relative block w-full h-full rounded-[9px] overflow-hidden focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary transition-opacity ${
+                      isOpen ? "opacity-0" : "opacity-100"
+                    }`}
+                  >
+                    {card.face}
+                  </motion.button>
+                </div>
               </div>
             );
           })}

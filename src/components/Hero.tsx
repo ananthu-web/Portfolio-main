@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import HeroDeck from "./HeroDeck";
+import TwistTitle from "./TwistTitle";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 const ROTATING_TITLES = [
@@ -12,16 +13,18 @@ const ROTATING_TITLES = [
 
 /* ───────────── Measured from reference-video.mp4 (696 × 744, 60 fps) ─────────────
    All positions are fractions of the screen: x of its width, y of its height.
-   Background #dadada, red bar #d84a38.
+   Palette from the brief: background #E5E5E5, ink #111111, red bar #E04637
+   (the video itself measures #dadada / #d84a38).
    "+" marks   rows at y 5.4% / 36.1%; columns x 3.7% / 36.9% / 63.1% / 96.3%
    WELCOME     left 14.0%, top 5.4%, cap ≈ 1.5% of height
    icon        centre x 84.3%, y 7.3%
    red bar     x 42.0% → 58.0% (16% wide), y 5.4% → 36.2%
-   wordmark    centred at y 20.4% (waving, not the reference's roll)
+   wordmark    x 14.0% → 85.8%, centred at y 20.4% (see TwistTitle)
    triangles   centre y 20.9%; x 4.2% / 95.8%
    captions    centre y 35.8%; left edge 14.0%, right edge 86.0% */
-const BOARD_BG = "#dadada";
-const BAR_RED = "#d84a38";
+const BOARD_BG = "#E5E5E5";
+const INK = "#111111";
+const BAR_RED = "#E04637";
 
 /* Small "+" marks on the board. */
 const Plus = ({ x, y }: { x: string; y: string }) => (
@@ -34,8 +37,8 @@ const Plus = ({ x, y }: { x: string; y: string }) => (
   </span>
 );
 
-/* One row of letters; each letter rides a sine wave so the word ripples.
-   The outlined row runs in the opposite phase, so the two layers cross. */
+/* Fallback title for browsers without WebGL2: one row of letters riding a sine
+   wave, with an outlined copy in the opposite phase so the two layers cross. */
 const WaveWord = ({
   word,
   outline,
@@ -52,7 +55,7 @@ const WaveWord = ({
       <motion.span
         key={i}
         className={`inline-block ${outline ? "text-transparent" : ""}`}
-        style={outline ? { WebkitTextStroke: "2px #0a0a0a" } : undefined}
+        style={outline ? { WebkitTextStroke: "2px #111111" } : undefined}
         initial={{ opacity: 0, y: outline ? "18%" : "-18%" }}
         animate={
           reduceMotion
@@ -87,7 +90,10 @@ const Hero = () => {
   return (
     <section id="home" className="relative h-full">
       {/* ── The whole home screen: one edge-to-edge board, no page scroll ── */}
-      <div className="relative h-full overflow-hidden text-neutral-950" style={{ background: BOARD_BG }}>
+      <div
+        className="relative h-full overflow-hidden [touch-action:pinch-zoom]"
+        style={{ background: BOARD_BG, color: INK }}
+      >
           {/* "+" marks */}
           {["3.7%", "36.9%", "63.1%", "96.3%"].map((x) => (
             <Plus key={`t${x}`} x={x} y="5.4%" />
@@ -97,24 +103,23 @@ const Hero = () => {
           ))}
 
           {/* WELCOME TO MY */}
-          <p className="absolute top-[5.4%] left-[14%] font-wide uppercase leading-[1.05] text-[max(0.6rem,min(2.05vh,2.9vw))] [-webkit-text-stroke:0.03em_#0a0a0a]">
+          <p className="absolute top-[5.4%] left-[14%] font-wide uppercase leading-[1.05] text-[max(0.6rem,min(2.05vh,2.9vw))] [-webkit-text-stroke:0.03em_#111111]">
             Welcome
             <br />
             to my
           </p>
 
-          {/* icon */}
+          {/* emblem: a circle enclosing a four-point star */}
           <svg
             aria-hidden="true"
             viewBox="0 0 24 24"
             className="absolute left-[84.3%] top-[7.3%] -translate-x-1/2 -translate-y-1/2 w-[max(1.5rem,3.7vh)] h-[max(1.5rem,3.7vh)]"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
           >
-            <circle cx="12" cy="12" r="9.5" />
-            <path d="M12 5v14M5 12h14" />
-            <circle cx="12" cy="12" r="3" fill="currentColor" />
+            <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" strokeWidth="1.8" />
+            <path
+              d="M12 4.6C12.5 9.4 14.6 11.5 19.4 12 14.6 12.5 12.5 14.6 12 19.4 11.5 14.6 9.4 12.5 4.6 12 9.4 11.5 11.5 9.4 12 4.6Z"
+              fill="currentColor"
+            />
           </svg>
 
           {/* resume: a small caption under the icon */}
@@ -129,12 +134,12 @@ const Hero = () => {
           {/* side triangles */}
           <span
             aria-hidden="true"
-            className="absolute left-[4.2%] top-[20.9%] -translate-x-1/2 -translate-y-1/2 w-[max(0.45rem,0.85vh)] h-[max(0.75rem,1.7vh)] bg-neutral-950"
+            className="absolute left-[4.2%] top-[20.9%] -translate-x-1/2 -translate-y-1/2 w-[max(0.45rem,0.85vh)] h-[max(0.75rem,1.7vh)] bg-current"
             style={{ clipPath: "polygon(0 0, 100% 50%, 0 100%)" }}
           />
           <span
             aria-hidden="true"
-            className="absolute left-[95.8%] top-[20.9%] -translate-x-1/2 -translate-y-1/2 w-[max(0.45rem,0.85vh)] h-[max(0.75rem,1.7vh)] bg-neutral-950"
+            className="absolute left-[95.8%] top-[20.9%] -translate-x-1/2 -translate-y-1/2 w-[max(0.45rem,0.85vh)] h-[max(0.75rem,1.7vh)] bg-current"
             style={{ clipPath: "polygon(100% 0, 0 50%, 100% 100%)" }}
           />
 
@@ -148,14 +153,21 @@ const Hero = () => {
             style={{ background: BAR_RED }}
           />
 
-          {/* PORTFOLIO: solid and outlined layers waving past each other, centred at y 20.4% */}
-          <div className="absolute left-0 right-0 top-[20.4%] -translate-y-1/2 flex justify-center">
-            <h1 className="relative font-display font-extrabold uppercase text-[min(10.2vw,12.5vh)] leading-none tracking-tight">
-              <span className="sr-only">Ananthu Vinod NM, Portfolio</span>
-              <WaveWord word="Portfolio" outline reduceMotion={!!reduceMotion} />
-              <WaveWord word="Portfolio" reduceMotion={!!reduceMotion} className="absolute inset-0" />
-            </h1>
-          </div>
+          {/* PORTFOLIO: rolling on a twisted drum (WebGL), centred at y 20.4% */}
+          <h1 className="sr-only">Ananthu Vinod NM, Portfolio</h1>
+          <TwistTitle
+            text="PORTFOLIO"
+            centerY={0.204}
+            still={!!reduceMotion}
+            fallback={
+              <div aria-hidden="true" className="absolute left-0 right-0 top-[20.4%] -translate-y-1/2 flex justify-center">
+                <span className="relative font-display font-extrabold uppercase text-[min(10.2vw,12.5vh)] leading-none tracking-tight">
+                  <WaveWord word="Portfolio" outline reduceMotion={!!reduceMotion} />
+                  <WaveWord word="Portfolio" reduceMotion={!!reduceMotion} className="absolute inset-0" />
+                </span>
+              </div>
+            }
+          />
 
           {/* captions on the "+" line */}
           <p className="absolute left-[14%] top-[35.8%] -translate-y-1/2 font-wide uppercase text-[max(0.5rem,1.1vh)] tracking-[0.02em] text-neutral-800">
@@ -180,7 +192,7 @@ const Hero = () => {
             Store release to Linux server.
           </p>
 
-          {/* rotating card wheel; click a card to open it full screen */}
+          {/* card wheel: step through with scroll, arrows, swipe or a click; click the centre card to open it */}
           <HeroDeck />
       </div>
     </section>
