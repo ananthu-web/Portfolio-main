@@ -311,6 +311,12 @@ const isHiddenCopy = (slot: number) => slot >= 6 && slot <= 9;
    straight down, out of view) */
 const stackAt = (slot: number) => (slot - 8 + SLOTS) % SLOTS;
 const ME_SLOT = 2; // "▲ ME" points at the photo card
+/* Card shadow, fitted to the reference by sampling it at the same points
+   (above the cards, on the card beneath, in the V gaps, on the dial's rim):
+   a soft shadow falling inward plus one cast sideways onto the card beneath
+   (each card covers its left neighbour); negative spread keeps both from
+   creeping above the cards, which the reference keeps light. */
+const CARD_SHADOW = "0 20px 30px -8px rgba(0,0,0,0.5), -18px 6px 30px -8px rgba(0,0,0,0.5)";
 
 /* The reference is a pendulum with a 5.0 s cycle (measured frame by frame):
    swing one card in 1.7 s with a strong ease-in-out (ease-in-out quart: a slow
@@ -530,10 +536,11 @@ export const HeroDeck = () => {
                   aria-hidden={hidden || undefined}
                   tabIndex={hidden ? -1 : 0}
                   onClick={(e) => open(card, slot, e.currentTarget)}
+                  style={{ boxShadow: CARD_SHADOW }}
                   whileHover={reduceMotion ? undefined : { y: -12, scale: 1.03 }}
                   whileTap={{ scale: 0.97 }}
                   transition={{ type: "spring", stiffness: 320, damping: 26 }}
-                  className={`wheel-blur-target relative block w-full h-full rounded-[9px] overflow-hidden shadow-[0_12px_34px_rgba(0,0,0,0.5)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary transition-opacity ${
+                  className={`wheel-blur-target relative block w-full h-full rounded-[9px] overflow-hidden focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary transition-opacity ${
                     isOpen ? "opacity-0" : "opacity-100"
                   }`}
                 >
