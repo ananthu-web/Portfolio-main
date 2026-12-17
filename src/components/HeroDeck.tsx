@@ -330,7 +330,12 @@ const STEP_S = 0.9;
    settle; no overshoot */
 const STEP_EASE = [0.72, 0, 0.18, 1] as const;
 const SWIPE_PX = 30; // a drag at least this far steps one card
-const COOLDOWN_MS = 550; // ignore repeat triggers early in a step; allow chaining after
+const COOLDOWN_MS = 220; // ignore a repeat key press that comes almost instantly
+/* free turning (scroll and drag): the wheel follows the input, then glides
+   onto the nearest card */
+const SCROLL_DEG_PER_PX = SPACING / 110; // ~one card per mouse-wheel notch
+const SCROLL_REST_MS = 140; // this long without scroll events = the scroll has ended
+const SETTLE = { duration: 0.55, ease: [0.22, 1, 0.36, 1] as const };
 /* Fit the wheel to the board: same proportions as the reference. */
 const useBoard = (ref: RefObject<HTMLElement>) => {
   const [size, setSize] = useState({ w: 1440, h: 900 });
@@ -381,9 +386,14 @@ export const HeroDeck = () => {
   const byUser = useRef(false);
   const spinning = useRef<{ stop: () => void } | null>(null);
   const [settle, setSettle] = useState(0); // bumped to re-settle on the same card after a drag
+  const freeTurn = useRef(false); // the next animation finishes a drag or scroll
   useEffect(() => {
+    const glide = freeTurn.current;
+    freeTurn.current = false;
     const t = reduceMotion
       ? { duration: 0.01 }
+      : glide
+        ? SETTLE
       : byUser.current
         ? { duration: STEP_S, ease: STEP_EASE }
         : { duration: SWING_S, ease: SWING_EASE };
@@ -489,24 +499,28 @@ export const HeroDeck = () => {
 
   /* ── controls: wheel / trackpad, arrow keys, swipe ── */
   useEffect(() => {
-    // one step per scroll gesture: a burst of wheel events (including a
-    // trackpad's inertial tail) counts once; a clearly new push mid-burst
-    // counts again
-    let lastEvent = 0;
-    let lastStep = 0;
-    let lastMag = 0;
+    // scrolling turns the wheel continuously (one mouse-wheel notch ≈ one
+    // card; a trackpad swipe can move several), then it glides onto the
+    // nearest card once the scroll stops
+    let restTimer = 0;
     const onWheel = (e: WheelEvent) => {
       if (openedRef.current) return;
-      const now = performance.now();
-      const d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-      const mag = Math.abs(d);
-      const newGesture = now - lastEvent > 160;
-      const newPush = now - lastStep > COOLDOWN_MS && mag > 20 && mag > lastMag * 1.6;
-      lastEvent = now;
-      lastMag = mag;
-      if (mag < 2 || !(newGesture || newPush)) return;
-      lastStep = now;
-      step(d > 0 ? 1 : -1);
+      let d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      if (e.deltaMode === 1) d *= 40; // lines → px
+      if (Math.abs(d) < 0.5) return;
+      d = Math.max(-140, Math.min(140, d));
+      spinning.current?.stop();
+      byUser.current = true;
+      setInteracted(true);
+      rot.set(rot.get() - d * SCROLL_DEG_PER_PX);
+      window.clearTimeout(restTimer);
+      restTimer = window.setTimeout(() => {
+        const k = Math.round(-rot.get() / SPACING);
+        freeTurn.current = true;
+        lastStepAt.current = performance.now();
+        if (k === indexRef.current) setSettle((n) => n + 1);
+        else setIndex(k);
+      }, SCROLL_REST_MS);
     };
     const onKey = (e: KeyboardEvent) => {
       if (openedRef.current || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -521,9 +535,10 @@ export const HeroDeck = () => {
     window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("wheel", onWheel);
+      window.clearTimeout(restTimer);
       window.removeEventListener("keydown", onKey);
     };
-  }, [step]);
+  }, [step, rot]);
 
   /* drag: the wheel follows the finger or mouse, then settles on the nearest
      card (a quick flick of at least SWIPE_PX always moves one card) */
@@ -568,6 +583,7 @@ export const HeroDeck = () => {
       const quick = performance.now() - d.t < 300;
       if (k === d.from && Math.abs(dx) >= SWIPE_PX && quick) k = d.from + (dx < 0 ? 1 : -1);
       lastStepAt.current = performance.now();
+      freeTurn.current = true;
       if (k === indexRef.current) setSettle((n) => n + 1);
       else setIndex(k);
     };
