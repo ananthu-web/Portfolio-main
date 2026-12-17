@@ -55,6 +55,16 @@ const quadMatrix = (w: number, h: number, yTL: number, yTR: number, yBR: number,
 
 const RollWord = ({ word, still }: { word: string; still: boolean }) => {
   const faces = useRef<(HTMLSpanElement | null)[][]>([]);
+  const sizes = useRef<[number, number][]>([]); // each letter's box, measured on resize only
+  useEffect(() => {
+    const measure = () => {
+      sizes.current = faces.current.map((row) => [row[0]?.offsetWidth ?? 0, row[0]?.offsetHeight ?? 0]);
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    document.fonts?.ready.then(measure);
+    return () => window.removeEventListener("resize", measure);
+  }, []);
   const letters = word.split("");
 
   const apply = useCallback(
@@ -78,8 +88,9 @@ const RollWord = ({ word, still }: { word: string; still: boolean }) => {
             el.style.opacity = "0";
             return;
           }
-          const w = el.offsetWidth;
-          const fh = el.offsetHeight; // = 1em (leading-none)
+          const size = sizes.current[i];
+          const w = size?.[0] ?? 0;
+          const fh = size?.[1] ?? 0; // = 1em (leading-none)
           if (!w || !fh) return;
           const wrap = (x: number) => Math.atan2(Math.sin(x), Math.cos(x));
           const L = wrap(tl);
@@ -113,14 +124,6 @@ const RollWord = ({ word, still }: { word: string; still: boolean }) => {
 
   return (
     <span aria-hidden="true" className="flex">
-      {/* clean outline: the filled letter minus a slightly thinner copy, so
-          overlapping contours inside the font don't show as extra lines */}
-      <svg width="0" height="0" className="absolute">
-        <filter id="roll-outline" x="-5%" y="-5%" width="110%" height="110%">
-          <feMorphology in="SourceAlpha" operator="erode" radius="1.6" result="inner" />
-          <feComposite in="SourceGraphic" in2="inner" operator="out" />
-        </filter>
-      </svg>
       {letters.map((ch, i) => (
         <span key={i} className="relative inline-block mx-[0.035em]">
           {/* invisible copy keeps the letter's width */}
@@ -131,8 +134,8 @@ const RollWord = ({ word, still }: { word: string; still: boolean }) => {
               ref={(el) => {
                 (faces.current[i] ??= [])[j] = el;
               }}
-              className="absolute inset-0 text-center origin-top-left will-change-transform"
-              style={{ opacity: 0, ...(j % 2 ? { filter: "url(#roll-outline)" } : {}) }}
+              className={`absolute inset-0 text-center origin-top-left will-change-transform ${j % 2 ? "text-transparent" : ""}`}
+              style={{ opacity: 0, WebkitTextStroke: j % 2 ? "0.02em #0a0a0a" : "0.035em #0a0a0a" }}
             >
               {ch}
             </span>
@@ -242,12 +245,12 @@ const Hero = () => {
 
           {/* PORTFOLIO wordmark: rolling, stretched to the 14% / 86% columns */}
           <div ref={span.outer} className="absolute left-0 right-0 top-[20.5%] -translate-y-1/2 flex justify-center">
-            <h1 className="relative font-display font-bold uppercase text-[min(7.2vw,13vh)] leading-none">
+            <h1 className="relative font-wide uppercase text-[min(6.4vw,11.5vh)] leading-none">
               <span className="sr-only">Ananthu Vinod NM, Portfolio</span>
               <span
                 ref={span.inner}
                 className="block"
-                style={{ transform: `scaleX(${span.sx}) skewX(-10deg)` }}
+                style={{ transform: `scaleX(${span.sx})` }}
               >
                 <RollWord word="Portfolio" still={!!reduceMotion} />
               </span>

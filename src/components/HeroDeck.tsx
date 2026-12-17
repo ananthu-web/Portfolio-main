@@ -139,7 +139,7 @@ const DECK: CardDef[] = [
     section: true,
     face: (
       <div className="relative w-full h-full bg-neutral-900">
-        <img src="/images/profile-photo.jpg" alt="" className="w-full h-full object-cover grayscale contrast-125" />
+        <img src="/images/ananthu-card.jpg" alt="" className="w-full h-full object-cover grayscale contrast-125" />
         <span className="absolute top-2 right-2 font-display text-[0.5rem] font-bold leading-tight text-white/80 text-right">
           AVN
           <br />
@@ -557,9 +557,9 @@ const CardView = ({
           >
             {card.theme === "photo" && (
               <img
-                src="/images/profile-photo.jpg"
+                src="/images/ananthu-card.jpg"
                 alt=""
-                className="absolute inset-0 w-full h-full object-cover object-top grayscale opacity-40"
+                className="absolute inset-0 w-full h-full object-cover object-[center_28%] grayscale opacity-40"
               />
             )}
             <motion.div
