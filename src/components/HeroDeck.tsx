@@ -311,20 +311,15 @@ const mod = (k: number) => ((k % N) + N) % N;
    loops forever in both directions with no reset. */
 const WINDOW = 7; // positions rendered either side (±154deg, below the screen)
 
-/* The reference is a pendulum with a 5.0 s cycle (measured frame by frame):
-   swing one card in 1.7 s with a strong ease-in-out (ease-in-out quart: a slow
-   start, ~60% of the travel in the middle 0.3 s, a long soft landing), hold
-   0.6 s, swing back the same way, hold 0.95 s.
-   Rest: "about" (the photo) in the centre with the red "skills" card on its
-   left; swing: the red card comes to the centre. */
-const REST = 0; // "Me" (the photo) at the top
-const SWUNG = -1; // the red "Contact" card, on its left, comes to the top
+/* Auto-play turns one card at a time with the reference's swing: 1.7 s, a
+   slow start, ~60% of the travel in the middle 0.3 s and a long soft landing
+   (measured frame by frame), then rests until the next card. */
+const REST = 0; // "Me" (the photo) at the top on load
 const SWING_S = 1.7;
 const SWING_EASE = [0.76, 0, 0.24, 1] as const;
-const HOLD_AFTER_SWING_MS = 600;
-const HOLD_AFTER_RETURN_MS = 950;
-/* Steps the visitor makes: one card per gesture, easing in and out. The swing above only plays until the first
-   gesture, like the reference's idle loop. */
+const AUTO_EVERY_MS = 3500; // a new card every 3.5 s (1.7 s swing + rest)
+const AUTO_RESUME_MS = 5000; // auto-play carries on this long after the visitor's last move
+/* Steps the visitor makes: one card per gesture, easing in and out. */
 const STEP_S = 0.9;
 /* front-loaded: quick to get going, peak speed ~40% in, then a long, velvety
    settle; no overshoot */
@@ -402,24 +397,23 @@ export const HeroDeck = () => {
     return () => controls.stop();
   }, [rot, index, reduceMotion, settle]);
 
-  /* intro swing, like the reference: hold, swing one card, hold, swing back
-     — once, as a hint that the cards move. Then it waits for the visitor. */
-  const [introDone, setIntroDone] = useState(false);
-  const paused = hovering || !!opened || !!reduceMotion || interacted || introDone;
-  const started = useRef(false);
+  /* auto-play: the wheel turns to the next card on its own, with the
+     reference's swing. It pauses while the visitor hovers, drags, scrolls or
+     has a card open, and carries on AUTO_RESUME_MS after their last move. */
+  const [autoTick, setAutoTick] = useState(0);
   useEffect(() => {
-    if (paused) return;
-    const swung = index === SWUNG;
-    if (!swung && started.current) {
-      setIntroDone(true); // back at rest after one swing
-      return;
-    }
-    const hold = swung ? HOLD_AFTER_SWING_MS : HOLD_AFTER_RETURN_MS;
-    const wait = started.current ? SWING_S * 1000 + hold : hold;
-    started.current = true;
-    const t = setTimeout(() => setIndex(swung ? REST : SWUNG), wait);
+    if (hovering || opened || reduceMotion) return;
+    const since = performance.now() - lastStepAt.current;
+    const t = setTimeout(() => {
+      if (drag.current?.live || performance.now() - lastStepAt.current < AUTO_RESUME_MS - 50) {
+        setAutoTick((n) => n + 1); // the visitor is busy: look again later
+        return;
+      }
+      byUser.current = false;
+      setIndex((i) => i + 1);
+    }, Math.max(AUTO_EVERY_MS, AUTO_RESUME_MS - since));
     return () => clearTimeout(t);
-  }, [paused, index]);
+  }, [hovering, opened, reduceMotion, index, settle, autoTick]);
 
   /* every step the visitor makes goes through here */
   const lastStepAt = useRef(0);
@@ -513,6 +507,7 @@ export const HeroDeck = () => {
       byUser.current = true;
       setInteracted(true);
       rot.set(rot.get() - d * SCROLL_DEG_PER_PX);
+      lastStepAt.current = performance.now();
       window.clearTimeout(restTimer);
       restTimer = window.setTimeout(() => {
         const k = Math.round(-rot.get() / SPACING);
