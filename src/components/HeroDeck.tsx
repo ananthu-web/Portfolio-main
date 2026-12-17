@@ -275,34 +275,40 @@ const DECK: CardDef[] = [
 
 /* ───────────────────────── Geometry ───────────────────────── */
 
-/* Measured from the reference video (board ≈ 1048 × 1120):
-   card ≈ 20.7% of the board's width and 30.5% of its height (ratio 0.635),
-   neighbours ≈ 1.06 card widths apart, card centre at ~64.5% of the height,
-   disc edge ~0.65 card heights below the card centres, wheel tilted back in
-   perspective so the outer cards foreshorten. All numbers below are in
-   unscaled "card" units; the whole wheel is scaled to the board (see useBoard). */
+/* Measured from reference-video.mp4 (696 × 744, 60 fps), as fractions of the
+   screen: the top card is 30.9% of the height tall with a 0.70 shape (23.1% of
+   the reference's width), its top edge at 47.8% and centre at 63.3%.
+   Neighbours sit ~26deg apart around a wheel centred ~48% of the height below
+   the top card's centre. The dashed ring is ~0.54 of that radius with "▲ ME"
+   on its top; the soft disc ~0.67. The wheel leans back in perspective so the
+   outer cards foreshorten. Numbers below are unscaled "card" units; the wheel
+   is scaled to the board (see useBoard). */
 const CARD_W = 144;
-const CARD_H = 290; // taller than 0.635 so it reads 0.635 once the wheel leans back
-const COPIES = 2; // the deck is repeated so the wheel is full all the way round
-const SLOTS = DECK.length * COPIES;
+const CARD_H = 222; // reads 0.70 on screen once the wheel leans back
+const SLOTS = 14; // 360 / 14 ≈ 25.7deg between neighbours
 const SPACING = 360 / SLOTS;
-const RADIUS = Math.round((0.92 * CARD_W) / (2 * Math.sin(((SPACING / 2) * Math.PI) / 180))); // ≈ 340
-const DISC_R = Math.round(RADIUS - 0.65 * CARD_H);
-const TILT = 26; // wheel leans back, degrees
-const PERSPECTIVE = 1100;
+const TILT = 14; // wheel leans back gently, degrees
+const RADIUS = Math.round((2.236 * CARD_W) / Math.cos((TILT * Math.PI) / 180)); // on screen ≈ 2.24 card widths
+const DISC_R = Math.round(0.67 * RADIUS);
+const RING_R = 0.54 * RADIUS; // dashed ring, "▲ ME" on its top
+const PERSPECTIVE = 1800;
 /* how much the tilt shrinks the top card and pulls it toward the wheel centre */
 const TOP_Z = RADIUS * Math.sin((TILT * Math.PI) / 180);
 const TOP_K = PERSPECTIVE / (PERSPECTIVE + TOP_Z);
 const TOP_Y = RADIUS * Math.cos((TILT * Math.PI) / 180) * TOP_K;
+/* slots 0-7 hold the deck; slots 8-13 repeat cards 2-7 so that the eight
+   slots in view (12, 13, 0 ... 5) are all different */
+const cardAt = (slot: number) => DECK[slot < DECK.length ? slot : slot - 6];
 
-/* The reference is a slow pendulum (measured: a full cycle every ~5.5 s): swing
-   one card over ~1.7 s, easing in and out, hold ~1 s, swing back.
+/* The reference is a pendulum with a 5.0 s cycle (measured): swing one card
+   over ~1.6 s, easing in and out, hold ~0.75 s, swing back, hold ~1.07 s.
    Rest: "about" (the photo) in the centre with the red "skills" card on its
    left; swing: the red card comes to the centre. */
 const REST = -2 * SPACING;
 const SWUNG = -1 * SPACING;
-const HOLD_MS = 1000;
-const SWING_S = 1.7;
+const SWING_S = 1.6;
+const HOLD_AFTER_SWING_MS = 750;
+const HOLD_AFTER_RETURN_MS = 1070;
 
 /* Fit the wheel to the board: same proportions as the reference. */
 const useBoard = (ref: RefObject<HTMLElement>) => {
@@ -314,9 +320,9 @@ const useBoard = (ref: RefObject<HTMLElement>) => {
     ro.observe(el);
     return () => ro.disconnect();
   }, [ref]);
-  const cardW = Math.min(0.194 * size.h, 0.34 * size.w); // on-screen width of the top card
+  const cardW = Math.min(0.2163 * size.h, 0.4 * size.w); // on-screen width of the top card (0.70 × 30.9%)
   const scale = cardW / (CARD_W * TOP_K);
-  const cardCentre = 0.645 * size.h;
+  const cardCentre = 0.633 * size.h;
   return { scale, wheelTop: cardCentre + TOP_Y * scale };
 };
 
@@ -340,7 +346,10 @@ export const HeroDeck = () => {
   /* pendulum: hold, swing, hold, swing back */
   useEffect(() => {
     if (paused) return;
-    const t = setTimeout(() => setSwung((v) => !v), HOLD_MS + SWING_S * 1000);
+    const t = setTimeout(
+      () => setSwung((v) => !v),
+      SWING_S * 1000 + (swung ? HOLD_AFTER_SWING_MS : HOLD_AFTER_RETURN_MS)
+    );
     return () => clearTimeout(t);
   }, [paused, swung]);
 
@@ -412,28 +421,34 @@ export const HeroDeck = () => {
             animate={{ rotate: wheelRotate }}
             transition={{ duration: SWING_S, ease: [0.45, 0, 0.55, 1] }}
           >
-            {/* disc */}
+            {/* soft disc with the dashed ring and the PORTFOLIO text ring */}
             <div
               aria-hidden="true"
-              className="absolute rounded-full bg-gradient-to-b from-neutral-200 to-neutral-300 shadow-[0_-10px_40px_rgba(0,0,0,0.08)]"
-              style={{ width: DISC_R * 2, height: DISC_R * 2, left: -DISC_R, top: -DISC_R }}
+              className="absolute rounded-full"
+              style={{
+                width: DISC_R * 2,
+                height: DISC_R * 2,
+                left: -DISC_R,
+                top: -DISC_R,
+                background: "radial-gradient(circle, #e6e6e6 0%, #e2e2e2 60%, #dadada 100%)",
+              }}
             >
               <svg viewBox="0 0 200 200" className="absolute inset-0 w-full h-full text-neutral-500">
                 <defs>
-                  <path id="disc-text" d="M100,100 m-64,0 a64,64 0 1,1 128,0 a64,64 0 1,1 -128,0" />
+                  <path id="disc-text" d="M100,100 m-70.15,0 a70.15,70.15 0 1,1 140.30,0 a70.15,70.15 0 1,1 -140.30,0" />
                 </defs>
-                <text fontSize="3.6" letterSpacing="2.4" fill="currentColor" className="font-display uppercase">
+                <text fontSize="3.2" letterSpacing="1.4" fill="currentColor" className="font-wide uppercase">
                   <textPath href="#disc-text">
-                    Portfolio · Portfolio · Portfolio · Portfolio · Portfolio · Portfolio · Portfolio ·
+                    Portfolio · Portfolio · Portfolio · Portfolio · Portfolio · Portfolio ·
                   </textPath>
                 </text>
-                <circle cx="100" cy="100" r="76" fill="none" stroke="currentColor" strokeWidth="0.4" strokeDasharray="1 2.5" />
+                <circle cx="100" cy="100" r="80.60" fill="none" stroke="currentColor" strokeWidth="0.5" strokeDasharray="3 3" />
               </svg>
             </div>
 
             {/* cards */}
             {Array.from({ length: SLOTS }).map((_, slot) => {
-              const card = DECK[slot % DECK.length];
+              const card = cardAt(slot);
               const isCopy = slot >= DECK.length;
               const isOpen = opened?.card.id === card.id;
               return (
@@ -469,11 +484,11 @@ export const HeroDeck = () => {
             })}
           </motion.div>
 
-          {/* "▲ ME" sits on the disc's top edge and does not turn */}
+          {/* "▲ ME" sits on the dashed ring's top and does not turn */}
           <span
             aria-hidden="true"
-            className="absolute -translate-x-1/2 font-display text-sm font-extrabold uppercase text-center leading-tight text-neutral-950"
-            style={{ left: 0, top: -DISC_R + 8 }}
+            className="absolute -translate-x-1/2 -translate-y-[55%] font-wide text-[12px] uppercase text-center leading-[1.1] text-neutral-950 [-webkit-text-stroke:0.03em_#0a0a0a]"
+            style={{ left: 0, top: -RING_R }}
           >
             ▲
             <br />
