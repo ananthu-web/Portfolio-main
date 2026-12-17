@@ -292,39 +292,60 @@ const DECK: CardDef[] = [
 
 /* ───────────────────────── Geometry ───────────────────────── */
 
-/* Measured from the reference (reference-video.mp4, 696 × 744, and the wide
-   card-only recording), as fractions of the screen height:
-   - a flat wheel: every card the same size, 161 × 230 (0.70 shape, 30.9% of
-     the height), rotated by its angle; ~9 px corners
-   - cards 30deg apart on a radius of 288 px (1.79 card widths); the top
-     card's centre at 63.4% of the height, so the pivot is just below the screen
-   - each card covers the one to its left (photo over the red card, the
-     Polestar card over the photo, the casino card over that)
-   - a light dome just under the cards' bottom edges, with a dashed ring
-     (0.47 R) and the "PORTFOLIO" text ring (0.33 R); "▲ ME" sits on the
-     dashed ring under the photo card; all of it turns with the cards
-   Numbers below are unscaled "card" units; the wheel is scaled to the board. */
+/* A fanned deck where the card at the top lifts out. Desktop design, in px
+   (900 px-tall screen; everything scales with the card width):
+   - cards 240 × 320 (0.75 : 1), 22 px corners, 28deg apart
+   - the dome: radius 380 on the shared pivot, 152 px of it above the screen's
+     bottom edge (pivot 228 px below the screen), behind every card
+   - resting cards sit with their bottom edges 18 px outside the rim; within
+     one step of the top a card lifts out along its own radius, up to 38 px
+     further out and 3.5% larger (smoothstep on its angle to the top), so the
+     incoming card rises out of the fan as the outgoing one sinks back
+   - a "▲ LABEL" spoke just inside the rim under every card, and the
+     "• PORTFOLIO •" track with ~28 px of clear space below the labels
+   The card faces are laid out at 144 px wide, so lengths are design px × U. */
+const U = 144 / 240;
 const CARD_W = 144;
-const CARD_H = 206; // 0.70 shape
-const CARD_RADIUS = 9;
-const SPACING = 30; // degrees between neighbouring cards
-const RADIUS = Math.round((288 / 161) * CARD_W); // 258
-const DISC_R = Math.round(0.58 * RADIUS); // dome, just under the cards' bottom edges (0.6 R)
-const RING_R = Math.round(0.468 * RADIUS); // dashed ring, "▲ ME" on it
-const TEXT_R = Math.round(0.326 * RADIUS); // PORTFOLIO text ring
-const ME_CARD = "about"; // "▲ ME" points at the photo card
-const RING_TEXT = "Portfolio · ".repeat(6);
+const CARD_H = 192; // 0.75 : 1
+const CARD_RADIUS = 22 * U;
+const SPACING = 28; // degrees between neighbouring cards
+const DISC_R = 380 * U; // the dome
+const DOME_SHOWING = 152 * U;
+const REST_R = DISC_R + 18 * U + CARD_H / 2; // centre radius of a resting card
+const LIFT = 38 * U; // how far the card at the top lifts out
+const LIFT_SCALE = 0.035;
+const LABEL_R = DISC_R - 8 * U; // "▲" tip, just inside the rim
+const TEXT_R = DISC_R - 68 * U; // "• PORTFOLIO •" baseline: ~28 px below the labels
+const RADIUS = REST_R + LIFT + CARD_H / 2; // outermost extent, for sizing the dial svg
+const RING_TEXT = "• PORTFOLIO ".repeat(12);
+/* each card's lift, layering and shadow from its live angle to the top */
+const smooth = (t: number) => t * t * (3 - 2 * t);
+const SHADOW_REST = [12, 28, 0.12]; // y, blur, alpha
+const SHADOW_TOP = [26, 56, 0.2];
+const cardStyle = (pos: number, angle: number) => {
+  const d = normalize(pos * SPACING + angle);
+  const ad = Math.abs(d);
+  const f = smooth(Math.max(0, 1 - ad / SPACING));
+  const mix = (i: number) => SHADOW_REST[i] + (SHADOW_TOP[i] - SHADOW_REST[i]) * f;
+  return {
+    transform: `rotate(${d.toFixed(3)}deg) translateY(${(-(REST_R + f * LIFT)).toFixed(2)}px) scale(${(1 + f * LIFT_SCALE).toFixed(4)})`,
+    zIndex: String(100 - Math.round(ad * 10)),
+    shadow: `0 ${mix(0).toFixed(1)}px ${mix(1).toFixed(1)}px rgba(0,0,0,${mix(2).toFixed(3)})`,
+  };
+};
+const applyCard = (el: HTMLDivElement, pos: number, angle: number) => {
+  const c = cardStyle(pos, angle);
+  el.style.transform = c.transform;
+  el.style.zIndex = c.zIndex;
+  const b = el.firstElementChild as HTMLElement | null;
+  if (b && b.style.boxShadow !== c.shadow) b.style.boxShadow = c.shadow;
+};
 const N = DECK.length;
 const mod = (k: number) => ((k % N) + N) % N;
-/* The wheel is endless: position k on the wheel (any integer, angle k × 30deg)
+/* The wheel is endless: position k on the wheel (any integer, angle k × 28deg)
    shows card k mod 8. Only the positions near the top are rendered, so it
    loops forever in both directions with no reset. */
-const WINDOW = 5; // positions rendered either side (±150deg, below the screen)
-
-/* Card shadow, fitted to the reference by sampling it at the same points
-   (above the cards, on the card beneath, in the V gaps, on the dome's rim):
-   a soft shadow falling inward plus one cast sideways onto the card beneath. */
-const CARD_SHADOW = "0 20px 30px -8px rgba(0,0,0,0.5), -18px 6px 30px -8px rgba(0,0,0,0.5)";
+const WINDOW = 6; // positions rendered either side (±168deg, below the screen)
 
 /* The reference is a pendulum with a 5.0 s cycle (measured frame by frame):
    swing one card in 1.7 s with a strong ease-in-out (ease-in-out quart: a slow
@@ -340,10 +361,10 @@ const HOLD_AFTER_SWING_MS = 600;
 const HOLD_AFTER_RETURN_MS = 950;
 /* Steps the visitor makes: one card per gesture, easing in and out. The swing above only plays until the first
    gesture, like the reference's idle loop. */
-const STEP_S = SWING_S; // a step moves exactly like the reference's swing
-/* expo-like in-out: a weighty start, a fast sweep through the middle (where
-   the layering hands over) and a long magnetic settle; no overshoot */
-const STEP_EASE = SWING_EASE;
+const STEP_S = 0.9;
+/* front-loaded: quick to get going, peak speed ~40% in, then a long, velvety
+   settle; no overshoot */
+const STEP_EASE = [0.72, 0, 0.18, 1] as const;
 const SWIPE_PX = 30; // a drag at least this far steps one card
 const COOLDOWN_MS = 550; // ignore repeat triggers early in a step; allow chaining after
 /* Fit the wheel to the board: same proportions as the reference. */
@@ -356,10 +377,12 @@ const useBoard = (ref: RefObject<HTMLElement>) => {
     ro.observe(el);
     return () => ro.disconnect();
   }, [ref]);
-  const cardW = Math.min(0.2163 * size.h, 0.4 * size.w); // on-screen card width (161 / 744)
-  const scale = cardW / CARD_W;
-  const cardCentre = 0.6337 * size.h; // 471.5 / 744
-  return { scale, wheelTop: cardCentre + RADIUS * scale };
+  // card width: 240 px on a 900 px-tall desktop, smaller on narrow screens,
+  // and never so big that the lifted top card rises above 40% of the height
+  const fan = (DOME_SHOWING + 18 * U + LIFT + CARD_H) / U; // design px, screen bottom to lifted card top
+  const cardPx = Math.min((240 * size.h) / 900, 0.45 * size.w, (0.6 * size.h * 240) / fan);
+  const scale = cardPx / CARD_W;
+  return { scale, wheelTop: size.h + (DISC_R - DOME_SHOWING) * scale };
 };
 
 const normalize = (deg: number) => ((((deg + 180) % 360) + 360) % 360) - 180;
@@ -384,15 +407,11 @@ export const HeroDeck = () => {
 
   /* the wheel's angle: animated on one element, as a transform only */
   const rot = useMotionValue(-REST * SPACING);
-  /* layering, every frame, straight on the elements (no re-render): by each
-     card's angular distance from the top, so the incoming card rises over the
-     outgoing one exactly at the 15deg midpoint */
+  /* every frame, straight on the elements (no re-render): each card's
+     angle, lift, scale, layering and shadow from its live angle to the top */
   const cardEls = useRef(new Map<number, HTMLDivElement>());
   const layer = useCallback((angle: number) => {
-    cardEls.current.forEach((el, pos) => {
-      // each card covers the one to its left, as in the reference
-      el.style.zIndex = String(50 + Math.round(normalize(pos * SPACING + angle) / SPACING));
-    });
+    cardEls.current.forEach((el, pos) => applyCard(el, pos, angle));
   }, []);
   useMotionValueEvent(rot, "change", layer);
   const byUser = useRef(false);
@@ -608,31 +627,27 @@ export const HeroDeck = () => {
         onFocus={() => setHovering(true)}
         onBlur={() => setHovering(false)}
       >
-        {/* the one element that turns: cards, spokes and dial ride on it */}
-        <motion.div className="absolute left-0 top-0 w-0 h-0 will-change-transform" style={{ rotate: rot }}>
-          {/* matte paper dome, under everything, turning on the same pivot */}
+        {/* the dial: dome, spokes and text track turn together on the pivot */}
+        <motion.div className="absolute left-0 top-0 w-0 h-0 will-change-transform" style={{ rotate: rot, zIndex: 1 }}>
           <div
             aria-hidden="true"
             className="absolute rounded-full"
             style={{
-              zIndex: 1,
               width: DISC_R * 2,
               height: DISC_R * 2,
               left: -DISC_R,
               top: -DISC_R,
-              background: "radial-gradient(circle, #ececec 0%, #e9e9e9 70%, #e5e5e5 100%)",
-              boxShadow: "0 -8px 40px rgba(0,0,0,0.12)",
+              background: "#EAEAEA",
+              boxShadow: "0 0 48px rgba(0,0,0,0.08)",
             }}
           />
-
-          {/* dashed ring and "PORTFOLIO" text ring */}
           <svg
             aria-hidden="true"
             className="absolute overflow-visible"
             width={RADIUS * 2}
             height={RADIUS * 2}
             viewBox={`${-RADIUS} ${-RADIUS} ${RADIUS * 2} ${RADIUS * 2}`}
-            style={{ left: -RADIUS, top: -RADIUS, zIndex: 2 }}
+            style={{ left: -RADIUS, top: -RADIUS }}
           >
             <defs>
               <path
@@ -640,74 +655,76 @@ export const HeroDeck = () => {
                 d={`M ${-TEXT_R} 0 A ${TEXT_R} ${TEXT_R} 0 1 1 ${TEXT_R} 0 A ${TEXT_R} ${TEXT_R} 0 1 1 ${-TEXT_R} 0`}
               />
             </defs>
-            <circle r={RING_R} fill="none" stroke="#9a9a9a" strokeWidth="1" strokeDasharray="6 6.5" />
-            <text fontSize="7.8" letterSpacing="2.6" fill="#a8a8a8" className="font-wide uppercase">
+            <text fontSize="5.5" fill="#BCBCBC" className="font-wide uppercase">
               <textPath href="#disc-text" textLength={2 * Math.PI * TEXT_R - 4} lengthAdjust="spacing">
                 {RING_TEXT}
               </textPath>
             </text>
           </svg>
+          {positions.map((pos) => (
+            <div
+              key={pos}
+              aria-hidden="true"
+              className="absolute left-0 top-0 w-0 h-0"
+              style={{ transform: `rotate(${pos * SPACING}deg) translateY(-${LABEL_R}px)` }}
+            >
+              <span className="absolute left-0 top-0 -translate-x-1/2 block w-0 h-0 border-x-[4px] border-x-transparent border-b-[6px] border-b-[#111111]" />
+              <span className="absolute left-0 top-[9px] -translate-x-1/2 font-wide text-[7.5px] tracking-[0.08em] leading-none uppercase whitespace-nowrap text-[#111111] [-webkit-text-stroke:0.035em_#111111]">
+                {DECK[mod(pos)].wheelLabel}
+              </span>
+            </div>
+          ))}
+        </motion.div>
 
+        {/* the cards: each placed every frame from the same live angle */}
+        <div className="absolute left-0 top-0 w-0 h-0" style={{ zIndex: 2 }}>
           {positions.map((pos) => {
             const card = DECK[mod(pos)];
             const isActive = pos === index;
             const isOpen = opened?.pos === pos;
+            const c = cardStyle(pos, rot.get());
             return (
-              <div key={pos}>
-                {/* "▲ ME" on the dashed ring, under the photo card */}
-                {card.id === ME_CARD && (
-                  <div
-                    aria-hidden="true"
-                    className="absolute left-0 top-0 w-0 h-0"
-                    style={{ zIndex: 2, transform: `rotate(${pos * SPACING}deg) translateY(-${RING_R}px)` }}
-                  >
-                    <span className="absolute left-0 bottom-0 -translate-x-1/2 block w-0 h-0 border-x-[5px] border-x-transparent border-b-[7px] border-b-[#111111]" />
-                    <span className="absolute left-0 top-[4px] -translate-x-1/2 font-wide text-[11.5px] leading-none uppercase text-[#111111] [-webkit-text-stroke:0.035em_#111111]">
-                      Me
-                    </span>
-                  </div>
-                )}
-
-                {/* the card */}
-                <div
-                  ref={(el) => {
-                    if (el) {
-                      cardEls.current.set(pos, el);
-                      el.style.zIndex = String(50 + Math.round(normalize(pos * SPACING + rot.get()) / SPACING));
-                    } else cardEls.current.delete(pos);
-                  }}
-                  className="absolute"
-                  style={{
-                    width: CARD_W,
-                    height: CARD_H,
-                    left: -CARD_W / 2,
-                    top: -CARD_H / 2,
-                    transform: `rotate(${pos * SPACING}deg) translateY(-${RADIUS}px)`,
-                  }}
+              <div
+                key={pos}
+                ref={(el) => {
+                  if (el) {
+                    cardEls.current.set(pos, el);
+                    applyCard(el, pos, rot.get());
+                  } else cardEls.current.delete(pos);
+                }}
+                className="absolute will-change-transform"
+                style={{
+                  width: CARD_W,
+                  height: CARD_H,
+                  left: -CARD_W / 2,
+                  top: -CARD_H / 2,
+                  transformOrigin: "50% 50%",
+                  transform: c.transform,
+                  zIndex: c.zIndex,
+                }}
+              >
+                <motion.button
+                  type="button"
+                  aria-label={isActive ? card.label : `Turn to ${card.title}`}
+                  aria-current={isActive || undefined}
+                  data-card={card.id}
+                  data-pos={pos}
+                  tabIndex={isActive ? 0 : -1}
+                  onClick={(e) => onCardClick(pos, e.currentTarget)}
+                  style={{ borderRadius: CARD_RADIUS, boxShadow: c.shadow }}
+                  whileHover={reduceMotion ? undefined : { y: -10 }}
+                  whileTap={{ scale: 0.97 }}
+                  transition={{ type: "spring", stiffness: 320, damping: 26 }}
+                  className={`relative block w-full h-full overflow-hidden focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary transition-opacity ${
+                    isOpen ? "opacity-0" : "opacity-100"
+                  }`}
                 >
-                  <motion.button
-                    type="button"
-                    aria-label={isActive ? card.label : `Turn to ${card.title}`}
-                    aria-current={isActive || undefined}
-                    data-card={card.id}
-                    data-pos={pos}
-                    tabIndex={isActive ? 0 : -1}
-                    onClick={(e) => onCardClick(pos, e.currentTarget)}
-                    style={{ borderRadius: CARD_RADIUS, boxShadow: CARD_SHADOW }}
-                    whileHover={reduceMotion ? undefined : { y: -12, scale: 1.03 }}
-                    whileTap={{ scale: 0.97 }}
-                    transition={{ type: "spring", stiffness: 320, damping: 26 }}
-                    className={`relative block w-full h-full overflow-hidden focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary transition-opacity ${
-                      isOpen ? "opacity-0" : "opacity-100"
-                    }`}
-                  >
-                    {card.face}
-                  </motion.button>
-                </div>
+                  {card.face}
+                </motion.button>
               </div>
             );
           })}
-        </motion.div>
+        </div>
       </div>
 
       <AnimatePresence>{opened && (
