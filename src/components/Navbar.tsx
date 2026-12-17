@@ -7,32 +7,26 @@ import { Button } from "./ui/button";
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
 
-  const scrollToSection = (id: string) => {
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-      setIsOpen(false);
-    }
+  /* Sections live inside the hero cards; the links open those cards. */
+  const openCard = (id: string) => {
+    window.dispatchEvent(new CustomEvent("open-card", { detail: id }));
+    setIsOpen(false);
   };
 
   const navLinks = [
-    { name: "Home", id: "home" },
-    { name: "Works", id: "portfolio" },
+    { name: "Works", id: "works" },
+    { name: "Skills", id: "skills" },
     { name: "Services", id: "services" },
     { name: "About me", id: "about" },
   ];
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-background/85 backdrop-blur-md border-b border-border">
+    <nav className="fixed top-0 left-0 right-0 z-50 bg-background">
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <a
-            href="#home"
-            onClick={(e) => {
-              e.preventDefault();
-              scrollToSection("home");
-            }}
+            href="/"
             className="font-display text-lg font-extrabold uppercase tracking-wider text-foreground"
           >
             Ananthu<span className="text-primary">.</span>
@@ -41,17 +35,14 @@ const Navbar = () => {
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-8">
             {navLinks.map((link) => (
-              <a
+              <button
                 key={link.id}
-                href={`#${link.id}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollToSection(link.id);
-                }}
+                type="button"
+                onClick={() => openCard(link.id)}
                 className="font-display text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground hover:text-primary transition-colors"
               >
                 {link.name}
-              </a>
+              </button>
             ))}
           </div>
 
@@ -68,7 +59,7 @@ const Navbar = () => {
               </a>
             </Button>
             <Button
-              onClick={() => scrollToSection("contact")}
+              onClick={() => openCard("contact")}
               className="rounded-full font-bold uppercase tracking-wider text-xs"
             >
               LET'S TALK
@@ -90,17 +81,14 @@ const Navbar = () => {
         {isOpen && (
           <div className="md:hidden py-4 space-y-4">
             {navLinks.map((link) => (
-              <a
+              <button
                 key={link.id}
-                href={`#${link.id}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollToSection(link.id);
-                }}
-                className="block font-display text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground hover:text-foreground transition-colors"
+                type="button"
+                onClick={() => openCard(link.id)}
+                className="block w-full text-left font-display text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground hover:text-foreground transition-colors"
               >
                 {link.name}
-              </a>
+              </button>
             ))}
             <Button asChild variant="outline" className="w-full rounded-full font-bold uppercase tracking-wider">
               <a href="/Ananthu_Vinod_NM_Resume.pdf" download>
@@ -109,7 +97,7 @@ const Navbar = () => {
               </a>
             </Button>
             <Button
-              onClick={() => scrollToSection("contact")}
+              onClick={() => openCard("contact")}
               className="w-full rounded-full font-bold uppercase tracking-wider"
             >
               LET'S TALK

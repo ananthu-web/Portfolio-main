@@ -11,7 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import emailjs from '@emailjs/browser';
 import { SectionHeading } from "./BoardElements";
 
-const Contact = () => {
+const Contact = ({ embedded = false }: { embedded?: boolean }) => {
   const ref = useRef(null);
   const formRef = useRef<HTMLFormElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
@@ -99,14 +99,15 @@ const Contact = () => {
   };
 
   return (
-    <section id="contact" className="py-24 relative overflow-hidden">
-      <div className="container mx-auto px-4 relative z-10" ref={ref}>
+    <section id="contact" className={`${embedded ? "" : "py-24"} relative overflow-hidden`}>
+      <div className={`${embedded ? "" : "container mx-auto px-4"} relative z-10`} ref={ref}>
         <motion.div
           variants={containerVariants}
           initial="hidden"
           animate={isInView ? "visible" : "hidden"}
           
         >
+          {!embedded && (
           <div className="mb-14 space-y-4">
             <motion.div variants={itemVariants}>
               <SectionHeading>Contact</SectionHeading>
@@ -115,6 +116,7 @@ const Contact = () => {
               Have a project in mind? Let's work together to bring your ideas to life.
             </motion.p>
           </div>
+          )}
 
           <div className="grid md:grid-cols-2 gap-12">
             {/* Contact Information */}

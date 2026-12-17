@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import { Connector, PillTag, SectionHeading } from "./BoardElements";
 
-const About = () => {
+const About = ({ embedded = false }: { embedded?: boolean }) => {
   const experience = {
     year: "Feb 2026 - Present",
     title: "Full Stack Software Engineer",
@@ -69,8 +69,8 @@ const About = () => {
   ];
 
   return (
-    <section id="about" className="py-24 relative overflow-hidden">
-      <div className="container mx-auto px-4">
+    <section id="about" className={`${embedded ? "" : "py-24"} relative overflow-hidden`}>
+      <div className={embedded ? "" : "container mx-auto px-4"}>
         <div className="grid lg:grid-cols-2 rounded-3xl overflow-hidden border border-border">
           {/* Left panel */}
           <motion.div

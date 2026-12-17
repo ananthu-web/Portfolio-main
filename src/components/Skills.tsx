@@ -6,7 +6,7 @@ import { useRef } from "react";
 import { SectionHeading } from "./BoardElements";
 import { Database, Server, Globe, Code2, Layers, Smartphone, Plug, Cloud, FlaskConical } from "lucide-react";
 
-const Skills = () => {
+const Skills = ({ embedded = false }: { embedded?: boolean }) => {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
 
@@ -78,8 +78,9 @@ const Skills = () => {
   };
 
   return (
-    <section id="skills" className="py-24 relative overflow-hidden">
-      <div className="container mx-auto px-4 relative z-10" ref={ref}>
+    <section id="skills" className={`${embedded ? "" : "py-24"} relative overflow-hidden`}>
+      <div className={`${embedded ? "" : "container mx-auto px-4"} relative z-10`} ref={ref}>
+        {!embedded && (
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
@@ -91,6 +92,7 @@ const Skills = () => {
             The tools I use to design, build, test and ship production systems
           </p>
         </motion.div>
+        )}
 
         <motion.div
           variants={containerVariants}

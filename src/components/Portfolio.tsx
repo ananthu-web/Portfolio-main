@@ -23,7 +23,7 @@ type Project = {
   badge?: string;
 };
 
-const Portfolio = () => {
+const Portfolio = ({ embedded = false }: { embedded?: boolean }) => {
   const [activeFilter, setActiveFilter] = useState("All");
 
   const filters = ["All", "Production", "MERN", "Frontend", "Backend"];
@@ -118,9 +118,10 @@ const Portfolio = () => {
   const externalLinkClass = "flex items-center justify-center gap-2";
 
   return (
-    <section id="portfolio" className="py-24 relative overflow-hidden">
-      <div className="container mx-auto px-4">
+    <section id="portfolio" className={`${embedded ? "" : "py-24"} relative overflow-hidden`}>
+      <div className={embedded ? "" : "container mx-auto px-4"}>
         {/* Header */}
+        {!embedded && (
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -130,6 +131,7 @@ const Portfolio = () => {
         >
           <SectionHeading>Selected Works</SectionHeading>
         </motion.div>
+        )}
 
         {/* Filter Tabs */}
         <motion.div

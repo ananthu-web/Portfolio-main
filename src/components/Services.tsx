@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { Layers, Landmark, Rocket } from "lucide-react";
 import { SectionHeading } from "./BoardElements";
 
-const Services = () => {
+const Services = ({ embedded = false }: { embedded?: boolean }) => {
   const services = [
     {
       icon: <Layers className="w-10 h-10 text-primary" />,
@@ -24,8 +24,9 @@ const Services = () => {
   ];
 
   return (
-    <section id="services" className="py-24 relative overflow-hidden bg-card bg-wireframe border-y border-border">
-      <div className="container mx-auto px-4">
+    <section id="services" className={`relative overflow-hidden ${embedded ? "" : "py-24 bg-card bg-wireframe border-y border-border"}`}>
+      <div className={embedded ? "" : "container mx-auto px-4"}>
+        {!embedded && (
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -38,6 +39,7 @@ const Services = () => {
             Services tailored to help you reach new heights
           </p>
         </motion.div>
+        )}
 
         <div className="grid md:grid-cols-3 gap-6">
           {services.map((service, index) => (

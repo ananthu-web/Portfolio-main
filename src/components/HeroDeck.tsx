@@ -2,7 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Code2, ExternalLink, Github, Lock, Mail, X } from "lucide-react";
+import { ArrowRight, Code2, Lock, Mail, X } from "lucide-react";
+import About from "./About";
+import Skills from "./Skills";
+import Services from "./Services";
+import Portfolio from "./Portfolio";
+import Contact from "./Contact";
 
 /* ───────────────────────── Card data ───────────────────────── */
 
@@ -15,9 +20,11 @@ type CardDef = {
   face: ReactNode;
   title: string;
   kicker: string;
-  section: string; // page section to jump to from the overlay
-  sectionLabel: string;
   body: ReactNode;
+  /** a whole page section: shorter header, the section brings its own layout */
+  section?: boolean;
+  /** optional jump to another card from inside this one */
+  link?: { id: string; label: string };
 };
 
 const themeBg: Record<Theme, string> = {
@@ -46,21 +53,6 @@ const Bullets = ({ items }: { items: string[] }) => (
       </li>
     ))}
   </ul>
-);
-
-const LinkButton = ({ href, children, primary }: { href: string; children: ReactNode; primary?: boolean }) => (
-  <a
-    href={href}
-    target="_blank"
-    rel="noopener noreferrer"
-    className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold uppercase tracking-wider transition-colors ${
-      primary
-        ? "bg-primary text-primary-foreground hover:bg-primary/85"
-        : "border-2 border-foreground hover:bg-foreground hover:text-background"
-    }`}
-  >
-    {children}
-  </a>
 );
 
 const ProjectBody = ({
@@ -98,8 +90,7 @@ const DECK: CardDef[] = [
     theme: "dark",
     title: "By the numbers",
     kicker: "Production",
-    section: "about",
-    sectionLabel: "See experience",
+    link: { id: "about", label: "About me & experience" },
     face: (
       <div className="w-full h-full p-3 flex flex-col justify-end bg-neutral-800 text-white">
         <span className="font-display text-3xl font-extrabold leading-none text-primary">416</span>
@@ -129,8 +120,7 @@ const DECK: CardDef[] = [
     theme: "red",
     title: "Full Stack",
     kicker: "Skills",
-    section: "skills",
-    sectionLabel: "All skills",
+    section: true,
     face: (
       <div className="w-full h-full flex flex-col items-center justify-center gap-3 bg-primary text-neutral-950">
         <span className="absolute top-3 w-1.5 h-1.5 rounded-full bg-neutral-950" />
@@ -138,23 +128,7 @@ const DECK: CardDef[] = [
         <span className="font-display text-[0.6rem] font-bold uppercase tracking-[0.25em]">Full Stack</span>
       </div>
     ),
-    body: (
-      <div className="grid md:grid-cols-2 gap-8">
-        {[
-          ["Frontend", ["Next.js", "React", "TypeScript", "Tailwind CSS", "TanStack Query/Table", "Framer Motion"]],
-          ["Backend", ["Node.js", "Express", "REST APIs", "Zod", "BullMQ", "Socket.IO", "JWT"]],
-          ["Databases", ["PostgreSQL", "Drizzle ORM", "MongoDB (Mongoose, Atlas)", "Redis"]],
-          ["Mobile", ["React Native (Expo)", "NativeWind", "Firebase Cloud Messaging"]],
-          ["DevOps", ["Ubuntu Linux VPS", "Nginx", "PM2", "Let's Encrypt SSL", "Vercel", "Render"]],
-          ["Testing", ["Vitest", "Supertest", "Playwright"]],
-        ].map(([name, items]) => (
-          <div key={name as string} className="space-y-3">
-            <p className="font-display text-sm font-bold uppercase tracking-wider">{name as string}</p>
-            <Chips items={items as string[]} />
-          </div>
-        ))}
-      </div>
-    ),
+    body: <Skills embedded />,
   },
   {
     id: "about",
@@ -162,8 +136,7 @@ const DECK: CardDef[] = [
     theme: "photo",
     title: "Ananthu Vinod NM",
     kicker: "About me",
-    section: "about",
-    sectionLabel: "Full story",
+    section: true,
     face: (
       <div className="relative w-full h-full bg-neutral-900">
         <img src="/images/profile-photo.jpg" alt="" className="w-full h-full object-cover grayscale contrast-125" />
@@ -174,30 +147,7 @@ const DECK: CardDef[] = [
         </span>
       </div>
     ),
-    body: (
-      <div className="grid md:grid-cols-[1.4fr_1fr] gap-10">
-        <div className="space-y-5 text-lg leading-relaxed">
-          <p className="text-foreground/90">
-            I&apos;m a Full Stack Software Engineer who builds and runs production ERP systems end to end. I co-architected D-AIDE Nexus and single-handedly built Obsera, two enterprise ERPs that manage 8,000+ students with their admissions, documents, payments and EMIs.
-          </p>
-          <p className="text-muted-foreground">
-            I&apos;m strong in payments and reconciliation, double-entry accounting, OCR, background jobs, data migration and VPS deployment. Outside code I enjoy sports and investing.
-          </p>
-        </div>
-        <dl className="space-y-5">
-          {[
-            ["Now", "Full Stack Software Engineer, D-AIDE Global Careers LLP (Feb 2026 – Present)"],
-            ["Based in", "Calicut (Kozhikode), Kerala, India"],
-            ["Education", "BCom, Computer Application, Peekay CICS (2021 – 2024)"],
-          ].map(([k, v]) => (
-            <div key={k}>
-              <dt className="label-spaced text-[0.65rem]">· {k}</dt>
-              <dd className="text-foreground mt-1">{v}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-    ),
+    body: <About embedded />,
   },
   {
     id: "nexus",
@@ -205,8 +155,7 @@ const DECK: CardDef[] = [
     theme: "dark",
     title: "D-AIDE Nexus",
     kicker: "Production · Private",
-    section: "portfolio",
-    sectionLabel: "All work",
+    link: { id: "works", label: "All work" },
     face: (
       <div className="w-full h-full p-3 flex flex-col bg-neutral-950 text-white border border-white/10">
         <span className="font-display text-[0.55rem] uppercase tracking-[0.3em] text-white/60">D-AIDE</span>
@@ -243,8 +192,7 @@ const DECK: CardDef[] = [
     theme: "light",
     title: "Obsera",
     kicker: "Production · Google Play",
-    section: "portfolio",
-    sectionLabel: "All work",
+    link: { id: "works", label: "All work" },
     face: (
       <div className="w-full h-full p-3 flex flex-col bg-neutral-100 text-neutral-950">
         <span className="text-lg leading-none self-end">✦</span>
@@ -269,126 +217,59 @@ const DECK: CardDef[] = [
     ),
   },
   {
-    id: "expensetrack",
-    label: "Open: ExpenseTrack project",
-    theme: "dark",
-    title: "ExpenseTrack",
-    kicker: "Web + Mobile",
-    section: "portfolio",
-    sectionLabel: "All work",
+    id: "services",
+    label: "Open: services",
+    theme: "light",
+    title: "Services",
+    kicker: "What I do",
+    section: true,
     face: (
-      <div className="relative w-full h-full bg-neutral-900">
-        <img src="/images/expensetrack.png" alt="" className="w-full h-full object-cover object-left-top" />
-        <span className="absolute bottom-0 inset-x-0 p-2 bg-gradient-to-t from-black to-transparent font-display text-xs font-extrabold uppercase text-white">
-          ExpenseTrack
-        </span>
+      <div className="w-full h-full p-3 flex flex-col bg-neutral-100 text-neutral-950">
+        <span className="font-display text-4xl font-extrabold leading-none text-neutral-950/15 self-end">03</span>
+        <span className="mt-auto font-display text-[0.55rem] font-semibold uppercase tracking-[0.25em]">What I do</span>
+        <span className="font-display text-lg font-extrabold uppercase leading-none">Services</span>
+        <span className="mt-2 h-1 w-8 bg-primary" />
       </div>
     ),
-    body: (
-      <ProjectBody
-        description="One finance tracker for web (Next.js 16) and mobile (React Native/Expo) on a shared TypeScript/Express 5 API and MongoDB Atlas."
-        features={[
-          "Rule-based spending insights",
-          "60fps charts",
-          "Secure Keychain/Keystore login storage",
-          "Offline-first sync that prevents duplicate records",
-          "Android release cut by 47% (120 MB to 64 MB)",
-        ]}
-        tech={["Next.js 16", "React Native", "Expo", "TypeScript", "Express 5", "MongoDB Atlas"]}
-        links={
-          <>
-            <LinkButton href="https://expense-tracker-xi-mauve-74.vercel.app" primary>
-              <ExternalLink size={16} /> Live demo
-            </LinkButton>
-            <LinkButton href="https://github.com/ananthu-web/Expense-Tracker">
-              <Github size={16} /> GitHub
-            </LinkButton>
-          </>
-        }
-      />
-    ),
+    body: <Services embedded />,
   },
   {
-    id: "sportspot",
-    label: "Open: SportSpot project",
+    id: "works",
+    label: "Open: selected works",
     theme: "dark",
-    title: "SportSpot",
-    kicker: "MERN",
-    section: "portfolio",
-    sectionLabel: "All work",
+    title: "Selected Works",
+    kicker: "Projects",
+    section: true,
     face: (
       <div className="relative w-full h-full bg-neutral-900">
-        <img src="/images/sportspot.png" alt="" className="w-full h-full object-cover" />
-        <span className="absolute bottom-0 inset-x-0 p-2 bg-gradient-to-t from-black to-transparent font-display text-xs font-extrabold uppercase text-white">
-          SportSpot
+        <img src="/images/expensetrack.png" alt="" className="w-full h-full object-cover object-left-top opacity-70" />
+        <span className="absolute bottom-0 inset-x-0 p-3 bg-gradient-to-t from-black via-black/80 to-transparent">
+          <span className="block font-display text-[0.55rem] uppercase tracking-[0.25em] text-primary">Projects</span>
+          <span className="block font-display text-lg font-extrabold uppercase leading-none text-white">Works</span>
         </span>
       </div>
     ),
-    body: (
-      <ProjectBody
-        description="Turf booking app with JWT login and slot reservation."
-        features={["JWT login", "Slot reservation"]}
-        tech={["React", "Node.js", "Express", "MongoDB"]}
-        links={
-          <>
-            <LinkButton href="https://sportspot-1.onrender.com" primary>
-              <ExternalLink size={16} /> Live demo
-            </LinkButton>
-            <LinkButton href="https://github.com/ananthu-web/SportSpot">
-              <Github size={16} /> GitHub
-            </LinkButton>
-          </>
-        }
-      />
-    ),
+    body: <Portfolio embedded />,
   },
   {
     id: "contact",
-    label: "Open: contact details",
-    theme: "light",
+    label: "Open: contact",
+    theme: "red",
     title: "Let's Talk",
     kicker: "Contact",
-    section: "contact",
-    sectionLabel: "Send a message",
+    section: true,
     face: (
-      <div className="w-full h-full p-3 flex flex-col bg-neutral-100 text-neutral-950">
+      <div className="w-full h-full p-3 flex flex-col bg-primary text-neutral-950">
         <Mail className="w-6 h-6" />
         <span className="mt-auto font-display text-lg font-extrabold uppercase leading-none">
           Let&apos;s
           <br />
           Talk
         </span>
-        <span className="mt-2 h-1 w-8 bg-primary" />
+        <span className="mt-2 h-1 w-8 bg-neutral-950" />
       </div>
     ),
-    body: (
-      <dl className="grid sm:grid-cols-2 gap-6">
-        {[
-          ["Email", "ananthuvinodjr11@gmail.com", "mailto:ananthuvinodjr11@gmail.com"],
-          ["Phone", "+91 9656121945", "tel:+919656121945"],
-          ["LinkedIn", "ananthu-vinod-a35063335", "https://www.linkedin.com/in/ananthu-vinod-a35063335"],
-          ["GitHub", "ananthu-web", "https://github.com/ananthu-web"],
-          ["Location", "Calicut (Kozhikode), Kerala, India", ""],
-        ].map(([k, v, href]) => (
-          <div key={k} className="p-5 rounded-xl border border-border">
-            <dt className="label-spaced text-[0.65rem]">{k}</dt>
-            <dd className="mt-1 text-lg">
-              {href ? (
-                <a
-                  href={href}
-                  {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                  className="hover:text-primary transition-colors"
-                >
-                  {v}
-                </a>
-              ) : (
-                v
-              )}
-            </dd>
-          </div>
-        ))}
-      </dl>
-    ),
+    body: <Contact embedded />,
   },
 ];
 
@@ -427,7 +308,7 @@ export const HeroDeck = () => {
 
   const open = (card: CardDef, slot: number, el: HTMLButtonElement) => {
     const r = el.getBoundingClientRect();
-    const scale = window.innerWidth < 640 ? 0.6 : window.innerWidth < 768 ? 0.75 : 1;
+    const scale = window.innerWidth < 640 ? 0.7 : window.innerWidth < 768 ? 0.75 : 1;
     const w = CARD_W * scale;
     const h = CARD_H * scale;
     triggerRef.current = el;
@@ -449,11 +330,33 @@ export const HeroDeck = () => {
     setTimeout(() => triggerRef.current?.focus({ preventScroll: true }), 50);
   }, []);
 
+  /* open a card by id, from the navbar or from another card's link */
+  const openRef = useRef(open);
+  openRef.current = open;
+  const openById = useCallback((id: string) => {
+    const el = document.querySelector<HTMLButtonElement>(`button[data-card="${id}"][tabindex="0"]`);
+    const card = DECK.find((c) => c.id === id);
+    if (!el || !card) return;
+    openRef.current(card, Number(el.dataset.slot), el);
+  }, []);
+
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail;
+      if (opened) {
+        setOpened(null);
+        setTimeout(() => openById(id), 750);
+      } else openById(id);
+    };
+    window.addEventListener("open-card", onOpen);
+    return () => window.removeEventListener("open-card", onOpen);
+  }, [opened, openById]);
+
   return (
     <>
       {/* Wheel: everything rotates around a point below the board */}
       <div
-        className="absolute left-1/2 top-[calc(100%+96px)] sm:top-[calc(100%+120px)] md:top-[calc(100%+160px)] w-0 h-0 scale-[0.6] sm:scale-75 md:scale-100"
+        className="absolute left-1/2 top-[calc(100%+60px)] [@media(min-height:740px)]:top-[calc(100%-40px)] sm:top-[calc(100%+120px)] sm:[@media(min-height:740px)]:top-[calc(100%+120px)] md:top-[calc(100%+160px)] md:[@media(min-height:740px)]:top-[calc(100%+160px)] md:[@media(min-height:860px)]:top-[calc(100%+70px)] w-0 h-0 scale-[0.7] sm:scale-75 md:scale-100"
         onMouseEnter={() => setHovering(true)}
         onMouseLeave={() => setHovering(false)}
         onFocus={() => setHovering(true)}
@@ -512,6 +415,8 @@ export const HeroDeck = () => {
                 <motion.button
                   type="button"
                   aria-label={card.label}
+                  data-card={card.id}
+                  data-slot={slot}
                   aria-hidden={isCopy || undefined}
                   tabIndex={isCopy ? -1 : 0}
                   onClick={(e) => open(card, slot, e.currentTarget)}
@@ -529,14 +434,29 @@ export const HeroDeck = () => {
         </motion.div>
       </div>
 
-      <AnimatePresence>{opened && <CardView key={opened.card.id} opened={opened} onClose={close} />}</AnimatePresence>
+      <AnimatePresence>{opened && (
+          <CardView
+            key={opened.card.id}
+            opened={opened}
+            onClose={close}
+            onNavigate={(id) => window.dispatchEvent(new CustomEvent("open-card", { detail: id }))}
+          />
+        )}</AnimatePresence>
     </>
   );
 };
 
 /* ───────────────────── Full-screen view ───────────────────── */
 
-const CardView = ({ opened, onClose }: { opened: Opened; onClose: () => void }) => {
+const CardView = ({
+  opened,
+  onClose,
+  onNavigate,
+}: {
+  opened: Opened;
+  onClose: () => void;
+  onNavigate: (id: string) => void;
+}) => {
   const { card, rect } = opened;
   const closeRef = useRef<HTMLButtonElement>(null);
   const reduceMotion = useReducedMotion();
@@ -557,17 +477,12 @@ const CardView = ({ opened, onClose }: { opened: Opened; onClose: () => void }) 
     };
   }, [onClose]);
 
-  const goToSection = () => {
-    onClose();
-    setTimeout(() => document.getElementById(card.section)?.scrollIntoView({ behavior: "smooth" }), 450);
-  };
-
   const from = { left: rect.x, top: rect.y, width: rect.w, height: rect.h, rotate: rect.rotate, borderRadius: 12 };
   const to = { left: 0, top: 0, width: vw || "100vw", height: vh || "100vh", rotate: 0, borderRadius: 0 };
   const ease = [0.76, 0, 0.24, 1] as const;
 
   return (
-    <div className="fixed inset-0 z-[100]" role="dialog" aria-modal="true" aria-labelledby={`card-${card.id}-title`}>
+    <div className="fixed inset-0 z-[90]" role="dialog" aria-modal="true" aria-labelledby={`card-${card.id}-title`}>
       {/* dim backdrop */}
       <motion.div
         className="absolute inset-0 bg-black/70"
@@ -587,7 +502,11 @@ const CardView = ({ opened, onClose }: { opened: Opened; onClose: () => void }) 
       >
         <div className="h-full overflow-y-auto overscroll-contain">
           {/* header band in the card's own colours */}
-          <div className="relative min-h-[42vh] flex flex-col justify-end px-6 md:px-16 pb-10 pt-24 overflow-hidden">
+          <div
+            className={`relative flex flex-col justify-end px-6 md:px-16 pb-10 pt-24 overflow-hidden ${
+              card.section ? "min-h-[34vh]" : "min-h-[42vh]"
+            }`}
+          >
             {card.theme === "photo" && (
               <img
                 src="/images/profile-photo.jpg"
@@ -620,13 +539,15 @@ const CardView = ({ opened, onClose }: { opened: Opened; onClose: () => void }) 
             exit={{ y: "20%", opacity: 0, transition: { duration: 0.2 } }}
             transition={{ duration: 0.6, delay: 0.5, ease }}
           >
-            <div className="max-w-5xl">{card.body}</div>
-            <button
-              onClick={goToSection}
-              className="mt-12 inline-flex items-center gap-2 font-display text-sm font-bold uppercase tracking-wider text-primary hover:gap-4 transition-all"
-            >
-              {card.sectionLabel} <ArrowRight size={16} />
-            </button>
+            <div className={card.section ? "max-w-7xl mx-auto" : "max-w-5xl"}>{card.body}</div>
+            {card.link && (
+              <button
+                onClick={() => onNavigate(card.link!.id)}
+                className="mt-12 inline-flex items-center gap-2 font-display text-sm font-bold uppercase tracking-wider text-primary hover:gap-4 transition-all"
+              >
+                {card.link.label} <ArrowRight size={16} />
+              </button>
+            )}
           </motion.div>
         </div>
 
