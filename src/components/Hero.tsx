@@ -17,7 +17,8 @@ const ROTATING_TITLES = [
    WELCOME     left 14.0%, top 5.4%, cap ≈ 1.5% of height
    icon        centre x 84.3%, y 7.3%
    red bar     x 42.0% → 58.0% (16% wide), y 5.4% → 36.2%
-   wordmark    x 14.0% → 85.8%, centred at y 21%; front capitals ≈ 4.7% of height
+   wordmark    x 14.0% → 85.8%, centred at y 20.4%; front capitals 4.7% of height
+               (Krona One caps are 0.763 em → font 6.17% of height); drum spans 62/744
    triangles   centre y 20.9%; x 4.2% / 95.8%
    captions    centre y 35.8%; left edge 14.0%, right edge 86.0%
    Roll        full turn 6.67 s; twist ≈ 151deg across the word's width
@@ -253,9 +254,9 @@ const Hero = () => {
             style={{ background: BAR_RED }}
           />
 
-          {/* PORTFOLIO: rolling, stretched to x 14.0% → 85.8%, centred at y 21% */}
-          <div ref={span.outer} className="absolute left-0 right-0 top-[21%] -translate-y-1/2 flex justify-center">
-            <h1 className="relative font-wide uppercase text-[min(7.4vh,10.5vw)] leading-none">
+          {/* PORTFOLIO: rolling, stretched to x 14.0% → 85.8%, centred at y 20.4% */}
+          <div ref={span.outer} className="absolute left-0 right-0 top-[20.4%] -translate-y-1/2 flex justify-center">
+            <h1 className="relative font-wide uppercase text-[min(6.17vh,8.75vw)] leading-none">
               <span className="sr-only">Ananthu Vinod NM, Portfolio</span>
               <span ref={span.inner} className="block" style={{ transform: `scaleX(${span.sx})` }}>
                 <RollWord word="Portfolio" still={!!reduceMotion} />
