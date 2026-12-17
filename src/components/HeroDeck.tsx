@@ -294,7 +294,7 @@ const DECK: CardDef[] = [
 
 /* A fanned deck where the card at the top lifts out. Desktop design, in px
    (900 px-tall screen; everything scales with the card width):
-   - cards 240 × 320 (0.75 : 1), 22 px corners, 28deg apart
+   - cards 240 × 320 (0.75 : 1), 22 px corners, 22deg apart
    - the dome: radius 380 on the shared pivot, 152 px of it above the screen's
      bottom edge (pivot 228 px below the screen), behind every card
    - resting cards sit with their bottom edges 18 px outside the rim; within
@@ -308,7 +308,7 @@ const U = 144 / 240;
 const CARD_W = 144;
 const CARD_H = 192; // 0.75 : 1
 const CARD_RADIUS = 22 * U;
-const SPACING = 28; // degrees between neighbouring cards
+const SPACING = 22; // degrees between neighbouring cards
 const DISC_R = 380 * U; // the dome
 const DOME_SHOWING = 152 * U;
 const REST_R = DISC_R + 18 * U + CARD_H / 2; // centre radius of a resting card
@@ -342,10 +342,10 @@ const applyCard = (el: HTMLDivElement, pos: number, angle: number) => {
 };
 const N = DECK.length;
 const mod = (k: number) => ((k % N) + N) % N;
-/* The wheel is endless: position k on the wheel (any integer, angle k × 28deg)
+/* The wheel is endless: position k on the wheel (any integer, angle k × 22deg)
    shows card k mod 8. Only the positions near the top are rendered, so it
    loops forever in both directions with no reset. */
-const WINDOW = 6; // positions rendered either side (±168deg, below the screen)
+const WINDOW = 7; // positions rendered either side (±154deg, below the screen)
 
 /* The reference is a pendulum with a 5.0 s cycle (measured frame by frame):
    swing one card in 1.7 s with a strong ease-in-out (ease-in-out quart: a slow
