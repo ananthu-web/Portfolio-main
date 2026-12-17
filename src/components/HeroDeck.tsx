@@ -292,31 +292,31 @@ const DECK: CardDef[] = [
 
 /* ───────────────────────── Geometry ───────────────────────── */
 
-/* A tight playing-card fan on a concentric wheel. Desktop design, in px:
-   - cards 237.6 × 316.8 (3:4) — clamp(190px, 16.5vw, 245px) wide — 22 px corners
-   - the dome: radius 280, 155 px of it above the screen's bottom edge, so the
-     shared pivot is 125 px below the screen
-   - every card's bottom edge sits 20 px outside the dome's rim (inner radius
-     300), so card centres are 300 + 158.4 = 458.4 px from the pivot
-   - 30deg apart: the chord at the inner radius (155 px) is narrower than a
-     card and the chord at the outer radius (319 px) is wider, so neighbours
-     overlap at their lower inner corners and open into V gaps at the top
-   - "▲ LABEL" spokes 18 px inside the rim at every card angle; the
-     "• PORTFOLIO •" track ~55 px inside the rim
+/* A playing-card fan on a concentric wheel. Desktop design, in px:
+   - cards 240 × 316 (0.76 : 1), 22 px corners
+   - the dome: radius 380, 152 px of it above the screen's bottom edge, so the
+     shared pivot is 228 px below the screen; a wide, gentle dome reaching
+     under the neighbours at ±30deg
+   - every card's bottom edge sits 16 px outside the dome's rim (inner radius
+     396), so card centres are 396 + 158 = 554 px from the pivot
+   - 30deg apart: neighbours overlap lightly at their lower inner corners
+     (~15% of a card) and open into generous V gaps at the top
+   - "▲ LABEL" spokes 22 px inside the rim at every card angle; the
+     "• PORTFOLIO •" track well inside them
    Everything scales with the card width; the card faces are laid out at
    144 px wide, so lengths below are design px × U. */
-const DESIGN_CARD_W = 237.6;
+const DESIGN_CARD_W = 240;
 const U = 144 / DESIGN_CARD_W;
 const CARD_W = 144;
-const CARD_H = 192; // 3:4
+const CARD_H = Math.round(144 / 0.76); // 0.76 : 1
 const CARD_RADIUS = 22 * U;
 const SPACING = 30; // degrees between neighbouring cards
-const DISC_R = 280 * U; // the dome
-const DOME_SHOWING = 155 * U; // how much of the dome rises above the screen's bottom edge
-const RADIUS = DISC_R + 20 * U + CARD_H / 2; // card centres: bottom edges 20 px outside the rim
-const LABEL_R = DISC_R - 18 * U; // "▲" tip, 18 px inside the rim
-const TEXT_R = DISC_R - 62 * U; // "• PORTFOLIO •" track (baseline), clear of the labels
-const RING_TEXT = "• PORTFOLIO ".repeat(10);
+const DISC_R = 380 * U; // the dome
+const DOME_SHOWING = 152 * U; // how much of the dome rises above the screen's bottom edge
+const RADIUS = DISC_R + 16 * U + CARD_H / 2; // card centres: bottom edges 16 px outside the rim
+const LABEL_R = DISC_R - 22 * U; // "▲" tip, 22 px inside the rim
+const TEXT_R = DISC_R - 92 * U; // "• PORTFOLIO •" track (baseline), with clear air under the labels
+const RING_TEXT = "• PORTFOLIO ".repeat(12);
 const N = DECK.length;
 const mod = (k: number) => ((k % N) + N) % N;
 /* The wheel is endless: position k on the wheel (any integer, angle k × 30deg)
@@ -341,10 +341,12 @@ const HOLD_AFTER_SWING_MS = 600;
 const HOLD_AFTER_RETURN_MS = 950;
 /* Steps the visitor makes: one card per gesture, easing in and out. The swing above only plays until the first
    gesture, like the reference's idle loop. */
-const STEP_S = 1.05;
-const STEP_EASE = [0.65, 0, 0.35, 1] as const; // ease-in-out: gentle start, fluid middle, soft landing
+const STEP_S = 0.95;
+/* expo-like in-out: a weighty start, a fast sweep through the middle (where
+   the layering hands over) and a long magnetic settle; no overshoot */
+const STEP_EASE = [0.85, 0, 0.15, 1] as const;
 const SWIPE_PX = 30; // a drag at least this far steps one card
-const COOLDOWN_MS = STEP_S * 1000; // one gesture, one full glide: no cutting it off mid-way
+const COOLDOWN_MS = 550; // ignore repeat triggers early in a step; allow chaining after
 /* Fit the wheel to the board: same proportions as the reference. */
 const useBoard = (ref: RefObject<HTMLElement>) => {
   const [size, setSize] = useState({ w: 1440, h: 900 });
@@ -357,9 +359,9 @@ const useBoard = (ref: RefObject<HTMLElement>) => {
   }, [ref]);
   // card width: clamp(190px, 16.5vw, 245px), and never so big that the top
   // card reaches above 42% of the height (clear of the captions)
-  const fan = (DOME_SHOWING + 20 * U + CARD_H) / U; // design px from screen bottom to card top
+  const fan = (DOME_SHOWING + 16 * U + CARD_H) / U; // design px from screen bottom to card top
   const byHeight = (0.58 * size.h * DESIGN_CARD_W) / fan;
-  const cardPx = Math.min(Math.max(190, Math.min(0.165 * size.w, 245)), byHeight);
+  const cardPx = Math.min(Math.max(190, Math.min(0.165 * size.w, 240)), byHeight);
   const scale = cardPx / CARD_W;
   return { scale, wheelTop: size.h + (DISC_R - DOME_SHOWING) * scale };
 };
@@ -393,7 +395,7 @@ export const HeroDeck = () => {
   const layer = useCallback((angle: number) => {
     cardEls.current.forEach((el, pos) => {
       const d = Math.abs(normalize(pos * SPACING + angle));
-      el.style.zIndex = String(200 - Math.round(d)); // nearest the top sits highest
+      el.style.zIndex = String(Math.max(3, 100 - Math.round(d))); // nearest the top sits highest; always above the dome
       if (d < SPACING / 2) el.setAttribute("data-top", "");
       else el.removeAttribute("data-top");
     });
@@ -624,8 +626,8 @@ export const HeroDeck = () => {
               height: DISC_R * 2,
               left: -DISC_R,
               top: -DISC_R,
-              background: "#E8E8E8",
-              boxShadow: "0 0 45px rgba(0,0,0,0.08)",
+              background: "#E9E9E9",
+              boxShadow: "0 0 50px rgba(0,0,0,0.08)",
             }}
           />
 
@@ -644,7 +646,7 @@ export const HeroDeck = () => {
                 d={`M ${-TEXT_R} 0 A ${TEXT_R} ${TEXT_R} 0 1 1 ${TEXT_R} 0 A ${TEXT_R} ${TEXT_R} 0 1 1 ${-TEXT_R} 0`}
               />
             </defs>
-            <text fontSize="6" fill="#B8B8B8" className="font-wide uppercase">
+            <text fontSize="5.5" fill="#C0C0C0" className="font-wide uppercase">
               <textPath href="#disc-text" textLength={2 * Math.PI * TEXT_R - 4} lengthAdjust="spacing">
                 {RING_TEXT}
               </textPath>
@@ -675,7 +677,7 @@ export const HeroDeck = () => {
                     if (el) {
                       cardEls.current.set(pos, el);
                       const d = Math.abs(normalize(pos * SPACING + rot.get()));
-                      el.style.zIndex = String(200 - Math.round(d));
+                      el.style.zIndex = String(Math.max(3, 100 - Math.round(d)));
                       if (d < SPACING / 2) el.setAttribute("data-top", "");
                     } else cardEls.current.delete(pos);
                   }}
