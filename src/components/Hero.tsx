@@ -113,8 +113,8 @@ const RollWord = ({ word, still }: { word: string; still: boolean }) => {
           el.style.opacity = "0";
           return;
         }
-        /* fade letters as they flatten over the top / under the bottom */
-        el.style.opacity = Math.min(1, Math.max(0, (tall - 0.1) / 0.3)).toFixed(3);
+        /* letters stay solid black until nearly edge-on, like the reference's thin slivers */
+        el.style.opacity = Math.min(1, Math.max(0, (tall - 0.025) / 0.06)).toFixed(3);
         el.style.transform = quadMatrix(
           g.w,
           fh,
@@ -137,7 +137,7 @@ const RollWord = ({ word, still }: { word: string; still: boolean }) => {
   return (
     <span ref={boxes} aria-hidden="true" className="flex">
       {word.split("").map((ch, i) => (
-        <span key={i} className="relative inline-block mx-[0.03em]">
+        <span key={i} className="relative inline-block -mx-[0.03em]">
           {/* invisible copy keeps the letter's width */}
           <span className="invisible">{ch}</span>
           {[0, 1, 2, 3].map((j) => (
