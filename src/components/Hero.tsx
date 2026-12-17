@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import HeroDeck from "./HeroDeck";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useAnimationFrame, useReducedMotion } from "framer-motion";
 
 const ROTATING_TITLES = [
   "Full Stack Software Engineer",
@@ -17,8 +17,15 @@ const Plus = ({ className }: { className: string }) => (
   </span>
 );
 
-/* One row of letters; each letter rides a sine wave so the word ripples.
-   The outlined row runs in the opposite phase, so the two layers cross. */
+/* One row of letters riding a travelling sine wave, like the reference:
+   each letter slides up and down with the wave, leans along its slope (skewY),
+   squashes at the crests and is slanted (skewX) so the word reads as one
+   flowing ribbon. The outlined row runs in opposite phase so the two cross. */
+const WAVE_PERIOD = 3.6; // seconds per cycle
+const WAVE_STEP = 0.38; // phase offset per letter, radians
+const WAVE_AMP = 0.17; // vertical travel, in em
+const WAVE_SLANT = -8; // static italic lean, degrees
+
 const WaveWord = ({
   word,
   outline,
@@ -29,34 +36,48 @@ const WaveWord = ({
   outline?: boolean;
   reduceMotion: boolean;
   className?: string;
-}) => (
-  <span aria-hidden="true" className={`flex ${className}`}>
-    {word.split("").map((ch, i) => (
-      <motion.span
-        key={i}
-        className={`inline-block ${outline ? "text-transparent" : ""}`}
-        style={outline ? { WebkitTextStroke: "2px #0a0a0a" } : undefined}
-        initial={{ opacity: 0, y: outline ? "18%" : "-18%" }}
-        animate={
-          reduceMotion
-            ? { opacity: 1, y: outline ? "18%" : "-18%" }
-            : {
-                opacity: 1,
-                y: outline ? ["18%", "-18%", "18%"] : ["-18%", "18%", "-18%"],
-                scaleY: [1, 0.82, 1],
-              }
-        }
-        transition={{
-          opacity: { duration: 0.5, delay: 0.2 + i * 0.04 },
-          y: { duration: 3.2, repeat: Infinity, ease: "easeInOut", delay: i * 0.14 },
-          scaleY: { duration: 1.6, repeat: Infinity, ease: "easeInOut", delay: i * 0.14 },
-        }}
-      >
-        {ch}
-      </motion.span>
-    ))}
-  </span>
-);
+}) => {
+  const refs = useRef<(HTMLSpanElement | null)[]>([]);
+  const dir = outline ? -1 : 1;
+
+  const apply = (t: number) => {
+    refs.current.forEach((el, i) => {
+      if (!el) return;
+      const p = (t * 2 * Math.PI) / WAVE_PERIOD - i * WAVE_STEP;
+      const y = dir * Math.sin(p) * WAVE_AMP + dir * -0.1;
+      const lean = dir * Math.cos(p) * 5; // skewY follows the wave's slope
+      const squash = 1 - 0.14 * Math.abs(Math.sin(p));
+      el.style.transform = `translateY(${y}em) skewX(${WAVE_SLANT}deg) skewY(${lean}deg) scaleY(${squash})`;
+    });
+  };
+
+  useAnimationFrame((t) => {
+    if (!reduceMotion) apply(t / 1000);
+  });
+  useEffect(() => {
+    if (reduceMotion) apply(0);
+  }, [reduceMotion]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  return (
+    <span aria-hidden="true" className={`flex ${className}`}>
+      {word.split("").map((ch, i) => (
+        <motion.span
+          key={i}
+          ref={(el: HTMLSpanElement | null) => {
+            refs.current[i] = el;
+          }}
+          className={`inline-block will-change-transform ${outline ? "text-transparent" : ""}`}
+          style={outline ? { WebkitTextStroke: "1.5px #0a0a0a" } : undefined}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.5, delay: 0.2 + i * 0.04 }}
+        >
+          {ch}
+        </motion.span>
+      ))}
+    </span>
+  );
+};
 
 const Hero = () => {
   const [titleIndex, setTitleIndex] = useState(0);
@@ -135,7 +156,7 @@ const Hero = () => {
 
           {/* PORTFOLIO wordmark: solid + outlined layers waving past each other */}
           <div className="absolute left-0 right-0 top-[20.5%] -translate-y-1/2 flex justify-center">
-            <h1 className="relative font-display font-extrabold uppercase text-[min(10.2vw,12.5vh)] leading-none tracking-tight">
+            <h1 className="relative font-display font-bold uppercase text-[min(10.2vw,12.5vh)] leading-none tracking-tight">
               <span className="sr-only">Ananthu Vinod NM, Portfolio</span>
               <WaveWord word="Portfolio" outline reduceMotion={!!reduceMotion} />
               <WaveWord word="Portfolio" reduceMotion={!!reduceMotion} className="absolute inset-0" />
