@@ -415,6 +415,8 @@ export const HeroDeck = () => {
   }, []);
   useMotionValueEvent(rot, "change", layer);
   const byUser = useRef(false);
+  const spinning = useRef<{ stop: () => void } | null>(null);
+  const [settle, setSettle] = useState(0); // bumped to re-settle on the same card after a drag
   useEffect(() => {
     const t = reduceMotion
       ? { duration: 0.01 }
@@ -422,16 +424,22 @@ export const HeroDeck = () => {
         ? { duration: STEP_S, ease: STEP_EASE }
         : { duration: SWING_S, ease: SWING_EASE };
     const controls = animate(rot, -index * SPACING, t);
+    spinning.current = controls;
     return () => controls.stop();
-  }, [rot, index, reduceMotion]);
+  }, [rot, index, reduceMotion, settle]);
 
-  /* idle swing, like the reference: hold, swing one card, hold, swing back.
-     It stops for good once the visitor steps the wheel themselves. */
-  const paused = hovering || !!opened || !!reduceMotion || interacted;
+  /* intro swing, like the reference: hold, swing one card, hold, swing back
+     — once, as a hint that the cards move. Then it waits for the visitor. */
+  const [introDone, setIntroDone] = useState(false);
+  const paused = hovering || !!opened || !!reduceMotion || interacted || introDone;
   const started = useRef(false);
   useEffect(() => {
     if (paused) return;
     const swung = index === SWUNG;
+    if (!swung && started.current) {
+      setIntroDone(true); // back at rest after one swing
+      return;
+    }
     const hold = swung ? HOLD_AFTER_SWING_MS : HOLD_AFTER_RETURN_MS;
     const wait = started.current ? SWING_S * 1000 + hold : hold;
     started.current = true;
@@ -553,33 +561,63 @@ export const HeroDeck = () => {
     };
   }, [step]);
 
-  const drag = useRef<{ x: number; y: number } | null>(null);
+  /* drag: the wheel follows the finger or mouse, then settles on the nearest
+     card (a quick flick of at least SWIPE_PX always moves one card) */
+  const drag = useRef<{ x: number; y: number; rot: number; from: number; t: number; live: boolean } | null>(null);
   const dragged = useRef(false);
+  const scaleRef = useRef(scale);
+  scaleRef.current = scale;
   useEffect(() => {
     const down = (e: PointerEvent) => {
-      if (openedRef.current || !e.isPrimary) return;
+      if (openedRef.current || !e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return;
       const board = boardRef.current?.parentElement;
       if (!board || !board.contains(e.target as Node)) return;
-      drag.current = { x: e.clientX, y: e.clientY };
+      if ((e.target as HTMLElement).closest("a")) return;
+      drag.current = { x: e.clientX, y: e.clientY, rot: rot.get(), from: indexRef.current, t: performance.now(), live: false };
+    };
+    const move = (e: PointerEvent) => {
+      const d = drag.current;
+      if (!d) return;
+      const dx = e.clientX - d.x;
+      if (!d.live) {
+        if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(e.clientY - d.y)) return;
+        d.live = true;
+        d.rot = rot.get();
+        d.x = e.clientX;
+        spinning.current?.stop();
+        byUser.current = true;
+        setInteracted(true);
+        return;
+      }
+      // one card width of drag turns the wheel one card
+      rot.set(d.rot + ((e.clientX - d.x) * SPACING) / (CARD_W * scaleRef.current));
     };
     const up = (e: PointerEvent) => {
-      const start = drag.current;
+      const d = drag.current;
       drag.current = null;
-      if (!start) return;
-      const dx = e.clientX - start.x;
-      const dy = e.clientY - start.y;
-      if (Math.abs(dx) < SWIPE_PX || Math.abs(dx) < Math.abs(dy)) return;
+      if (!d || !d.live) return;
       dragged.current = true; // swallow the click that follows the drag
       setTimeout(() => (dragged.current = false), 0);
-      step(dx < 0 ? 1 : -1); // drag left: the card on the right comes up
+      const now = -rot.get() / SPACING;
+      let k = Math.round(now);
+      const dx = e.clientX - d.x;
+      const quick = performance.now() - d.t < 300;
+      if (k === d.from && Math.abs(dx) >= SWIPE_PX && quick) k = d.from + (dx < 0 ? 1 : -1);
+      lastStepAt.current = performance.now();
+      if (k === indexRef.current) setSettle((n) => n + 1);
+      else setIndex(k);
     };
     window.addEventListener("pointerdown", down);
+    window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
     return () => {
       window.removeEventListener("pointerdown", down);
+      window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
     };
-  }, [step]);
+  }, [rot]);
 
   /* keep keyboard focus on the card at the top as the wheel steps */
   useEffect(() => {
@@ -608,6 +646,15 @@ export const HeroDeck = () => {
       <p id="wheel-help" className="sr-only">
         Use the left and right arrow keys, scroll, or swipe to turn the wheel one card at a time. Press Enter on the
         card at the top to open it.
+      </p>
+      {/* hint: fades away after the first move */}
+      <p
+        aria-hidden="true"
+        className={`absolute left-1/2 -translate-x-1/2 bottom-[3%] z-20 whitespace-nowrap font-wide uppercase text-[max(0.5rem,1.1vh)] tracking-[0.12em] text-neutral-700 pointer-events-none transition-opacity duration-700 ${
+          interacted ? "opacity-0" : "opacity-100"
+        }`}
+      >
+        ◄ Drag or scroll ►
       </p>
       <p className="sr-only" aria-live="polite">
         {interacted ? `${active.title}, ${mod(index) + 1} of ${N}` : ""}
