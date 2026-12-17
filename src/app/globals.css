@@ -100,12 +100,4 @@
     @apply font-display uppercase text-muted-foreground;
     letter-spacing: 0.25em;
   }
-
-  /* Hero wheel cards: soft ambient shadow, a little deeper on the top card */
-  .wheel-card > button {
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.14);
-  }
-  .wheel-card[data-top] > button {
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.19);
-  }
 }
