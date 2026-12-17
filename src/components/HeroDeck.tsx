@@ -6,6 +6,7 @@ import {
   animate,
   motion,
   useMotionValue,
+  useMotionValueEvent,
   useReducedMotion,
 } from "framer-motion";
 import { ArrowRight, Code2, Lock, Mail, X } from "lucide-react";
@@ -291,37 +292,39 @@ const DECK: CardDef[] = [
 
 /* ───────────────────────── Geometry ───────────────────────── */
 
-/* Card size from reference-video.mp4: 161 × 230 (0.70 shape, 30.9% of the
-   screen height), the top card's centre at 63.4% of the height.
-   The wheel itself is wide and gentle: a radius of 900 card units (about
-   1,200 px on a 900 px-tall desktop), centred far below the screen, with cards
-   13deg apart so neighbours have clear space between them (≈ 80 px at their
-   centres, ≈ 45 px at the bottom corners). A large flat dial sits just under
-   the cards' bottom edges with the "▲ LABEL" spokes, a dashed ring and the
-   "• PORTFOLIO •" text ring, all turning with the cards on the same centre.
-   Numbers below are unscaled "card" units; the wheel is scaled to the board. */
+/* A tight, overlapping fan like the reference. Designed in desktop pixels for
+   a 900 px-tall screen, then scaled to the board (see useBoard):
+   - cards 250 × 333 (3:4), 22 px corners, 30deg apart (12 positions round)
+   - card centres 500 px from the pivot; the pivot 200 px below the screen
+   - so neighbours open into V gaps at their top corners (~95 px) and overlap
+     at their lower inner edges (~75 px)
+   - a compact dome on the same pivot, ~140 px of it showing, tucked inside the
+     cards' bottom edges, with a "▲ LABEL" spoke at every card angle (three in
+     view at once), a dashed ring and the "• PORTFOLIO •" text track.
+   The card faces are laid out at 144 px wide, so every length below is in
+   those units: design px × U. */
+const U = 144 / 250;
 const CARD_W = 144;
-const CARD_H = 206; // 0.70 shape
-const SPACING = 13; // degrees between neighbouring cards
-const RADIUS = 900; // card centres
-const DISC_R = 770; // dial, peeking out just below the cards' bottom edges (797)
-const LABEL_R = 742; // "▲ LABEL" spokes
-const RING_R = 715; // dashed ring
-const TEXT_R = 688; // "• PORTFOLIO •" text ring
-const RING_TEXT = "• PORTFOLIO ".repeat(40);
+const CARD_H = 192; // 3:4
+const CARD_RADIUS = 22 * U;
+const SPACING = 30; // degrees between neighbouring cards
+const RADIUS = 500 * U; // card centres
+const PIVOT_BELOW = 200 * U; // pivot below the screen's bottom edge
+const DISC_R = 340 * U; // dome: ~140 px above the screen's bottom edge
+const LABEL_R = 312 * U; // "▲ LABEL" spokes, just inside the rim
+const RING_R = 282 * U; // dashed ring
+const TEXT_R = 252 * U; // "• PORTFOLIO •" text track
+const RING_TEXT = "• PORTFOLIO ".repeat(7);
 const N = DECK.length;
 const mod = (k: number) => ((k % N) + N) % N;
-/* The wheel is endless: position k on the wheel (any integer, angle k × 13deg)
+/* The wheel is endless: position k on the wheel (any integer, angle k × 30deg)
    shows card k mod 8. Only the positions near the top are rendered, so it
    loops forever in both directions with no reset. */
-const WINDOW = 6; // positions rendered either side (±78deg, off the screen's sides)
+const WINDOW = 5; // positions rendered either side (±150deg, below the screen)
 
-/* Card shadow, fitted to the reference by sampling it at the same points
-   (above the cards, on the card beneath, in the V gaps, on the dial's rim):
-   a soft shadow falling inward plus one cast sideways onto the card beneath
-   (each card covers its left neighbour); negative spread keeps both from
-   creeping above the cards, which the reference keeps light. */
-const CARD_SHADOW = "0 20px 30px -8px rgba(0,0,0,0.5), -18px 6px 30px -8px rgba(0,0,0,0.5)";
+/* soft, realistic drop shadow, the same on both sides (the centre card sits
+   on top of both neighbours) */
+const CARD_SHADOW = "0 22px 40px -12px rgba(0,0,0,0.45), 0 6px 14px -4px rgba(0,0,0,0.18)";
 
 /* The reference is a pendulum with a 5.0 s cycle (measured frame by frame):
    swing one card in 1.7 s with a strong ease-in-out (ease-in-out quart: a slow
@@ -335,11 +338,10 @@ const SWING_S = 1.7;
 const SWING_EASE = [0.76, 0, 0.24, 1] as const;
 const HOLD_AFTER_SWING_MS = 600;
 const HOLD_AFTER_RETURN_MS = 950;
-/* Steps the visitor makes: one card per gesture, a brisk start and a long,
-   weighted settle into place. The swing above only plays until the first
+/* Steps the visitor makes: one card per gesture, easing in and out. The swing above only plays until the first
    gesture, like the reference's idle loop. */
-const STEP_S = 0.85;
-const STEP_EASE = [0.22, 1, 0.36, 1] as const;
+const STEP_S = 0.95;
+const STEP_EASE = [0.65, 0, 0.35, 1] as const; // ease-in-out: gentle start, fluid middle, soft landing
 const SWIPE_PX = 30; // a drag at least this far steps one card
 const COOLDOWN_MS = 450; // a gesture can't step again sooner than this
 /* Fit the wheel to the board: same proportions as the reference. */
@@ -352,10 +354,10 @@ const useBoard = (ref: RefObject<HTMLElement>) => {
     ro.observe(el);
     return () => ro.disconnect();
   }, [ref]);
-  const cardW = Math.min(0.2163 * size.h, 0.4 * size.w); // on-screen card width (161 / 744)
-  const scale = cardW / CARD_W;
-  const cardCentre = 0.6337 * size.h; // 471.5 / 744
-  return { scale, wheelTop: cardCentre + RADIUS * scale };
+  // design px → screen px: by height (900 px design), narrower on small screens
+  const px = Math.min(size.h / 900, size.w / 520);
+  const scale = px / U;
+  return { scale, wheelTop: size.h + PIVOT_BELOW * scale };
 };
 
 const normalize = (deg: number) => ((((deg + 180) % 360) + 360) % 360) - 180;
@@ -380,6 +382,10 @@ export const HeroDeck = () => {
 
   /* the wheel's angle: animated on one element, as a transform only */
   const rot = useMotionValue(-REST * SPACING);
+  /* the position nearest the top right now: it changes halfway through a
+     step, so the incoming card rises over the outgoing one at the midpoint */
+  const [centre, setCentre] = useState(REST);
+  useMotionValueEvent(rot, "change", (v) => setCentre(Math.round(-v / SPACING)));
   const byUser = useRef(false);
   useEffect(() => {
     const t = reduceMotion
@@ -605,7 +611,7 @@ export const HeroDeck = () => {
               left: -DISC_R,
               top: -DISC_R,
               background: "#ECECEC",
-              boxShadow: "0 -12px 60px rgba(0,0,0,0.12), 0 -2px 10px rgba(0,0,0,0.05)",
+              boxShadow: "0 0 40px rgba(0,0,0,0.08)",
             }}
           />
 
@@ -625,8 +631,10 @@ export const HeroDeck = () => {
               />
             </defs>
             <circle r={RING_R} fill="none" stroke="currentColor" strokeWidth="1" strokeDasharray="7 7" opacity="0.7" />
-            <text fontSize="8.5" letterSpacing="3" fill="currentColor" opacity="0.75" className="font-wide uppercase">
-              <textPath href="#disc-text">{RING_TEXT}</textPath>
+            <text fontSize="6.5" fill="currentColor" opacity="0.7" className="font-wide uppercase">
+              <textPath href="#disc-text" textLength={2 * Math.PI * TEXT_R - 4} lengthAdjust="spacing">
+                {RING_TEXT}
+              </textPath>
             </text>
           </svg>
 
@@ -643,7 +651,7 @@ export const HeroDeck = () => {
                   style={{ transform: `rotate(${pos * SPACING}deg) translateY(-${LABEL_R}px)` }}
                 >
                   <span className="absolute left-0 bottom-0 -translate-x-1/2 block w-0 h-0 border-x-[5px] border-x-transparent border-b-[7px] border-b-[#111111]" />
-                  <span className="absolute left-0 top-[4px] -translate-x-1/2 font-wide text-[9px] tracking-[0.06em] leading-none uppercase whitespace-nowrap text-[#111111] [-webkit-text-stroke:0.035em_#111111]">
+                  <span className="absolute left-0 top-[4px] -translate-x-1/2 font-wide text-[7.5px] tracking-[0.08em] leading-none uppercase whitespace-nowrap text-[#111111] [-webkit-text-stroke:0.035em_#111111]">
                     {card.wheelLabel}
                   </span>
                 </div>
@@ -656,7 +664,8 @@ export const HeroDeck = () => {
                     height: CARD_H,
                     left: -CARD_W / 2,
                     top: -CARD_H / 2,
-                    zIndex: 1 + pos - lo, // each card covers the one to its left
+                    // the card at the top sits over both neighbours, and so on outward
+                    zIndex: 50 - 2 * Math.abs(pos - centre) + (pos > centre ? 1 : 0),
                     transform: `rotate(${pos * SPACING}deg) translateY(-${RADIUS}px)`,
                   }}
                 >
@@ -668,11 +677,11 @@ export const HeroDeck = () => {
                     data-pos={pos}
                     tabIndex={isActive ? 0 : -1}
                     onClick={(e) => onCardClick(pos, e.currentTarget)}
-                    style={{ boxShadow: CARD_SHADOW }}
+                    style={{ boxShadow: CARD_SHADOW, borderRadius: CARD_RADIUS }}
                     whileHover={reduceMotion ? undefined : { y: -12, scale: 1.03 }}
                     whileTap={{ scale: 0.97 }}
                     transition={{ type: "spring", stiffness: 320, damping: 26 }}
-                    className={`relative block w-full h-full rounded-[9px] overflow-hidden focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary transition-opacity ${
+                    className={`relative block w-full h-full overflow-hidden focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary transition-opacity ${
                       isOpen ? "opacity-0" : "opacity-100"
                     }`}
                   >
