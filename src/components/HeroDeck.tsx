@@ -304,7 +304,11 @@ export const HeroDeck = () => {
     return () => clearInterval(t);
   }, [paused]);
 
-  const wheelRotate = -step * SPACING;
+  /* Rock like the reference: swing forward two cards, fall back one,
+     so the wheel sways back and forth but still brings every card round.
+     positions: 0, 2, 1, 3, 2, 4, 3 … */
+  const position = step % 2 === 0 ? step / 2 : (step + 3) / 2;
+  const wheelRotate = -position * SPACING;
 
   const open = (card: CardDef, slot: number, el: HTMLButtonElement) => {
     const r = el.getBoundingClientRect();
@@ -374,7 +378,7 @@ export const HeroDeck = () => {
         <motion.div
           className="absolute left-0 top-0 w-0 h-0"
           animate={{ rotate: wheelRotate }}
-          transition={{ type: "spring", stiffness: 60, damping: 14, mass: 1 }}
+          transition={{ type: "spring", stiffness: 55, damping: 11, mass: 1.1 }}
         >
           {/* disc */}
           <div
