@@ -66,7 +66,6 @@ export default {
       fontFamily: {
         sans: ['Inter', 'sans-serif'],
         display: ['Unbounded', 'Inter', 'sans-serif'],
-        wide: ['"Krona One"', 'Unbounded', 'sans-serif'],
       },
       keyframes: {
         "accordion-down": {

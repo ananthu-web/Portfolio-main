@@ -100,4 +100,35 @@
     @apply font-display uppercase text-muted-foreground;
     letter-spacing: 0.25em;
   }
+
+  /* Rolling PORTFOLIO wordmark (Hero). A drum per letter, four faces 90deg
+     apart (solid / outline / solid / outline); each drum has its own
+     perspective so letters stay upright across the word. */
+  .roll-letter {
+    position: relative;
+    display: inline-block;
+    height: 1.5em;
+    line-height: 1.5em;
+    transform-style: preserve-3d;
+    animation: roll-drum 6.7s linear infinite;
+  }
+  .roll-face {
+    position: absolute;
+    inset: 0.25em 0;
+    line-height: 1em;
+    text-align: center;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .roll-outline {
+    color: transparent;
+    -webkit-text-stroke: 1.5px #0a0a0a;
+  }
+  @keyframes roll-drum {
+    from { transform: perspective(9em) rotateX(45deg); }
+    to { transform: perspective(9em) rotateX(-315deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .roll-letter { animation: none; transform: perspective(9em) rotateX(45deg); }
+  }
 }
