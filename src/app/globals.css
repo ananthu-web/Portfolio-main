@@ -100,4 +100,9 @@
     @apply font-display uppercase text-muted-foreground;
     letter-spacing: 0.25em;
   }
+
+  /* Hero wheel motion blur: on only while the wheel is turning */
+  .wheel[data-moving] .wheel-blur-target {
+    filter: url(#wheel-blur);
+  }
 }

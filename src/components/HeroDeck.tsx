@@ -1,7 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import {
+  AnimatePresence,
+  animate,
+  motion,
+  useMotionValue,
+  useMotionValueEvent,
+  useReducedMotion,
+  useVelocity,
+} from "framer-motion";
 import { ArrowRight, Code2, Lock, Mail, X } from "lucide-react";
 import About from "./About";
 import Skills from "./Skills";
@@ -316,6 +324,13 @@ const SWING_S = 1.7;
 const SWING_EASE = [0.76, 0, 0.24, 1] as const;
 const HOLD_AFTER_SWING_MS = 600;
 const HOLD_AFTER_RETURN_MS = 950;
+/* Motion blur, like the reference's render: at the fastest point of a swing
+   its card edges widen from ~2 px to ~4 px, a streak about one frame's travel
+   long. Each card is blurred only along its own direction of travel, with a
+   strength that follows the wheel's speed (0 at rest). */
+const BLUR_PER_PX_PER_FRAME = 0.38; // Gaussian sd per px moved per 60 fps frame
+const BLUR_ACROSS = 0.36; // a little softening across the direction of travel too
+const BLUR_MAX = 3;
 
 /* Fit the wheel to the board: same proportions as the reference. */
 const useBoard = (ref: RefObject<HTMLElement>) => {
@@ -363,6 +378,29 @@ export const HeroDeck = () => {
 
   const wheelRotate = swung ? SWUNG : REST;
 
+  /* the wheel's angle is a motion value so its speed can drive the blur */
+  const rot = useMotionValue(REST);
+  useEffect(() => {
+    const controls = animate(rot, wheelRotate, { duration: SWING_S, ease: SWING_EASE });
+    return () => controls.stop();
+  }, [rot, wheelRotate]);
+  const spin = useVelocity(rot); // deg / s
+  const wheelRef = useRef<HTMLDivElement>(null);
+  const blurRef = useRef<SVGFEGaussianBlurElement>(null);
+  useMotionValueEvent(spin, "change", (v) => {
+    // px moved per frame at the card centres, in the wheel's own (unscaled) units
+    const perFrame = (Math.abs(v) * Math.PI * RADIUS) / 180 / 60;
+    const sd = Math.min(BLUR_MAX, perFrame * BLUR_PER_PX_PER_FRAME);
+    const wheel = wheelRef.current;
+    if (!wheel) return;
+    if (sd > 0.12) {
+      blurRef.current?.setAttribute("stdDeviation", `${sd.toFixed(2)} ${(sd * BLUR_ACROSS).toFixed(2)}`);
+      if (!wheel.hasAttribute("data-moving")) wheel.setAttribute("data-moving", "");
+    } else if (wheel.hasAttribute("data-moving")) {
+      wheel.removeAttribute("data-moving");
+    }
+  });
+
   const open = (card: CardDef, slot: number, el: HTMLButtonElement) => {
     const r = el.getBoundingClientRect();
     const w = CARD_W * scale;
@@ -375,7 +413,7 @@ export const HeroDeck = () => {
         y: r.top + r.height / 2 - h / 2,
         w,
         h,
-        rotate: normalize(slot * SPACING + wheelRotate),
+        rotate: normalize(slot * SPACING + rot.get()),
       },
     });
   };
@@ -413,21 +451,24 @@ export const HeroDeck = () => {
       {/* measures the board so the wheel keeps the reference's proportions */}
       <div ref={boardRef} aria-hidden="true" className="absolute inset-0 pointer-events-none" />
 
+      {/* directional blur used while the wheel turns (see BLUR_*) */}
+      <svg aria-hidden="true" width="0" height="0" className="absolute">
+        <filter id="wheel-blur" x="-30%" y="-25%" width="160%" height="160%" colorInterpolationFilters="sRGB">
+          <feGaussianBlur ref={blurRef} stdDeviation="0 0" />
+        </filter>
+      </svg>
+
       {/* Wheel: a flat wheel turning around a point just below the board */}
       <div
-        className="absolute left-1/2 w-0 h-0 z-0"
+        ref={wheelRef}
+        className="wheel absolute left-1/2 w-0 h-0 z-0"
         style={{ top: wheelTop, transform: `scale(${scale})` }}
         onMouseEnter={() => setHovering(true)}
         onMouseLeave={() => setHovering(false)}
         onFocus={() => setHovering(true)}
         onBlur={() => setHovering(false)}
       >
-        <motion.div
-          className="absolute left-0 top-0 w-0 h-0"
-          initial={false}
-          animate={{ rotate: wheelRotate }}
-          transition={{ duration: SWING_S, ease: SWING_EASE }}
-        >
+        <motion.div className="absolute left-0 top-0 w-0 h-0" style={{ rotate: rot }}>
           {/* dial: dashed ring and PORTFOLIO text ring (they turn with the wheel) */}
           <svg
             aria-hidden="true"
@@ -454,7 +495,7 @@ export const HeroDeck = () => {
           {/* "▲ ME": on the dashed ring, pointing at the photo card */}
           <div
             aria-hidden="true"
-            className="absolute left-0 top-0 w-0 h-0"
+            className="wheel-blur-target absolute left-0 top-0 w-0 h-0"
             style={{ transform: `rotate(${ME_SLOT * SPACING}deg) translateY(-${RING_R}px)` }}
           >
             <span className="absolute left-0 bottom-0 -translate-x-1/2 block w-0 h-0 border-x-[5px] border-x-transparent border-b-[7px] border-b-neutral-950" />
@@ -492,7 +533,7 @@ export const HeroDeck = () => {
                   whileHover={reduceMotion ? undefined : { y: -12, scale: 1.03 }}
                   whileTap={{ scale: 0.97 }}
                   transition={{ type: "spring", stiffness: 320, damping: 26 }}
-                  className={`relative block w-full h-full rounded-[9px] overflow-hidden shadow-[0_12px_34px_rgba(0,0,0,0.5)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary transition-opacity ${
+                  className={`wheel-blur-target relative block w-full h-full rounded-[9px] overflow-hidden shadow-[0_12px_34px_rgba(0,0,0,0.5)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary transition-opacity ${
                     isOpen ? "opacity-0" : "opacity-100"
                   }`}
                 >
