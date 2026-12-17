@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import HeroDeck from "./HeroDeck";
-import { AnimatePresence, motion, useAnimationFrame, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 
 const ROTATING_TITLES = [
   "Full Stack Software Engineer",
@@ -17,71 +17,36 @@ const Plus = ({ className }: { className: string }) => (
   </span>
 );
 
-/* One row of letters riding a travelling sine wave, like the reference:
-   each letter slides up and down with the wave, leans along its slope (skewY),
-   squashes at the crests and is slanted (skewX) so the word reads as one
-   flowing ribbon. The outlined row runs in opposite phase so the two cross. */
-const WAVE_PERIOD = 3.6; // seconds per cycle
-const WAVE_STEP = 0.38; // phase offset per letter, radians
-const WAVE_AMP = 0.17; // vertical travel, in em
-const WAVE_SLANT = -8; // static italic lean, degrees
+/* The PORTFOLIO wordmark rolls, like the reference: each letter is printed
+   around a drum, alternating solid and outlined copies every 90 degrees, and
+   the drum turns so letters come over the top edge-on, open to full height at
+   the front and flatten away under the bottom. Two copies are always in view,
+   stacked. Each letter's drum runs a little behind the one before it, so the
+   roll travels across the word. Pure CSS 3D (see .roll-* in globals.css). */
+const ROLL_LAG = 0.17; // seconds each letter trails the previous one
 
-const WaveWord = ({
-  word,
-  outline,
-  reduceMotion,
-  className = "",
-}: {
-  word: string;
-  outline?: boolean;
-  reduceMotion: boolean;
-  className?: string;
-}) => {
-  const refs = useRef<(HTMLSpanElement | null)[]>([]);
-  const dir = outline ? -1 : 1;
-
-  const apply = (t: number) => {
-    refs.current.forEach((el, i) => {
-      if (!el) return;
-      const p = (t * 2 * Math.PI) / WAVE_PERIOD - i * WAVE_STEP;
-      const y = dir * Math.sin(p) * WAVE_AMP + dir * -0.1;
-      const lean = dir * Math.cos(p) * 5; // skewY follows the wave's slope
-      const squash = 1 - 0.14 * Math.abs(Math.sin(p));
-      el.style.transform = `translateY(${y}em) skewX(${WAVE_SLANT}deg) skewY(${lean}deg) scaleY(${squash})`;
-    });
-  };
-
-  useAnimationFrame((t) => {
-    if (!reduceMotion) apply(t / 1000);
-  });
-  useEffect(() => {
-    if (reduceMotion) apply(0);
-  }, [reduceMotion]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  return (
-    <span aria-hidden="true" className={`flex ${className}`}>
-      {word.split("").map((ch, i) => (
-        <motion.span
-          key={i}
-          ref={(el: HTMLSpanElement | null) => {
-            refs.current[i] = el;
-          }}
-          className={`inline-block will-change-transform ${outline ? "text-transparent" : ""}`}
-          style={outline ? { WebkitTextStroke: "1.5px #0a0a0a" } : undefined}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.5, delay: 0.2 + i * 0.04 }}
-        >
-          {ch}
-        </motion.span>
-      ))}
-    </span>
-  );
-};
+const RollWord = ({ word }: { word: string }) => (
+  <span aria-hidden="true" className="roll-word flex">
+    {word.split("").map((ch, i) => (
+      <span key={i} className="roll-letter" style={{ animationDelay: `${-i * ROLL_LAG}s` }}>
+        {/* invisible copy gives the drum the letter's width */}
+        <span className="invisible">{ch}</span>
+        {[0, 1, 2, 3].map((face) => (
+          <span
+            key={face}
+            className={`roll-face ${face % 2 ? "roll-outline" : ""}`}
+            style={{ transform: `rotateX(${face * 90}deg) translateZ(0.62em)` }}
+          >
+            {ch}
+          </span>
+        ))}
+      </span>
+    ))}
+  </span>
+);
 
 const Hero = () => {
   const [titleIndex, setTitleIndex] = useState(0);
-  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     const timer = setInterval(
@@ -158,8 +123,7 @@ const Hero = () => {
           <div className="absolute left-0 right-0 top-[20.5%] -translate-y-1/2 flex justify-center">
             <h1 className="relative font-display font-bold uppercase text-[min(10.2vw,12.5vh)] leading-none tracking-tight">
               <span className="sr-only">Ananthu Vinod NM, Portfolio</span>
-              <WaveWord word="Portfolio" outline reduceMotion={!!reduceMotion} />
-              <WaveWord word="Portfolio" reduceMotion={!!reduceMotion} className="absolute inset-0" />
+              <RollWord word="Portfolio" />
             </h1>
           </div>
 

@@ -295,13 +295,14 @@ const TOP_Z = RADIUS * Math.sin((TILT * Math.PI) / 180);
 const TOP_K = PERSPECTIVE / (PERSPECTIVE + TOP_Z);
 const TOP_Y = RADIUS * Math.cos((TILT * Math.PI) / 180) * TOP_K;
 
-/* The reference is a pendulum: hold, swing one card in ~0.7 s, hold, swing back.
+/* The reference is a slow pendulum (measured: a full cycle every ~5.5 s): swing
+   one card over ~1.7 s, easing in and out, hold ~1 s, swing back.
    Rest: "about" (the photo) in the centre with the red "skills" card on its
    left; swing: the red card comes to the centre. */
 const REST = -2 * SPACING;
 const SWUNG = -1 * SPACING;
-const HOLD_MS = 3300;
-const SWING_S = 0.72;
+const HOLD_MS = 1000;
+const SWING_S = 1.7;
 
 /* Fit the wheel to the board: same proportions as the reference. */
 const useBoard = (ref: RefObject<HTMLElement>) => {
@@ -409,7 +410,7 @@ export const HeroDeck = () => {
             className="absolute left-0 top-0 w-0 h-0"
             initial={false}
             animate={{ rotate: wheelRotate }}
-            transition={{ duration: SWING_S, ease: [0.65, 0, 0.35, 1] }}
+            transition={{ duration: SWING_S, ease: [0.45, 0, 0.55, 1] }}
           >
             {/* disc */}
             <div
