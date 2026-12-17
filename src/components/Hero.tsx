@@ -17,26 +17,26 @@ const Plus = ({ className }: { className: string }) => (
   </span>
 );
 
-/* The PORTFOLIO wordmark rolls, measured from the reference:
+/* The PORTFOLIO wordmark rolls, measured from the reference recordings:
    - Each letter sits on a drum with four faces 90deg apart (solid, outline,
      solid, outline). The drum turns downward: a face comes over the top
-     edge-on, opens to full height at the front and flattens away underneath,
-     so two copies are always stacked (about 1.7 letter-heights in all).
-   - The twist is not even across the word: "PORT" and "FOLIO" sit about a
-     quarter turn apart (one half shows solid on top while the other shows
-     outline), with a sharp twist around T|F where letters become wedges and
-     a slight drift inside each half. Each face tilts with the local twist.
-   - One full turn takes 6.7 s (the image repeats every half turn, 3.35 s).
-   - The word spans the 14% / 86% columns in a wide, extended cut: the font is
-     stretched horizontally to fill that width and slanted slightly forward.
+     edge-on, opens to full height at the front and flattens away underneath.
+     One full turn takes 6.4 s (solid returns every 3.2 s).
+   - The twist runs evenly along the whole word, ~18deg per letter (~145deg
+     end to end): the rows slope across the word and letters taper where
+     their band turns.
+   - Letters fill ~85% of their band, so the two stacked rows read cleanly;
+     both rows together are ~1.67 letter-heights.
    Each face is an arc of the drum: its four corners are computed from the
    twist at the letter's left and right edges and the letter is mapped onto
    that quad with a projective matrix3d, every frame. */
-const ROLL_TURN_S = 6.7;
-const ROLL_RHO = 0.61; // drum radius in em: both rows together ≈ 1.7 letter-heights, as measured
-const QUARTER = Math.PI / 4; // each face spans 90deg of the drum
+const ROLL_TURN_S = 6.4;
+const ROLL_RHO = 0.6; // drum radius, em (2 x 0.6em ≈ 1.67 cap heights)
 const DEG = Math.PI / 180;
-const rollPhase = (x: number) => -90 * DEG / (1 + Math.exp(-(x - 3.5) / 0.6)) - 5 * DEG * x;
+/* the 1em face box spans more than 90deg so the ~0.72em capitals fill ~85% of
+   their quarter of the drum */
+const FACE_HALF = 53 * DEG;
+const rollPhase = (x: number) => 18 * DEG * (x - 4);
 
 /* Projective map of a w x h box onto the quad with straight vertical sides
    (0,yTL) (w,yTR) (w,yBR) (0,yBL), as a CSS matrix3d (transform-origin 0 0). */
@@ -71,9 +71,9 @@ const RollWord = ({ word, still }: { word: string; still: boolean }) => {
           const q = (j * Math.PI) / 2;
           const tl = base + pl + q;
           const tr = base + pr + q;
-          /* a face covers [theta - 45deg, theta + 45deg]; hidden once wholly behind */
-          const seenL = Math.cos(tl) > -Math.SQRT1_2 && Math.abs(Math.atan2(Math.sin(tl), Math.cos(tl))) < Math.PI / 2 + QUARTER;
-          const seenR = Math.cos(tr) > -Math.SQRT1_2 && Math.abs(Math.atan2(Math.sin(tr), Math.cos(tr))) < Math.PI / 2 + QUARTER;
+          /* a face covers [theta - FACE_HALF, theta + FACE_HALF]; hidden once wholly behind */
+          const seenL = Math.abs(Math.atan2(Math.sin(tl), Math.cos(tl))) < Math.PI / 2 + FACE_HALF;
+          const seenR = Math.abs(Math.atan2(Math.sin(tr), Math.cos(tr))) < Math.PI / 2 + FACE_HALF;
           if (!seenL && !seenR) {
             el.style.opacity = "0";
             return;
@@ -85,15 +85,18 @@ const RollWord = ({ word, still }: { word: string; still: boolean }) => {
           const L = wrap(tl);
           const R = wrap(tr);
           /* corner heights in px, relative to the face box (centre = fh / 2) */
-          const yTL = fh / 2 + yAt(L + QUARTER) * fh;
-          const yBL = fh / 2 + yAt(L - QUARTER) * fh;
-          const yTR = fh / 2 + yAt(R + QUARTER) * fh;
-          const yBR = fh / 2 + yAt(R - QUARTER) * fh;
+          const yTL = fh / 2 + yAt(L + FACE_HALF) * fh;
+          const yBL = fh / 2 + yAt(L - FACE_HALF) * fh;
+          const yTR = fh / 2 + yAt(R + FACE_HALF) * fh;
+          const yBR = fh / 2 + yAt(R - FACE_HALF) * fh;
           if (yBL - yTL < 0.4 && yBR - yTR < 0.4) {
             el.style.opacity = "0";
             return;
           }
-          el.style.opacity = "1";
+          /* fade letters as they flatten over the top / under the bottom, so
+             thin slivers don't clutter the two readable rows */
+          const tall = Math.max(yBL - yTL, yBR - yTR) / fh; // 1 = full height
+          el.style.opacity = String(Math.min(1, Math.max(0, (tall - 0.12) / 0.3)).toFixed(3));
           el.style.transform = quadMatrix(w, fh, yTL, yTR, yBR + (yBR - yTR < 0.4 ? 0.4 : 0), yBL + (yBL - yTL < 0.4 ? 0.4 : 0));
         });
       });
@@ -110,6 +113,14 @@ const RollWord = ({ word, still }: { word: string; still: boolean }) => {
 
   return (
     <span aria-hidden="true" className="flex">
+      {/* clean outline: the filled letter minus a slightly thinner copy, so
+          overlapping contours inside the font don't show as extra lines */}
+      <svg width="0" height="0" className="absolute">
+        <filter id="roll-outline" x="-5%" y="-5%" width="110%" height="110%">
+          <feMorphology in="SourceAlpha" operator="erode" radius="1.6" result="inner" />
+          <feComposite in="SourceGraphic" in2="inner" operator="out" />
+        </filter>
+      </svg>
       {letters.map((ch, i) => (
         <span key={i} className="relative inline-block mx-[0.035em]">
           {/* invisible copy keeps the letter's width */}
@@ -120,8 +131,8 @@ const RollWord = ({ word, still }: { word: string; still: boolean }) => {
               ref={(el) => {
                 (faces.current[i] ??= [])[j] = el;
               }}
-              className={`absolute inset-0 text-center origin-top-left will-change-transform ${j % 2 ? "text-transparent" : ""}`}
-              style={{ opacity: 0, ...(j % 2 ? { WebkitTextStroke: "0.022em #0a0a0a" } : {}) }}
+              className="absolute inset-0 text-center origin-top-left will-change-transform"
+              style={{ opacity: 0, ...(j % 2 ? { filter: "url(#roll-outline)" } : {}) }}
             >
               {ch}
             </span>
@@ -142,7 +153,7 @@ const useSpan = () => {
       if (!outer.current || !inner.current) return;
       const want = outer.current.clientWidth * 0.72;
       const have = inner.current.offsetWidth;
-      if (have > 0) setSx(Math.min(1.8, Math.max(1, want / have)));
+      if (have > 0) setSx(Math.min(2.2, Math.max(1, want / have)));
     };
     fit();
     const ro = new ResizeObserver(fit);
@@ -231,12 +242,12 @@ const Hero = () => {
 
           {/* PORTFOLIO wordmark: rolling, stretched to the 14% / 86% columns */}
           <div ref={span.outer} className="absolute left-0 right-0 top-[20.5%] -translate-y-1/2 flex justify-center">
-            <h1 className="relative font-display font-bold uppercase text-[min(8.2vw,15vh)] leading-none">
+            <h1 className="relative font-display font-bold uppercase text-[min(7.2vw,13vh)] leading-none">
               <span className="sr-only">Ananthu Vinod NM, Portfolio</span>
               <span
                 ref={span.inner}
                 className="block"
-                style={{ transform: `scaleX(${span.sx}) skewX(-7deg)` }}
+                style={{ transform: `scaleX(${span.sx}) skewX(-10deg)` }}
               >
                 <RollWord word="Portfolio" still={!!reduceMotion} />
               </span>
