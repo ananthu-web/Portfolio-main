@@ -3,7 +3,11 @@
 import { motion } from "framer-motion";
 import { Connector, PillTag, SectionHeading } from "./BoardElements";
 
-const About = ({ embedded = false }: { embedded?: boolean }) => {
+/* part: show only one piece (used by the hero's cards); omitted, show all */
+const About = ({ embedded = false, part }: { embedded?: boolean; part?: "bio" | "experience" | "education" }) => {
+  const show = (p: "bio" | "experience" | "education") => !part || part === p;
+  const left = show("bio") || show("education");
+  const right = show("experience");
   const experience = {
     year: "Feb 2026 - Present",
     title: "Full Stack Software Engineer",
@@ -71,8 +75,9 @@ const About = ({ embedded = false }: { embedded?: boolean }) => {
   return (
     <section id="about" className={`${embedded ? "" : "py-24"} relative overflow-hidden`}>
       <div className={embedded ? "" : "container mx-auto px-4"}>
-        <div className="grid lg:grid-cols-2 rounded-3xl overflow-hidden border border-border">
+        <div className={`grid ${left && right ? "lg:grid-cols-2" : ""} rounded-3xl overflow-hidden border border-border`}>
           {/* Left panel */}
+          {left && (
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -80,6 +85,7 @@ const About = ({ embedded = false }: { embedded?: boolean }) => {
             transition={{ duration: 0.7 }}
             className="relative p-8 md:p-12 bg-card bg-wireframe space-y-14"
           >
+            {show("bio") && (
             <div className="space-y-6">
               <SectionHeading>About Me</SectionHeading>
               <PillTag>Bio</PillTag>
@@ -90,7 +96,10 @@ const About = ({ embedded = false }: { embedded?: boolean }) => {
                 I'm strong in payments and reconciliation, double-entry accounting, OCR, background jobs, data migration and VPS deployment, backed by 416 passing API tests. Outside code I enjoy sports and investing, which keep me thinking strategically.
               </p>
             </div>
+            )}
 
+            {show("education") && (
+            <>
             <div className="space-y-6">
               <SectionHeading as="h3" size="md">Education</SectionHeading>
               <ul className="space-y-6">
@@ -116,9 +125,13 @@ const About = ({ embedded = false }: { embedded?: boolean }) => {
                 ))}
               </ul>
             </div>
+            </>
+            )}
           </motion.div>
+          )}
 
           {/* Right panel */}
+          {right && (
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -164,6 +177,7 @@ const About = ({ embedded = false }: { embedded?: boolean }) => {
               ))}
             </div>
           </motion.div>
+          )}
         </div>
       </div>
     </section>

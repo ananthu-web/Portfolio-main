@@ -23,7 +23,8 @@ type Project = {
   badge?: string;
 };
 
-const Portfolio = ({ embedded = false }: { embedded?: boolean }) => {
+/* group: show only company or personal projects (used by the hero's cards) */
+const Portfolio = ({ embedded = false, group }: { embedded?: boolean; group?: "company" | "personal" }) => {
   const [activeFilter, setActiveFilter] = useState("All");
 
   const filters = ["All", "Production", "MERN", "Frontend", "Backend"];
@@ -112,8 +113,10 @@ const Portfolio = ({ embedded = false }: { embedded?: boolean }) => {
   const matchesFilter = (project: Project) =>
     activeFilter === "All" || project.categories.includes(activeFilter);
 
-  const filteredFeatured = featuredProjects.filter(matchesFilter);
-  const filteredProjects = projects.filter(matchesFilter);
+  const COMPANY = [101, 102];
+  const inGroup = (p: Project) => !group || (group === "company") === COMPANY.includes(p.id);
+  const filteredFeatured = featuredProjects.filter((p) => inGroup(p) && (group ? true : matchesFilter(p)));
+  const filteredProjects = projects.filter((p) => inGroup(p) && (group ? true : matchesFilter(p)));
 
   const externalLinkClass = "flex items-center justify-center gap-2";
 
@@ -134,6 +137,7 @@ const Portfolio = ({ embedded = false }: { embedded?: boolean }) => {
         )}
 
         {/* Filter Tabs */}
+        {!group && (
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -155,6 +159,7 @@ const Portfolio = ({ embedded = false }: { embedded?: boolean }) => {
             </button>
           ))}
         </motion.div>
+        )}
 
         {/* Featured Projects */}
         {filteredFeatured.length > 0 && (

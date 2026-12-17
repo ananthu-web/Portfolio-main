@@ -9,10 +9,9 @@ import {
   useMotionValueEvent,
   useReducedMotion,
 } from "framer-motion";
-import { ArrowRight, Code2, Lock, Mail, X } from "lucide-react";
+import { ArrowRight, Code2, Download, FileText, GraduationCap, Mail, X } from "lucide-react";
 import About from "./About";
 import Skills from "./Skills";
-import Services from "./Services";
 import Portfolio from "./Portfolio";
 import Contact from "./Contact";
 
@@ -43,104 +42,9 @@ const themeBg: Record<Theme, string> = {
   photo: "bg-neutral-900 text-white",
 };
 
-const Chips = ({ items }: { items: string[] }) => (
-  <ul className="flex flex-wrap gap-2">
-    {items.map((t) => (
-      <li key={t} className="px-3 py-1 rounded-full border border-border text-xs text-foreground">
-        {t}
-      </li>
-    ))}
-  </ul>
-);
-
-const Bullets = ({ items }: { items: string[] }) => (
-  <ul className="space-y-2.5 text-muted-foreground leading-relaxed">
-    {items.map((t) => (
-      <li key={t} className="flex gap-3">
-        <span aria-hidden="true" className="text-primary">—</span>
-        <span>{t}</span>
-      </li>
-    ))}
-  </ul>
-);
-
-const ProjectBody = ({
-  description,
-  features,
-  tech,
-  links,
-  note,
-}: {
-  description: string;
-  features: string[];
-  tech: string[];
-  links?: ReactNode;
-  note?: ReactNode;
-}) => (
-  <div className="space-y-8">
-    <p className="text-lg text-foreground/90 leading-relaxed max-w-3xl">{description}</p>
-    <div className="space-y-3">
-      <p className="label-spaced text-xs">· Highlights</p>
-      <Bullets items={features} />
-    </div>
-    <div className="space-y-3">
-      <p className="label-spaced text-xs">· Stack</p>
-      <Chips items={tech} />
-    </div>
-    {links && <div className="flex flex-wrap gap-3">{links}</div>}
-    {note}
-  </div>
-);
+const RESUME_URL = "/Ananthu_Vinod_NM_Resume.pdf";
 
 const DECK: CardDef[] = [
-  {
-    id: "stats",
-    wheelLabel: "Stats",
-    label: "Open: numbers",
-    theme: "dark",
-    title: "By the numbers",
-    kicker: "Production",
-    link: { id: "about", label: "About me & experience" },
-    face: (
-      <div className="w-full h-full p-3 flex flex-col justify-end bg-neutral-800 text-white">
-        <span className="font-display text-3xl font-extrabold leading-none text-primary">416</span>
-        <span className="text-[0.55rem] uppercase tracking-widest text-white/70 mt-1">passing tests</span>
-      </div>
-    ),
-    body: (
-      <dl className="grid grid-cols-2 md:grid-cols-4 border-y border-border divide-x divide-border">
-        {[
-          ["8,000+", "students managed"],
-          ["416", "passing API tests"],
-          ["2", "production ERPs"],
-          ["183", "REST endpoints"],
-        ].map(([v, l]) => (
-          <div key={l} className="px-4 py-8 text-center">
-            <dt className="sr-only">{l}</dt>
-            <dd className="font-display text-4xl md:text-5xl font-extrabold text-primary">{v}</dd>
-            <p aria-hidden="true" className="label-spaced text-[0.65rem] mt-2">{l}</p>
-          </div>
-        ))}
-      </dl>
-    ),
-  },
-  {
-    id: "skills",
-    wheelLabel: "Stack",
-    label: "Open: skills",
-    theme: "red",
-    title: "Full Stack",
-    kicker: "Skills",
-    section: true,
-    face: (
-      <div className="w-full h-full flex flex-col items-center justify-center gap-3 bg-primary text-neutral-950">
-        <span className="absolute top-3 w-1.5 h-1.5 rounded-full bg-neutral-950" />
-        <Code2 className="w-16 h-16" strokeWidth={2.5} />
-        <span className="font-display text-[0.6rem] font-bold uppercase tracking-[0.25em]">Full Stack</span>
-      </div>
-    ),
-    body: <Skills embedded />,
-  },
   {
     id: "about",
     wheelLabel: "Me",
@@ -149,6 +53,7 @@ const DECK: CardDef[] = [
     title: "Ananthu Vinod NM",
     kicker: "About me",
     section: true,
+    link: { id: "experience", label: "Experience" },
     face: (
       <div className="relative w-full h-full bg-neutral-900">
         <img src="/images/ananthu-card.jpg" alt="" className="w-full h-full object-cover grayscale contrast-125" />
@@ -159,117 +64,176 @@ const DECK: CardDef[] = [
         </span>
       </div>
     ),
-    body: <About embedded />,
+    body: <About embedded part="bio" />,
   },
   {
-    id: "nexus",
-    wheelLabel: "Nexus",
-    label: "Open: D-AIDE Nexus project",
-    theme: "dark",
-    title: "D-AIDE Nexus",
-    kicker: "Production · Private",
-    link: { id: "works", label: "All work" },
+    id: "skills",
+    wheelLabel: "Skills",
+    label: "Open: skills",
+    theme: "light",
+    title: "Skills",
+    kicker: "Full stack",
+    section: true,
     face: (
-      <div className="w-full h-full p-3 flex flex-col bg-neutral-950 text-white border border-white/10">
-        <span className="font-display text-[0.55rem] uppercase tracking-[0.3em] text-white/60">D-AIDE</span>
-        <span className="font-display text-lg font-extrabold uppercase leading-none mt-1">Nexus</span>
-        <div className="mt-auto grid grid-cols-6 gap-0.5">
-          {Array.from({ length: 24 }).map((_, i) => (
-            <span key={i} className={`aspect-square ${i % 5 === 0 ? "bg-primary" : "bg-white/20"}`} />
-          ))}
-        </div>
+      <div className="w-full h-full flex flex-col items-center justify-center gap-3 bg-neutral-100 text-neutral-950">
+        <span className="absolute top-3 w-1.5 h-1.5 rounded-full bg-primary" />
+        <Code2 className="w-16 h-16 text-primary" strokeWidth={2.5} />
+        <span className="font-display text-[0.6rem] font-bold uppercase tracking-[0.25em]">Skills</span>
+      </div>
+    ),
+    body: <Skills embedded />,
+  },
+  {
+    id: "experience",
+    wheelLabel: "Experience",
+    label: "Open: experience",
+    theme: "dark",
+    title: "Experience",
+    kicker: "Work",
+    section: true,
+    link: { id: "company", label: "Company projects" },
+    face: (
+      <div className="w-full h-full p-3 flex flex-col bg-neutral-800 text-white">
+        <span className="font-display text-[0.5rem] uppercase tracking-[0.3em] text-white/60">2026 → now</span>
+        <span className="mt-3 flex flex-col gap-1.5" aria-hidden="true">
+          <span className="h-1 w-16 bg-primary" />
+          <span className="h-1 w-10 bg-white/25" />
+          <span className="h-1 w-12 bg-white/25" />
+        </span>
+        <span className="mt-auto font-display text-3xl font-extrabold leading-none text-primary">416</span>
+        <span className="text-[0.5rem] uppercase tracking-widest text-white/70 mt-1">tests · 8,000+ students</span>
+        <span className="mt-2 font-display text-base font-extrabold uppercase leading-none">Experience</span>
       </div>
     ),
     body: (
-      <ProjectBody
-        description="Learning Support Centre ERP. A TypeScript monorepo that automates admissions, documents, fees and university processing."
-        features={[
-          "76 tables, 183 REST endpoints and 3 roles",
-          "416 passing API tests (Vitest, Supertest)",
-          "Razorpay payments with webhook verification, safe refunds and an append-only ledger",
-          "Bank reconciliation from PDF, Excel and CSV statements, matched by UTR and amount",
-          "Receipt OCR pipeline that read 34 of 34 test receipts correctly",
-        ]}
-        tech={["Next.js", "TypeScript", "PostgreSQL", "BullMQ", "Razorpay"]}
-        note={
-          <p className="inline-flex items-center gap-2 text-sm text-muted-foreground">
-            <Lock size={14} aria-hidden="true" /> Private company project, no public links.
-          </p>
-        }
-      />
+      <div className="space-y-10">
+        <dl className="grid grid-cols-2 md:grid-cols-4 border-y border-border divide-x divide-border">
+          {[
+            ["8,000+", "students managed"],
+            ["416", "passing API tests"],
+            ["2", "production ERPs"],
+            ["183", "REST endpoints"],
+          ].map(([v, l]) => (
+            <div key={l} className="px-4 py-6 text-center">
+              <dt className="sr-only">{l}</dt>
+              <dd className="font-display text-3xl md:text-4xl font-extrabold text-primary">{v}</dd>
+              <p aria-hidden="true" className="label-spaced text-[0.65rem] mt-2">{l}</p>
+            </div>
+          ))}
+        </dl>
+        <About embedded part="experience" />
+      </div>
     ),
   },
   {
-    id: "obsera",
-    wheelLabel: "Obsera",
-    label: "Open: Obsera project",
+    id: "company",
+    wheelLabel: "Company",
+    label: "Open: company projects",
     theme: "light",
-    title: "Obsera",
-    kicker: "Production · Google Play",
-    link: { id: "works", label: "All work" },
+    title: "Company Projects",
+    kicker: "D-AIDE Nexus · Obsera",
+    section: true,
+    link: { id: "personal", label: "Personal projects" },
     face: (
       <div className="w-full h-full p-3 flex flex-col bg-neutral-100 text-neutral-950">
         <span className="text-lg leading-none self-end">✦</span>
-        <span className="mt-auto font-display text-[0.55rem] font-semibold">ERP</span>
-        <span className="font-display text-xl font-extrabold uppercase leading-none">Obsera</span>
-        <span className="mt-2 h-px bg-neutral-400" />
-        <span className="mt-1 text-[0.5rem] uppercase tracking-widest text-neutral-500">Web · Android</span>
+        <div className="mt-3 grid grid-cols-6 gap-0.5" aria-hidden="true">
+          {Array.from({ length: 18 }).map((_, i) => (
+            <span key={i} className={`aspect-square ${i % 5 === 0 ? "bg-primary" : "bg-neutral-300"}`} />
+          ))}
+        </div>
+        <span className="mt-auto font-display text-[0.5rem] uppercase tracking-[0.25em] text-neutral-500">Production ERPs</span>
+        <span className="font-display text-base font-extrabold uppercase leading-none mt-1">
+          Company
+          <br />
+          Projects
+        </span>
       </div>
     ),
-    body: (
-      <ProjectBody
-        description="HR, CRM and accounting ERP for web and Android, built as a 3-app system across five subsidiary brands."
-        features={[
-          "55 data models, about 100 endpoints and 6 roles",
-          "Manages 8,000+ students in production",
-          "Double-entry accounting with financial reports, a 13-week cash forecast and risk alerts",
-          "Migrated about 6,000 legacy student records with a custom importer",
-          "Android app on Google Play with GPS geo-fenced attendance and push notifications",
-        ]}
-        tech={["React 19", "React Native", "Node.js", "Express", "PostgreSQL"]}
-      />
-    ),
+    body: <Portfolio embedded group="company" />,
   },
   {
-    id: "services",
-    wheelLabel: "Hire",
-    label: "Open: services",
-    theme: "light",
-    title: "Services",
-    kicker: "What I do",
-    section: true,
-    face: (
-      <div className="w-full h-full p-3 flex flex-col bg-neutral-100 text-neutral-950">
-        <span className="font-display text-4xl font-extrabold leading-none text-neutral-950/15 self-end">03</span>
-        <span className="mt-auto font-display text-[0.55rem] font-semibold uppercase tracking-[0.25em]">What I do</span>
-        <span className="font-display text-lg font-extrabold uppercase leading-none">Services</span>
-        <span className="mt-2 h-1 w-8 bg-primary" />
-      </div>
-    ),
-    body: <Services embedded />,
-  },
-  {
-    id: "works",
-    wheelLabel: "Work",
-    label: "Open: selected works",
+    id: "personal",
+    wheelLabel: "Personal",
+    label: "Open: personal projects",
     theme: "dark",
-    title: "Selected Works",
-    kicker: "Projects",
+    title: "Personal Projects",
+    kicker: "ExpenseTrack · SportSpot · more",
     section: true,
+    link: { id: "company", label: "Company projects" },
     face: (
       <div className="relative w-full h-full bg-neutral-900">
         <img src="/images/expensetrack.png" alt="" className="w-full h-full object-cover object-left-top opacity-70" />
         <span className="absolute bottom-0 inset-x-0 p-3 bg-gradient-to-t from-black via-black/80 to-transparent">
-          <span className="block font-display text-[0.55rem] uppercase tracking-[0.25em] text-primary">Projects</span>
-          <span className="block font-display text-lg font-extrabold uppercase leading-none text-white">Works</span>
+          <span className="block font-display text-[0.5rem] uppercase tracking-[0.25em] text-primary">Side builds</span>
+          <span className="block font-display text-base font-extrabold uppercase leading-none text-white">
+            Personal
+            <br />
+            Projects
+          </span>
         </span>
       </div>
     ),
-    body: <Portfolio embedded />,
+    body: <Portfolio embedded group="personal" />,
+  },
+  {
+    id: "education",
+    wheelLabel: "Education",
+    label: "Open: education",
+    theme: "light",
+    title: "Education",
+    kicker: "Degree · Certifications",
+    section: true,
+    face: (
+      <div className="w-full h-full p-3 flex flex-col bg-neutral-100 text-neutral-950">
+        <GraduationCap className="w-8 h-8" strokeWidth={2} />
+        <span className="mt-auto font-display text-[0.5rem] font-semibold uppercase tracking-[0.25em]">BCom · MERN</span>
+        <span className="font-display text-lg font-extrabold uppercase leading-none">Education</span>
+        <span className="mt-2 h-1 w-8 bg-primary" />
+      </div>
+    ),
+    body: <About embedded part="education" />,
+  },
+  {
+    id: "resume",
+    wheelLabel: "Resume",
+    label: "Open: resume",
+    theme: "dark",
+    title: "Resume",
+    kicker: "CV",
+    face: (
+      <div className="w-full h-full p-3 flex flex-col bg-neutral-950 text-white">
+        <FileText className="w-6 h-6 text-white/70" />
+        <span className="mt-auto font-display text-4xl font-extrabold uppercase leading-none text-primary">CV</span>
+        <span className="mt-1 font-display text-base font-extrabold uppercase leading-none">Resume</span>
+        <span className="mt-1 text-[0.5rem] uppercase tracking-widest text-white/60">View · Download</span>
+      </div>
+    ),
+    body: (
+      <div className="space-y-6">
+        <a
+          href={RESUME_URL}
+          download
+          className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-display text-sm font-bold uppercase tracking-wider text-primary-foreground hover:opacity-90"
+        >
+          <Download size={16} aria-hidden="true" /> Download resume (PDF)
+        </a>
+        <object
+          data={RESUME_URL}
+          type="application/pdf"
+          aria-label="Resume preview"
+          className="w-full h-[70vh] rounded-xl border border-border bg-card"
+        >
+          <p className="p-6 text-muted-foreground">
+            The preview isn&apos;t available here. Use the download button above.
+          </p>
+        </object>
+      </div>
+    ),
   },
   {
     id: "contact",
-    wheelLabel: "Talk",
+    wheelLabel: "Contact",
     label: "Open: contact",
     theme: "red",
     title: "Let's Talk",
@@ -353,8 +317,8 @@ const WINDOW = 7; // positions rendered either side (±154deg, below the screen)
    0.6 s, swing back the same way, hold 0.95 s.
    Rest: "about" (the photo) in the centre with the red "skills" card on its
    left; swing: the red card comes to the centre. */
-const REST = 2; // "about" (the photo) at the top
-const SWUNG = 1; // the red "skills" card at the top
+const REST = 0; // "Me" (the photo) at the top
+const SWUNG = -1; // the red "Contact" card, on its left, comes to the top
 const SWING_S = 1.7;
 const SWING_EASE = [0.76, 0, 0.24, 1] as const;
 const HOLD_AFTER_SWING_MS = 600;
@@ -627,8 +591,7 @@ export const HeroDeck = () => {
 
   const onCardClick = (pos: number, el: HTMLButtonElement) => {
     if (dragged.current) return;
-    if (pos === indexRef.current) open(pos, el);
-    else goTo(pos);
+    open(pos, el); // one tap opens the card's page, wherever it is on the wheel
   };
 
   /* positions to render: around where the wheel is now and where it's going */
