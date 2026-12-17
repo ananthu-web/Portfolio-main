@@ -71,9 +71,9 @@ const Hero = () => {
   }, []);
 
   return (
-    <section id="home" className="relative h-full pt-[4.5rem] pb-3 px-3 md:px-4">
-      {/* ── The whole home screen: one board, no page scroll ── */}
-      <div className="relative h-full rounded-2xl md:rounded-3xl overflow-hidden bg-neutral-300 text-neutral-950">
+    <section id="home" className="relative h-full">
+      {/* ── The whole home screen: one edge-to-edge board, no page scroll ── */}
+      <div className="relative h-full overflow-hidden bg-neutral-300 text-neutral-950">
           <div
             aria-hidden="true"
             className="absolute inset-0 bg-gradient-to-b from-neutral-200 via-neutral-300 to-neutral-400"
@@ -167,9 +167,13 @@ const Hero = () => {
           <p className="hidden sm:block absolute bottom-4 left-5 md:left-10 font-display text-[0.6rem] font-bold uppercase tracking-[0.25em] text-neutral-800 z-10">
             Tap a card
           </p>
-          <p className="hidden sm:block absolute bottom-4 right-5 md:right-10 font-display text-[0.55rem] uppercase tracking-[0.2em] text-neutral-800 z-10">
-            © {new Date().getFullYear()} Ananthu Vinod NM
-          </p>
+          <a
+            href="/Ananthu_Vinod_NM_Resume.pdf"
+            download
+            className="absolute bottom-4 right-5 md:right-10 font-display text-[0.6rem] font-bold uppercase tracking-[0.25em] text-neutral-950 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary z-10"
+          >
+            ↓ Resume
+          </a>
       </div>
     </section>
   );
