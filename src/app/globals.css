@@ -144,12 +144,17 @@
 .cf-ping {
   animation: cf-ping 1.6s ease-out infinite;
 }
-.cf-anim {
-  animation-play-state: paused;
-}
-[data-near] .cf-anim {
-  animation-play-state: running;
-}
+.cf-spin { animation: cf-spin 14s linear infinite; }
+.cf-pulse { animation: cf-pulse 2.4s ease-in-out infinite; }
+.cf-rise { animation: cf-rise 6s linear infinite; }
+.cf-rise-bar { transform-origin: bottom; animation: cf-rise-bar 3.6s cubic-bezier(.22,1,.36,1) infinite both; }
+.cf-scan-x { transform-origin: left; animation: cf-grow 4s ease-in-out infinite; }
+.cf-scan-y { animation: cf-scan-y 3.6s ease-in-out infinite; }
+.cf-scroll-y { animation: cf-scroll-y 9s ease-in-out infinite alternate; }
+.cf-ring { animation: cf-ring 2.8s ease-out infinite; }
+.cf-twinkle { animation: cf-twinkle 2.4s ease-in-out infinite; }
+.cf-grow-line { transform-origin: left; animation: cf-grow 3s ease-in-out infinite; }
+.cf-fly { animation: cf-fly 3.6s cubic-bezier(.5,0,.5,1) infinite; }
 @media (prefers-reduced-motion: reduce) {
   .cf-anim {
     animation: none !important;
@@ -198,4 +203,40 @@
 @keyframes cf-ping {
   0% { transform: scale(0.7); opacity: 1; }
   70%, 100% { transform: scale(1.8); opacity: 0; }
+}
+
+@keyframes cf-spin { to { transform: rotate(360deg); } }
+@keyframes cf-pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+@keyframes cf-rise {
+  0% { transform: translateY(0); opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translateY(-300px); opacity: 0; }
+}
+@keyframes cf-rise-bar {
+  0% { transform: scaleY(0); }
+  30%, 80% { transform: scaleY(1); }
+  100% { transform: scaleY(0); }
+}
+@keyframes cf-scan-y {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(420%); }
+}
+@keyframes cf-scroll-y {
+  from { transform: translateY(0); }
+  to { transform: translateY(-41%); }
+}
+@keyframes cf-ring {
+  0% { transform: scale(0.8); opacity: 0.9; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+@keyframes cf-twinkle {
+  0%,100% { transform: scale(0.4) rotate(0); opacity: 0.2; }
+  50% { transform: scale(1.2) rotate(45deg); opacity: 1; }
+}
+@keyframes cf-fly {
+  0% { transform: translate(-30px, 14px) rotate(-10deg); opacity: 0; }
+  15% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translate(190px, -38px) rotate(-10deg); opacity: 0; }
 }

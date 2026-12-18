@@ -1,35 +1,23 @@
 "use client";
 
-import { useEffect, useRef, useState, type RefObject } from "react";
-import { Code2, FileText, GraduationCap, Mail, MailOpen } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Code2, FileText, GraduationCap, Mail, MailOpen, Send } from "lucide-react";
 
 /* ─────────────── Living card faces for the hero wheel ───────────────
-   Each face has a small animation that runs only while its card is "near"
-   the top (the card at the top and its two neighbours). The wheel marks
-   those cards with data-near (see HeroDeck's applyCard); CSS animations
-   (.cf-anim in globals.css) pause themselves otherwise, and the few that
-   need script (counting, typing, video) read the same flag with useNear.
-   With "reduce motion" on, nothing moves. */
+   Every card keeps animating all the time, whether or not it is the one at
+   the top. Only transform / opacity are animated so it stays smooth. With
+   "reduce motion" on, nothing moves. */
 
 const prefersReducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** true while the card this element sits in is near the top of the wheel */
-const useNear = (ref: RefObject<HTMLElement>) => {
-  const [near, setNear] = useState(false);
-  useEffect(() => {
-    const card = ref.current?.closest("[data-wheel-card]");
-    if (!card) return;
-    const read = () => setNear(card.hasAttribute("data-near") && !prefersReducedMotion());
-    read();
-    const mo = new MutationObserver(read);
-    mo.observe(card, { attributes: true, attributeFilter: ["data-near"] });
-    return () => mo.disconnect();
-  }, [ref]);
-  return near;
+const useMotionOk = () => {
+  const [ok, setOk] = useState(false);
+  useEffect(() => setOk(!prefersReducedMotion()), []);
+  return ok;
 };
 
-/* ── Me: a slow push-in on the photo and a soft light sweep ── */
+/* ── Me: slow push-in, a light sweep and a spinning role badge ── */
 export const MeFace = () => (
   <div className="relative w-full h-full bg-neutral-900 overflow-hidden">
     <img
@@ -38,24 +26,29 @@ export const MeFace = () => (
       className="cf-anim cf-kenburns w-full h-full object-cover grayscale contrast-125"
     />
     <span aria-hidden="true" className="cf-anim cf-sweep absolute inset-0" />
-    <span className="absolute top-2 right-2 font-display text-[0.5rem] font-bold leading-tight text-white/80 text-right">
-      AVN
-      <br />
-      2026
-    </span>
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 100 100"
+      className="cf-anim cf-spin absolute top-1.5 right-1.5 w-14 h-14 text-white"
+    >
+      <defs>
+        <path id="cf-badge" d="M50,50 m-36,0 a36,36 0 1,1 72,0 a36,36 0 1,1 -72,0" />
+      </defs>
+      <text fontSize="12.5" fontWeight="700" letterSpacing="2.2" fill="currentColor" className="font-display">
+        <textPath href="#cf-badge">FULL STACK • DEVELOPER • AVN •</textPath>
+      </text>
+    </svg>
+    <span aria-hidden="true" className="cf-anim cf-ping absolute top-[1.55rem] right-[1.55rem] w-2.5 h-2.5 rounded-full bg-primary" />
   </div>
 );
 
 /* ── Skills: the stack types itself, word by word ── */
 const STACK = ["Next.js", "React", "React Native", "Node.js", "TypeScript", "PostgreSQL"];
 
-const TypedWords = ({ near }: { near: boolean }) => {
+const TypedWords = ({ live }: { live: boolean }) => {
   const [text, setText] = useState(STACK[0]);
   useEffect(() => {
-    if (!near) {
-      setText(STACK[0]);
-      return;
-    }
+    if (!live) return;
     let word = 0;
     let n = 0;
     let erasing = false;
@@ -87,7 +80,7 @@ const TypedWords = ({ near }: { near: boolean }) => {
     erasing = true;
     t = setTimeout(tick, 500);
     return () => clearTimeout(t);
-  }, [near]);
+  }, [live]);
   return (
     <span className="font-mono text-[0.62rem] font-semibold text-neutral-800">
       {"> "}
@@ -97,86 +90,98 @@ const TypedWords = ({ near }: { near: boolean }) => {
   );
 };
 
+const GLYPHS = ["{ }", "</>", "=>", "[ ]", "&&", "( )"];
+
 export const SkillsFace = () => {
-  const ref = useRef<HTMLDivElement>(null);
-  const near = useNear(ref);
+  const live = useMotionOk();
   return (
-    <div
-      ref={ref}
-      className="w-full h-full flex flex-col items-center justify-center gap-3 bg-neutral-100 text-neutral-950"
-    >
-      <span className="absolute top-3 w-1.5 h-1.5 rounded-full bg-primary" />
-      <Code2 className="w-16 h-16 text-primary" strokeWidth={2.5} />
+    <div className="relative w-full h-full flex flex-col items-center justify-center gap-3 bg-neutral-100 text-neutral-950 overflow-hidden">
+      {GLYPHS.map((g, i) => (
+        <span
+          key={g}
+          aria-hidden="true"
+          className="cf-anim cf-rise absolute bottom-0 font-mono text-[0.6rem] font-bold text-neutral-400"
+          style={{ left: `${8 + i * 16}%`, animationDelay: `${i * -1.3}s`, animationDuration: `${6 + (i % 3)}s` }}
+        >
+          {g}
+        </span>
+      ))}
+      <span className="relative w-16 h-16 flex items-center justify-center">
+        <span aria-hidden="true" className="cf-anim cf-spin absolute -inset-3 rounded-full border border-dashed border-neutral-400">
+          <span className="absolute -top-1 left-1/2 -ml-1 w-2 h-2 rounded-full bg-primary" />
+        </span>
+        <Code2 className="cf-anim cf-pulse w-16 h-16 text-primary" strokeWidth={2.5} />
+      </span>
       <span className="font-display text-[0.6rem] font-bold uppercase tracking-[0.25em]">Skills</span>
-      <TypedWords near={near} />
+      <TypedWords live={live} />
     </div>
   );
 };
 
-/* ── Experience: the number counts up, the timeline bars grow ── */
-const useCountUp = (near: boolean, target: number, ms = 1600) => {
+/* ── Experience: the test count climbs again and again, bars rise ── */
+const useCountUp = (live: boolean, target: number, ms = 1600, rest = 2600) => {
   const [v, setV] = useState(target);
   useEffect(() => {
-    if (!near) {
-      setV(target);
-      return;
-    }
+    if (!live) return;
     let raf = 0;
-    const t0 = performance.now();
+    let t0 = performance.now();
     const step = (now: number) => {
+      const el = now - t0;
+      if (el >= ms + rest) t0 = now;
       const p = Math.min(1, (now - t0) / ms);
       setV(Math.round(target * (1 - Math.pow(1 - p, 3))));
-      if (p < 1) raf = requestAnimationFrame(step);
+      raf = requestAnimationFrame(step);
     };
-    setV(0);
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [near, target, ms]);
+  }, [live, target, ms, rest]);
   return v;
 };
 
 export const ExperienceFace = () => {
-  const ref = useRef<HTMLDivElement>(null);
-  const near = useNear(ref);
-  const tests = useCountUp(near, 416);
+  const live = useMotionOk();
+  const tests = useCountUp(live, 416);
   return (
-    <div ref={ref} className="w-full h-full p-3 flex flex-col bg-neutral-800 text-white">
+    <div className="relative w-full h-full p-3 flex flex-col bg-neutral-800 text-white overflow-hidden">
       <span className="font-display text-[0.5rem] uppercase tracking-[0.3em] text-white/60">2026 → now</span>
-      <span className="mt-3 flex flex-col gap-1.5" aria-hidden="true">
-        <span className="cf-anim cf-grow h-1 w-16 bg-primary" style={{ animationDelay: "0s" }} />
-        <span className="cf-anim cf-grow h-1 w-10 bg-white/25" style={{ animationDelay: "0.35s" }} />
-        <span className="cf-anim cf-grow h-1 w-12 bg-white/25" style={{ animationDelay: "0.7s" }} />
+      <span className="absolute right-3 top-8 flex items-end gap-1 h-14" aria-hidden="true">
+        {[40, 70, 52, 90, 66, 100].map((h, i) => (
+          <span
+            key={i}
+            className={`cf-anim cf-rise-bar w-1.5 ${i === 5 ? "bg-primary" : "bg-white/30"}`}
+            style={{ height: `${h}%`, animationDelay: `${i * 0.18}s` }}
+          />
+        ))}
       </span>
       <span className="mt-auto font-display text-3xl font-extrabold leading-none text-primary tabular-nums">
         {tests}
       </span>
       <span className="text-[0.5rem] uppercase tracking-widest text-white/70 mt-1">tests · 8,000+ students</span>
       <span className="mt-2 font-display text-base font-extrabold uppercase leading-none">Experience</span>
+      <span aria-hidden="true" className="cf-anim cf-scan-x absolute bottom-0 left-0 h-0.5 w-full bg-primary" />
     </div>
   );
 };
 
 /* ── Company projects: the Nexus walkthrough plays inside the card ── */
 export const CompanyFace = () => {
-  const ref = useRef<HTMLDivElement>(null);
   const vid = useRef<HTMLVideoElement>(null);
-  const near = useNear(ref);
+  const live = useMotionOk();
   useEffect(() => {
     const v = vid.current;
     if (!v) return;
     v.muted = true;
-    if (near) v.play().catch(() => {});
-    else v.pause();
-  }, [near]);
+    if (live) v.play().catch(() => {});
+  }, [live]);
   return (
-    <div ref={ref} className="relative w-full h-full bg-neutral-950 overflow-hidden">
+    <div className="relative w-full h-full bg-neutral-950 overflow-hidden">
       <video
         ref={vid}
         muted
         loop
         playsInline
         disablePictureInPicture
-        preload="none"
+        preload="auto"
         poster="/videos/nexus-poster.jpg"
         aria-hidden="true"
         className="absolute inset-0 w-full h-full object-cover"
@@ -196,14 +201,15 @@ export const CompanyFace = () => {
   );
 };
 
-/* ── Personal projects: the app screenshot slowly pans, like using it ── */
+/* ── Personal projects: a tall app screen scrolls past, like using it ── */
 export const PersonalFace = () => (
   <div className="relative w-full h-full bg-neutral-900 overflow-hidden">
     <img
       src="/images/expensetrack.png"
       alt=""
-      className="cf-anim cf-pan w-full h-full object-cover opacity-80"
+      className="cf-anim cf-scroll-y absolute left-0 top-0 w-full h-[170%] object-cover object-top opacity-80"
     />
+    <span aria-hidden="true" className="cf-anim cf-sweep absolute inset-0" />
     <span className="absolute bottom-0 inset-x-0 p-3 bg-gradient-to-t from-black via-black/80 to-transparent">
       <span className="block font-display text-[0.5rem] uppercase tracking-[0.25em] text-primary">Side builds</span>
       <span className="block font-display text-base font-extrabold uppercase leading-none text-white mt-1">
@@ -215,20 +221,44 @@ export const PersonalFace = () => (
   </div>
 );
 
-/* ── Education: the cap bobs and a soft shine passes over the card ── */
+/* ── Education: rings spread from the cap, which bobs; stars twinkle ── */
 export const EducationFace = () => (
   <div className="relative w-full h-full p-3 flex flex-col bg-neutral-100 text-neutral-950 overflow-hidden">
-    <GraduationCap className="cf-anim cf-bob w-8 h-8" strokeWidth={2} />
+    <span className="relative w-8 h-8">
+      {[0, 1].map((i) => (
+        <span
+          key={i}
+          aria-hidden="true"
+          className="cf-anim cf-ring absolute inset-0 rounded-full border border-primary"
+          style={{ animationDelay: `${i * -1.4}s` }}
+        />
+      ))}
+      <GraduationCap className="cf-anim cf-bob relative w-8 h-8" strokeWidth={2} />
+    </span>
+    {[
+      ["62%", "14%", "0s"],
+      ["80%", "34%", "-0.8s"],
+      ["48%", "40%", "-1.6s"],
+    ].map(([l, t, d], i) => (
+      <span
+        key={i}
+        aria-hidden="true"
+        className="cf-anim cf-twinkle absolute text-primary text-[0.7rem] leading-none"
+        style={{ left: l, top: t, animationDelay: d }}
+      >
+        ✦
+      </span>
+    ))}
     <span className="mt-auto font-display text-[0.5rem] font-semibold uppercase tracking-[0.25em]">BCom · MERN</span>
     <span className="font-display text-lg font-extrabold uppercase leading-none">Education</span>
-    <span className="mt-2 h-1 w-8 bg-primary" />
+    <span className="cf-anim cf-grow-line mt-2 h-1 w-8 bg-primary" />
     <span aria-hidden="true" className="cf-anim cf-sweep-red absolute inset-0" />
   </div>
 );
 
-/* ── Resume: the lines of the CV draw in, and the download arrow nudges ── */
+/* ── Resume: CV lines write themselves while a scanner passes over ── */
 export const ResumeFace = () => (
-  <div className="w-full h-full p-3 flex flex-col bg-neutral-950 text-white">
+  <div className="relative w-full h-full p-3 flex flex-col bg-neutral-950 text-white overflow-hidden">
     <FileText className="w-6 h-6 text-white/70" />
     <span className="mt-3 flex flex-col gap-1.5" aria-hidden="true">
       {[28, 22, 26, 16, 24].map((w, i) => (
@@ -239,6 +269,7 @@ export const ResumeFace = () => (
         />
       ))}
     </span>
+    <span aria-hidden="true" className="cf-anim cf-scan-y absolute inset-x-0 top-0 h-8 bg-gradient-to-b from-transparent via-primary/25 to-transparent" />
     <span className="mt-auto font-display text-4xl font-extrabold uppercase leading-none text-primary">CV</span>
     <span className="mt-1 font-display text-base font-extrabold uppercase leading-none">Resume</span>
     <span className="mt-1 text-[0.5rem] uppercase tracking-widest text-white/60">
@@ -247,19 +278,22 @@ export const ResumeFace = () => (
   </div>
 );
 
-/* ── Contact: the envelope opens and closes, a new-message dot pings ── */
+/* ── Contact: a paper plane flies across, the envelope opens, a dot pings ── */
 export const ContactFace = () => (
-  <div className="w-full h-full p-3 flex flex-col bg-primary text-neutral-950">
+  <div className="relative w-full h-full p-3 flex flex-col bg-primary text-neutral-950 overflow-hidden">
     <span className="relative inline-block w-6 h-6" aria-hidden="true">
       <Mail className="cf-anim cf-mail-a absolute inset-0 w-6 h-6" />
       <MailOpen className="cf-anim cf-mail-b absolute inset-0 w-6 h-6" />
       <span className="cf-anim cf-ping absolute -top-1 -right-1 w-2 h-2 rounded-full bg-neutral-950" />
+    </span>
+    <span aria-hidden="true" className="cf-anim cf-fly absolute left-0 top-[45%]">
+      <Send className="w-5 h-5" strokeWidth={2.2} />
     </span>
     <span className="mt-auto font-display text-lg font-extrabold uppercase leading-none">
       Let&apos;s
       <br />
       Talk
     </span>
-    <span className="mt-2 h-1 w-8 bg-neutral-950" />
+    <span className="cf-anim cf-grow-line mt-2 h-1 w-8 bg-neutral-950" />
   </div>
 );
