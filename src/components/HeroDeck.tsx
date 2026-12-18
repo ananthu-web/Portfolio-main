@@ -565,9 +565,27 @@ export const HeroDeck = () => {
     if (a?.dataset.pos !== undefined && Number(a.dataset.pos) !== index) cardAt(index)?.focus({ preventScroll: true });
   }, [index]);
 
+  /* a tap on a card turns it to the front first, then opens its page */
+  const pendingOpen = useRef(0);
   const onCardClick = (pos: number, el: HTMLButtonElement) => {
     if (dragged.current) return;
-    open(pos, el); // one tap opens the card's page, wherever it is on the wheel
+    cancelAnimationFrame(pendingOpen.current);
+    const atTop = () => Math.abs(pos * SPACING + rot.get()) < 0.4;
+    if (atTop()) {
+      open(pos, el);
+      return;
+    }
+    if (pos !== indexRef.current) goTo(pos, true);
+    const t0 = performance.now();
+    const wait = () => {
+      if (atTop() || performance.now() - t0 > 2200) {
+        // a short beat on the front so the visitor sees it arrive
+        pendingOpen.current = requestAnimationFrame(() => setTimeout(() => open(pos, el), 120));
+        return;
+      }
+      pendingOpen.current = requestAnimationFrame(wait);
+    };
+    pendingOpen.current = requestAnimationFrame(wait);
   };
 
   /* positions to render: around where the wheel is now and where it's going */
@@ -698,7 +716,7 @@ export const HeroDeck = () => {
               >
                 <motion.button
                   type="button"
-                  aria-label={isActive ? card.label : `Turn to ${card.title}`}
+                  aria-label={isActive ? card.label : `Open: ${card.title}`}
                   aria-current={isActive || undefined}
                   data-card={card.id}
                   data-pos={pos}
