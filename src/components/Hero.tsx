@@ -6,7 +6,7 @@ import TwistTitle from "./TwistTitle";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 const ROTATING_TITLES = [
-  "Full Stack Software Engineer",
+  "Full Stack Software Developer",
   "React / Next.js Developer",
   "Node.js and PostgreSQL Engineer",
 ];
@@ -188,7 +188,7 @@ const Hero = () => {
             </AnimatePresence>
           </div>
           <p className="sr-only">
-            Full Stack Software Engineer. I build and run production ERP systems end to end, from database design to Play
+            Full Stack Software Developer from Calicut, Kerala. I build and run production ERP systems end to end, from database design to Play
             Store release to Linux server.
           </p>
 

@@ -3,9 +3,9 @@ import type { ReactNode } from "react";
 import Providers from "./providers";
 import "./globals.css";
 
-const title = "Ananthu Vinod NM - Full Stack Software Engineer | Next.js, React, Node.js, PostgreSQL";
+const title = "Ananthu Vinod NM - Full Stack Software Developer | Next.js, React, Node.js, PostgreSQL";
 const description =
-  "Ananthu Vinod NM is a Full Stack Software Engineer who builds and runs production ERP systems end to end: Next.js, React, Node.js and PostgreSQL, from database design to Play Store release to Linux server.";
+  "Full Stack Software Developer building production ERPs with Next.js, React Native, Node.js and PostgreSQL. 8,000+ students managed, 416 passing API tests.";
 const url = "https://portfolio-main-5qok.onrender.com";
 
 export const metadata: Metadata = {
@@ -34,7 +34,7 @@ const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: "Ananthu Vinod NM",
-  jobTitle: "Full Stack Software Engineer",
+  jobTitle: "Full Stack Software Developer",
   url: `${url}/`,
   email: "mailto:ananthuvinodjr11@gmail.com",
   telephone: "+91 9656121945",

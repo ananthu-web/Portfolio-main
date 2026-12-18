@@ -10,7 +10,7 @@ const About = ({ embedded = false, part }: { embedded?: boolean; part?: "bio" | 
   const right = show("experience");
   const experience = {
     year: "Feb 2026 - Present",
-    title: "Full Stack Software Engineer",
+    title: "Full Stack Software Developer",
     company: "D-AIDE Global Careers LLP",
     subsidiaries: "Subsidiaries: XY-NEX Learning & Alans Academy",
     projects: [
@@ -45,6 +45,17 @@ const About = ({ embedded = false, part }: { embedded?: boolean; part?: "bio" | 
       },
     ],
   };
+
+  const facts: [string, string][] = [
+    ["Location", "Calicut, Kerala, India"],
+    [
+      "Currently",
+      "Full Stack Software Developer at D-AIDE Global Careers LLP (XY-NEX Learning & Alans Academy), since Feb 2026",
+    ],
+    ["Education", "BCom Computer Application, Peekay CICS, 2021 to 2024"],
+    ["Certified", "NSDC Advanced MERN Stack Development, Avodha EduTech, 2025"],
+    ["Open to", "Full-time roles in India and the Gulf"],
+  ];
 
   const education = [
     {
@@ -90,11 +101,29 @@ const About = ({ embedded = false, part }: { embedded?: boolean; part?: "bio" | 
               <SectionHeading>About Me</SectionHeading>
               <PillTag>Bio</PillTag>
               <p className="text-foreground/90 leading-relaxed">
-                I'm a <strong className="text-foreground">Full Stack Software Engineer</strong> who builds and runs production ERP systems end to end. I co-architected D-AIDE Nexus and single-handedly built Obsera, two enterprise ERPs that manage 8,000+ students with their admissions, documents, payments and EMIs.
+                I&apos;m <strong className="text-foreground">Ananthu Vinod NM</strong>, a Full Stack Software Developer from Calicut, Kerala. I build and run production ERP systems end to end, from database design to Play Store release to Linux server.
+              </p>
+              <p className="text-foreground/90 leading-relaxed">
+                I co-architected D-AIDE Nexus and single-handedly built Obsera, two enterprise ERPs that manage 8,000+ students with their admissions, documents, payments and EMIs. My strengths are payments and reconciliation, double-entry accounting, OCR, background jobs, data migration and VPS deployment, backed by 416 passing API tests.
               </p>
               <p className="text-muted-foreground leading-relaxed">
-                I'm strong in payments and reconciliation, double-entry accounting, OCR, background jobs, data migration and VPS deployment, backed by 416 passing API tests. Outside code I enjoy sports and investing, which keep me thinking strategically.
+                I work across the stack with Next.js, React, React Native, Node.js, TypeScript, PostgreSQL and MongoDB. Outside code, I enjoy sports and investing, which keep me thinking strategically.
               </p>
+            </div>
+            )}
+
+            {/* quick facts */}
+            {show("bio") && (
+            <div className="space-y-6">
+              <SectionHeading as="h3" size="md">Quick Facts</SectionHeading>
+              <dl className="grid sm:grid-cols-[8rem_1fr] gap-x-6 gap-y-4 text-sm">
+                {facts.map(([k, v]) => (
+                  <div key={k} className="contents">
+                    <dt className="label-spaced text-xs pt-0.5">{k}</dt>
+                    <dd className="text-foreground/90">{v}</dd>
+                  </div>
+                ))}
+              </dl>
             </div>
             )}
 
