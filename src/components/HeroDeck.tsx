@@ -237,6 +237,10 @@ const applyCard = (el: HTMLDivElement, pos: number, angle: number) => {
   const c = cardStyle(pos, angle);
   el.style.transform = c.transform;
   el.style.zIndex = c.zIndex;
+  /* past half a turn a card is out of sight under the board; hiding it keeps
+     cards a lap apart from stacking during the fast load-in spin */
+  const hide = Math.abs(pos * SPACING + angle) > 170 ? "hidden" : "";
+  if (el.style.visibility !== hide) el.style.visibility = hide;
   if (c.near !== el.hasAttribute("data-near")) {
     if (c.near) el.setAttribute("data-near", "");
     else el.removeAttribute("data-near");
@@ -256,6 +260,10 @@ const WINDOW = 7; // positions rendered either side (±154deg, below the screen)
    (measured frame by frame), then rests until the next card. */
 const REST = 0; // "Me" (the photo) at the top on load
 const SWING_S = 1.7;
+/* on load the wheel spins in fast from three laps back and slows to a stop on "Me" */
+const INTRO_FROM = REST - 24; // 24 cards = 3 full laps of the 8-card deck
+const INTRO_S = 3.4;
+const INTRO_EASE = [0.2, 0.65, 0.12, 1] as const; // quick start, long soft brake
 const SWING_EASE = [0.76, 0, 0.24, 1] as const;
 const AUTO_EVERY_MS = 2000; // a new card every 2 s (1.7 s swing + a short rest)
 const AUTO_RESUME_MS = 5000; // auto-play carries on this long after the visitor's last move
@@ -310,12 +318,19 @@ export const HeroDeck = () => {
   openedRef.current = opened;
 
   /* the wheel's angle: animated on one element, as a transform only */
-  const rot = useMotionValue(-REST * SPACING);
+  const rot = useMotionValue(-INTRO_FROM * SPACING);
+  const intro = useRef(true); // the first turn is the load-in spin
+  const [introDone, setIntroDone] = useState(false);
   /* every frame, straight on the elements (no re-render): each card's
      angle, lift, scale, layering and shadow from its live angle to the top */
   const cardEls = useRef(new Map<number, HTMLDivElement>());
+  const labelEls = useRef(new Map<number, HTMLDivElement>());
   const layer = useCallback((angle: number) => {
     cardEls.current.forEach((el, pos) => applyCard(el, pos, angle));
+    labelEls.current.forEach((el, pos) => {
+      const hide = Math.abs(pos * SPACING + angle) > 170 ? "hidden" : "";
+      if (el.style.visibility !== hide) el.style.visibility = hide;
+    });
   }, []);
   useMotionValueEvent(rot, "change", layer);
   const byUser = useRef(false);
@@ -325,14 +340,24 @@ export const HeroDeck = () => {
   useEffect(() => {
     const glide = freeTurn.current;
     freeTurn.current = false;
+    if (glide || byUser.current) intro.current = false; // the visitor took over
+    const first = intro.current && !reduceMotion;
+    if (!first) setIntroDone(true);
     const t = reduceMotion
       ? { duration: 0.01 }
+      : first
+        ? { duration: INTRO_S, ease: INTRO_EASE }
       : glide
         ? SETTLE
       : byUser.current
         ? { duration: STEP_S, ease: STEP_EASE }
         : { duration: SWING_S, ease: SWING_EASE };
     const controls = animate(rot, -index * SPACING, t);
+    if (first)
+      controls.then(() => {
+        intro.current = false;
+        setIntroDone(true);
+      });
     spinning.current = controls;
     return () => controls.stop();
   }, [rot, index, reduceMotion, settle]);
@@ -342,7 +367,7 @@ export const HeroDeck = () => {
      has a card open, and carries on AUTO_RESUME_MS after their last move. */
   const [autoTick, setAutoTick] = useState(0);
   useEffect(() => {
-    if (hovering || opened || reduceMotion) return;
+    if (!introDone || hovering || opened || reduceMotion) return;
     const since = performance.now() - lastStepAt.current;
     const t = setTimeout(() => {
       if (drag.current?.live || performance.now() - lastStepAt.current < AUTO_RESUME_MS - 50) {
@@ -353,7 +378,7 @@ export const HeroDeck = () => {
       setIndex((i) => i + 1);
     }, Math.max(AUTO_EVERY_MS, AUTO_RESUME_MS - since));
     return () => clearTimeout(t);
-  }, [hovering, opened, reduceMotion, index, settle, autoTick]);
+  }, [introDone, hovering, opened, reduceMotion, index, settle, autoTick]);
 
   /* every step the visitor makes goes through here */
   const lastStepAt = useRef(0);
@@ -625,6 +650,12 @@ export const HeroDeck = () => {
           {positions.map((pos) => (
             <div
               key={pos}
+              ref={(el) => {
+                if (el) {
+                  labelEls.current.set(pos, el);
+                  if (Math.abs(pos * SPACING + rot.get()) > 170) el.style.visibility = "hidden";
+                } else labelEls.current.delete(pos);
+              }}
               aria-hidden="true"
               className="absolute left-0 top-0 w-0 h-0"
               style={{ transform: `rotate(${pos * SPACING}deg) translateY(-${LABEL_R}px)` }}
