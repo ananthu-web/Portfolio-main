@@ -317,7 +317,7 @@ const WINDOW = 7; // positions rendered either side (±154deg, below the screen)
 const REST = 0; // "Me" (the photo) at the top on load
 const SWING_S = 1.7;
 const SWING_EASE = [0.76, 0, 0.24, 1] as const;
-const AUTO_EVERY_MS = 3000; // a new card every 3 s (1.7 s swing + rest)
+const AUTO_EVERY_MS = 2000; // a new card every 2 s (1.7 s swing + a short rest)
 const AUTO_RESUME_MS = 5000; // auto-play carries on this long after the visitor's last move
 /* Steps the visitor makes: one card per gesture, easing in and out. */
 const STEP_S = 0.9;
