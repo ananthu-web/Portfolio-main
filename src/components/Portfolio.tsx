@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { ExternalLink, Github, Lock } from "lucide-react";
 import { Button } from "./ui/button";
@@ -9,6 +9,36 @@ import { BracketCaption, Crosshair, SectionHeading } from "./BoardElements";
 // TODO: add the Obsera Google Play Store URL here. Until then the card shows a
 // disabled "Play Store link coming soon" button instead of a link.
 const OBSERA_PLAY_STORE_URL = "";
+
+/* A walkthrough that plays by itself inside the card: muted (browsers only
+   allow autoplay when muted), looping, with no controls. With "reduce motion"
+   on it stays on its poster frame. */
+const AutoVideo = ({ src, poster, label }: { src: string; poster: string; label: string }) => {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    v.muted = true;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) v.pause();
+    else v.play().catch(() => {});
+  }, []);
+  return (
+    <video
+      ref={ref}
+      autoPlay
+      muted
+      loop
+      playsInline
+      disablePictureInPicture
+      preload="auto"
+      poster={poster}
+      aria-label={label}
+      className="w-full h-full object-cover bg-black pointer-events-none"
+    >
+      <source src={src} type="video/mp4" />
+    </video>
+  );
+};
 
 type Project = {
   id: number;
@@ -199,16 +229,7 @@ const Portfolio = ({ embedded = false, group }: { embedded?: boolean; group?: "c
                 {/* Visual */}
                 <div className="relative rounded-xl overflow-hidden border border-border bg-background bg-wireframe aspect-video mb-6 flex items-center justify-center">
                   {project.video ? (
-                    <video
-                      controls
-                      playsInline
-                      preload="none"
-                      poster={project.video.poster}
-                      aria-label={project.video.label}
-                      className="w-full h-full object-cover bg-black"
-                    >
-                      <source src={project.video.src} type="video/mp4" />
-                    </video>
+                    <AutoVideo src={project.video.src} poster={project.video.poster} label={project.video.label} />
                   ) : project.image ? (
                     <img
                       src={project.image}
