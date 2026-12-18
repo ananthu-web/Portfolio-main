@@ -9,38 +9,44 @@ const About = ({ embedded = false, part }: { embedded?: boolean; part?: "bio" | 
   const left = show("bio") || show("education");
   const right = show("experience");
   const experience = {
-    year: "Feb 2026 - Present",
+    year: "Feb 2026 to Present",
+    location: "Calicut, Kerala",
     title: "Full Stack Software Developer",
     company: "D-AIDE Global Careers LLP",
     subsidiaries: "Subsidiaries: XY-NEX Learning & Alans Academy",
     projects: [
       {
-        name: "D-AIDE Nexus",
-        subtitle: "Learning Support Centre ERP (Next.js, TypeScript, PostgreSQL)",
+        name: "Obsera",
+        subtitle: "Enterprise HR, CRM & Accounting ERP (Web & Android)",
+        role: "I was the sole developer.",
         points: [
-          "Co-architected a TypeScript monorepo (Next.js 16, Express 5, BullMQ) automating admissions, documents, fees and university processing across 76 tables, 183 REST endpoints and 3 roles.",
-          "Wrote 416 passing API tests (Vitest, Supertest).",
+          "Built a 3-app ERP (React 19 web, React Native Android, Node/Express API) with 55 data models, about 100 endpoints and 6 roles across five subsidiary brands.",
+          "It manages 8,000+ students in production: admissions, documents, payments and EMIs, plus HR, attendance, payroll and sales.",
+          "Built a double-entry accounting suite with financial reports, a 13-week cash forecast and automated risk alerts.",
+          "Migrated about 6,000 legacy student records and their documents with a custom importer.",
+          "Published the Android employee app on the Google Play Store, with GPS geo-fenced attendance and push notifications.",
+        ],
+      },
+      {
+        name: "D-AIDE Nexus",
+        subtitle: "Learning Support Centre ERP",
+        role: "I co-architected it in a team of 2.",
+        points: [
+          "Built a TypeScript monorepo (Next.js 16, Express 5, BullMQ) covering admissions, documents, fees and university processing across 76 tables, 183 REST endpoints and 3 roles.",
+          "Wrote 416 passing API tests (Vitest, Supertest), including concurrency and payment edge cases.",
           "Built Razorpay payments with webhook verification, safe refunds and an append-only ledger.",
           "Automated bank reconciliation from PDF, Excel and CSV statements, matched by UTR and amount.",
           "Built a receipt OCR pipeline (PaddleOCR, Tesseract.js) that read 34 of 34 test receipts correctly.",
+          "Secured it with Redis sessions, signed Backblaze B2 document links and full audit trails.",
         ],
       },
       {
-        name: "Obsera",
-        subtitle: "Enterprise HR, CRM & Accounting ERP (Web and Android)",
-        points: [
-          "Engineered a 3-app ERP (React 19 web, React Native Android, Node/Express API) with 55 data models, about 100 endpoints and 6 roles across five subsidiary brands. Manages 8,000+ students in production.",
-          "Built a double-entry accounting suite with financial reports, a 13-week cash forecast and automated risk alerts.",
-          "Migrated about 6,000 legacy student records and their documents with a custom importer.",
-          "Published the Android employee app on the Google Play Store with GPS geo-fenced attendance and push notifications.",
-        ],
-      },
-      {
-        name: "Infrastructure",
-        subtitle: "",
+        name: "Infrastructure & performance",
+        subtitle: "Both projects",
+        role: "",
         points: [
           "Moved both production backends from Render to a self-managed Ubuntu VPS (Nginx, PM2, Let's Encrypt SSL), eliminating cold starts.",
-          "Fixed N+1 queries and memory leaks in production.",
+          "Fixed N+1 queries and memory leaks in production, and added health checks and graceful shutdown.",
         ],
       },
     ],
@@ -170,7 +176,7 @@ const About = ({ embedded = false, part }: { embedded?: boolean; part?: "bio" | 
           >
             <SectionHeading>Work Experience</SectionHeading>
 
-            <p className="label-spaced text-sm">· {experience.year}</p>
+            <p className="label-spaced text-sm">· {experience.year} · {experience.location}</p>
 
             <div className="space-y-2">
               <div className="flex items-center gap-4">
@@ -193,6 +199,9 @@ const About = ({ embedded = false, part }: { embedded?: boolean; part?: "bio" | 
                   </h4>
                   {project.subtitle && (
                     <p className="text-sm text-primary/90 mt-0.5">{project.subtitle}</p>
+                  )}
+                  {project.role && (
+                    <p className="text-sm text-foreground/80 mt-1 italic">{project.role}</p>
                   )}
                   <ul className="mt-3 space-y-2 text-sm text-muted-foreground leading-relaxed">
                     {project.points.map((point) => (
