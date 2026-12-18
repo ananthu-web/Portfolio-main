@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { useInView } from "framer-motion";
 import { useRef } from "react";
 import { SectionHeading } from "./BoardElements";
-import { Database, Server, Globe, Code2, Layers, Smartphone, Plug, Cloud, FlaskConical } from "lucide-react";
+import { Database, Server, Globe, Code2, Layers, Smartphone, Plug, Cloud, FlaskConical, Atom, Braces } from "lucide-react";
 
 const Skills = ({ embedded = false }: { embedded?: boolean }) => {
   const ref = useRef(null);
@@ -29,7 +29,7 @@ const Skills = ({ embedded = false }: { embedded?: boolean }) => {
     {
       icon: Server,
       name: "Backend",
-      items: ["Node.js", "Express", "REST APIs", "Zod", "BullMQ", "Socket.IO", "JWT", "Redis sessions", "Helmet", "Rate limiting"],
+      items: ["Node.js", "Express", "REST APIs", "Zod", "BullMQ", "Socket.IO", "JWT", "Redis sessions", "Helmet", "rate limiting"],
     },
     {
       icon: Database,
@@ -44,7 +44,7 @@ const Skills = ({ embedded = false }: { embedded?: boolean }) => {
     {
       icon: Cloud,
       name: "DevOps",
-      items: ["Ubuntu Linux VPS", "SSH", "Nginx", "PM2", "Let's Encrypt SSL", "Vercel", "Render", "Google Play Console", "Git", "GitHub"],
+      items: ["Ubuntu Linux VPS", "Nginx", "PM2", "Let's Encrypt SSL", "Vercel", "Render", "Google Play Console", "Git", "GitHub"],
     },
     {
       icon: FlaskConical,
@@ -56,6 +56,16 @@ const Skills = ({ embedded = false }: { embedded?: boolean }) => {
       name: "Concepts",
       items: ["System Design", "RBAC", "Double-Entry Accounting", "Data Migration", "Idempotency", "Offline-First Sync", "Audit Logging", "API Security"],
     },
+  ];
+
+  /* the six I reach for most: a highlighted row above the groups */
+  const topSkills = [
+    { name: "Next.js", icon: Layers },
+    { name: "React", icon: Atom },
+    { name: "React Native", icon: Smartphone },
+    { name: "Node.js", icon: Server },
+    { name: "TypeScript", icon: Braces },
+    { name: "PostgreSQL", icon: Database },
   ];
 
   const containerVariants = {
@@ -93,6 +103,25 @@ const Skills = ({ embedded = false }: { embedded?: boolean }) => {
           </p>
         </motion.div>
         )}
+
+        {/* Top skills */}
+        <motion.ul
+          initial={{ opacity: 0, y: 20 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.6 }}
+          aria-label="Top skills"
+          className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-10"
+        >
+          {topSkills.map((t) => (
+            <li
+              key={t.name}
+              className="flex flex-col items-center gap-3 rounded-2xl bg-primary text-primary-foreground px-4 py-6 text-center"
+            >
+              <t.icon className="w-7 h-7" aria-hidden="true" strokeWidth={2.2} />
+              <span className="font-display text-xs font-bold uppercase tracking-[0.12em]">{t.name}</span>
+            </li>
+          ))}
+        </motion.ul>
 
         <motion.div
           variants={containerVariants}
@@ -134,7 +163,7 @@ const Skills = ({ embedded = false }: { embedded?: boolean }) => {
         >
           <SectionHeading as="h3" size="md">Additional Strengths</SectionHeading>
           <div className="flex flex-wrap gap-3">
-            {["Problem Solving", "Teamwork", "Adaptability", "Communication", "Strategic Thinking"].map((skill, index) => (
+            {["Problem Solving", "Ownership", "Teamwork", "Adaptability", "Communication", "Strategic Thinking"].map((skill, index) => (
               <motion.span
                 key={skill}
                 initial={{ opacity: 0, scale: 0.9 }}
