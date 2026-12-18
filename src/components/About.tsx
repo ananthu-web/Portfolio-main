@@ -65,27 +65,27 @@ const About = ({ embedded = false, part }: { embedded?: boolean; part?: "bio" | 
 
   const education = [
     {
-      period: "Jun 2021 - Mar 2024",
+      period: "Jun 2021 to Mar 2024",
       title: "Bachelor of Commerce (BCom), Computer Application",
-      place: "Peekay CICS, Mathara, Calicut",
+      place: "Peekay CICS, Mathara, Calicut, Kerala",
     },
     {
-      period: "Jun 2019 - Mar 2021",
+      period: "Jun 2019 to Mar 2021",
       title: "Higher Secondary, Commerce with Computer Application",
-      place: "Pantheerankavu Higher Secondary School, Calicut",
+      place: "Pantheerankavu Higher Secondary School, Calicut, Kerala",
     },
   ];
 
   const certifications = [
     {
-      period: "Jun 2025 - Dec 2025",
+      period: "Jun 2025 to Dec 2025",
       title: "NSDC Certified Advanced MERN Stack Development",
       place: "Avodha EduTech Pvt. Ltd., Calicut",
     },
     {
       period: "2020",
       title: "DECO (Data Entry & Computer Operator)",
-      place: "CR&DC IT Academy",
+      place: "CR&DC IT Academy (ISO 9001:2000 certified)",
     },
   ];
 
@@ -135,6 +135,9 @@ const About = ({ embedded = false, part }: { embedded?: boolean; part?: "bio" | 
 
             {show("education") && (
             <>
+            <p className="text-foreground/90 leading-relaxed text-lg max-w-2xl">
+              A commerce and computer application background, which gives me a business view of the software I build, plus certified MERN stack training.
+            </p>
             <div className="space-y-6">
               <SectionHeading as="h3" size="md">Education</SectionHeading>
               <ul className="space-y-6">
