@@ -125,7 +125,7 @@ const Hero = () => {
           {/* resume: a small caption under the icon */}
           <a
             href="/Ananthu_Vinod_NM_Resume.pdf"
-            download
+            download="Ananthu_Vinod_NM_Full_Stack_Software_Developer_Resume.pdf"
             className="absolute left-[84.3%] top-[11.2%] -translate-x-1/2 font-wide uppercase text-[max(0.5rem,1.1vh)] tracking-[0.02em] text-neutral-800 whitespace-nowrap underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 z-20"
           >
             ↓ Resume

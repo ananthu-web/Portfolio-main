@@ -43,6 +43,7 @@ const themeBg: Record<Theme, string> = {
 };
 
 const RESUME_URL = "/Ananthu_Vinod_NM_Resume.pdf";
+const RESUME_FILE = "Ananthu_Vinod_NM_Full_Stack_Software_Developer_Resume.pdf";
 
 const DECK: CardDef[] = [
   {
@@ -210,24 +211,35 @@ const DECK: CardDef[] = [
       </div>
     ),
     body: (
-      <div className="space-y-6">
-        <a
-          href={RESUME_URL}
-          download
-          className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-display text-sm font-bold uppercase tracking-wider text-primary-foreground hover:opacity-90"
-        >
-          <Download size={16} aria-hidden="true" /> Download resume (PDF)
-        </a>
-        <object
-          data={RESUME_URL}
-          type="application/pdf"
-          aria-label="Resume preview"
-          className="w-full h-[70vh] rounded-xl border border-border bg-card"
-        >
-          <p className="p-6 text-muted-foreground">
-            The preview isn&apos;t available here. Use the download button above.
-          </p>
-        </object>
+      <div className="space-y-8">
+        <div className="flex flex-wrap items-center gap-3">
+          <a
+            href={RESUME_URL}
+            download={RESUME_FILE}
+            className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-display text-sm font-bold uppercase tracking-wider text-primary-foreground hover:opacity-90"
+          >
+            <Download size={16} aria-hidden="true" /> Download PDF
+          </a>
+          <a
+            href={RESUME_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-full border border-foreground/40 px-6 py-3 font-display text-sm font-bold uppercase tracking-wider text-foreground hover:border-primary hover:text-primary"
+          >
+            Open in new tab <ArrowRight size={16} aria-hidden="true" />
+          </a>
+        </div>
+        <div className="grid gap-6 xl:grid-cols-2 max-w-6xl">
+          {[1, 2].map((n) => (
+            <img
+              key={n}
+              src={`/images/resume-page-${n}.jpg`}
+              alt={`Resume, page ${n} of 2. The full text is in the PDF.`}
+              loading="lazy"
+              className="w-full h-auto rounded-md bg-white shadow-[0_18px_50px_rgba(0,0,0,0.5)]"
+            />
+          ))}
+        </div>
       </div>
     ),
   },
@@ -643,10 +655,10 @@ export const HeroDeck = () => {
         aria-describedby="wheel-help"
         className="wheel absolute left-1/2 w-0 h-0 z-0"
         style={{ top: wheelTop, transform: `scale(${scale})` }}
-        onMouseEnter={() => setHovering(true)}
-        onMouseLeave={() => setHovering(false)}
-        onFocus={() => setHovering(true)}
-        onBlur={() => setHovering(false)}
+        /* a mouse resting on the wheel pauses auto-play (so a card can be clicked);
+           touch and keyboard focus never do, so it can't get stuck paused */
+        onPointerEnter={(e) => e.pointerType === "mouse" && setHovering(true)}
+        onPointerLeave={(e) => e.pointerType === "mouse" && setHovering(false)}
       >
         {/* the dial: dome, spokes and text track turn together on the pivot */}
         <motion.div className="absolute left-0 top-0 w-0 h-0 will-change-transform" style={{ rotate: rot, zIndex: 1 }}>
