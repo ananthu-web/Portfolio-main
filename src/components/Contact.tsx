@@ -6,7 +6,7 @@ import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Mail, Phone, Linkedin, Github, MapPin } from "lucide-react";
+import { Mail, Phone, Linkedin, Github, MapPin, Download } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import emailjs from '@emailjs/browser';
 import { SectionHeading } from "./BoardElements";
@@ -55,14 +55,14 @@ const Contact = ({ embedded = false }: { embedded?: boolean }) => {
     },
     {
       icon: <Phone className="w-5 h-5 text-primary" />,
-      label: "Phone",
+      label: "Phone / WhatsApp",
       value: "+91 9656121945",
-      href: "tel:+919656121945",
+      href: "https://wa.me/919656121945",
     },
     {
       icon: <MapPin className="w-5 h-5 text-primary" />,
       label: "Location",
-      value: "Calicut (Kozhikode), Kerala, India",
+      value: "Calicut, Kerala, India",
       href: "https://www.google.com/maps/search/?api=1&query=Calicut+Kozhikode+Kerala+India",
     },
     {
@@ -107,16 +107,16 @@ const Contact = ({ embedded = false }: { embedded?: boolean }) => {
           animate={isInView ? "visible" : "hidden"}
           
         >
-          {!embedded && (
           <div className="mb-14 space-y-4">
-            <motion.div variants={itemVariants}>
-              <SectionHeading>Contact</SectionHeading>
-            </motion.div>
-            <motion.p variants={itemVariants} className="text-muted-foreground text-lg max-w-2xl">
-              Have a project in mind? Let's work together to bring your ideas to life.
+            {!embedded && (
+              <motion.div variants={itemVariants}>
+                <SectionHeading>Let&apos;s Work Together</SectionHeading>
+              </motion.div>
+            )}
+            <motion.p variants={itemVariants} className="text-foreground/90 text-lg max-w-3xl leading-relaxed">
+              Have a project, a role or an idea in mind? I&apos;m a Full Stack Software Developer based in Calicut, Kerala, open to full-time roles and freelance projects. Whether you need an ERP, a payments integration, a mobile app or a deployment sorted out, send me a message.
             </motion.p>
           </div>
-          )}
 
           <div className="grid md:grid-cols-2 gap-12">
             {/* Contact Information */}
@@ -142,58 +142,77 @@ const Contact = ({ embedded = false }: { embedded?: boolean }) => {
                 </motion.a>
               ))}
 
-              <motion.div variants={itemVariants} className="mt-6 p-6 rounded-xl neumorphic-inset">
-                <h4 className="font-display text-sm font-bold uppercase tracking-wider mb-2 text-primary">Let's Build Something Great</h4>
-                <p className="text-sm text-muted-foreground">
-                  Whether you have a project idea or just want to connect, I'm always open to discussing new opportunities and collaborations.
-                </p>
-              </motion.div>
             </motion.div>
 
             {/* Contact Form */}
             <motion.div variants={itemVariants}>
               <form onSubmit={handleSubmit} className="space-y-6 p-8 bg-card bg-wireframe rounded-2xl neumorphic">
-                <div>
+                <div className="space-y-2">
+                  <label htmlFor="contact-name" className="label-spaced text-xs">Your name</label>
                   <Input
+                    id="contact-name"
                     type="text"
                     name="from_name"
-                    placeholder="Your Name"
+                    autoComplete="name"
                     required
                     className="bg-background border border-border focus-visible:ring-primary"
                   />
                 </div>
-                
-                <div>
+
+                <div className="space-y-2">
+                  <label htmlFor="contact-email" className="label-spaced text-xs">Your email</label>
                   <Input
+                    id="contact-email"
                     type="email"
                     name="from_email"
-                    placeholder="Your Email"
+                    autoComplete="email"
                     required
                     className="bg-background border border-border focus-visible:ring-primary"
                   />
                 </div>
-                
-                <div>
+
+                <div className="space-y-2">
+                  <label htmlFor="contact-message" className="label-spaced text-xs">What can I help you with?</label>
                   <Textarea
+                    id="contact-message"
                     name="message"
-                    placeholder="Your Message"
                     required
                     rows={6}
                     className="bg-background border border-border resize-none focus-visible:ring-primary"
                   />
                 </div>
-                
-                <Button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full rounded-full font-bold uppercase tracking-wider"
-                  size="lg"
-                >
-                  {isSubmitting ? "Sending..." : "Send Message"}
-                </Button>
+
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <Button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="flex-1 rounded-full font-bold uppercase tracking-wider"
+                    size="lg"
+                  >
+                    {isSubmitting ? "Sending..." : "Send Message"}
+                  </Button>
+                  <Button
+                    asChild
+                    variant="outline"
+                    size="lg"
+                    className="flex-1 rounded-full font-bold uppercase tracking-wider"
+                  >
+                    <a
+                      href="/Ananthu_Vinod_NM_Resume.pdf"
+                      download="Ananthu_Vinod_NM_Full_Stack_Software_Developer_Resume.pdf"
+                      className="inline-flex items-center justify-center gap-2"
+                    >
+                      <Download size={16} aria-hidden="true" /> Download Resume
+                    </a>
+                  </Button>
+                </div>
               </form>
             </motion.div>
           </div>
+
+          <motion.p variants={itemVariants} className="mt-14 pt-6 border-t border-border text-sm text-muted-foreground">
+            © 2026 Ananthu Vinod NM. All rights reserved.
+          </motion.p>
         </motion.div>
       </div>
     </section>

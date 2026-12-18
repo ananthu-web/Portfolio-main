@@ -248,7 +248,7 @@ const DECK: CardDef[] = [
     wheelLabel: "Contact",
     label: "Open: contact",
     theme: "red",
-    title: "Let's Talk",
+    title: "Let's Work Together",
     kicker: "Contact",
     section: true,
     face: (
