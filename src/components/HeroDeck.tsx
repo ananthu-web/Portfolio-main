@@ -785,15 +785,29 @@ export const HeroDeck = () => {
 };
 
 /* ───────────────────── Full-screen view ─────────────────────
-   The open page continues the home board: light grey #E5E5E5, black ink,
+   Each open page wears its card's colours (PAGE_LOOK), in the board style:
    one red bar, small + marks. A slim top bar holds the page number, a red
    scroll-progress line and Close; Prev / Next (and the ← → keys) swap pages
    in place. */
 
 const pad2 = (n: number) => String(n).padStart(2, "0");
 
+/* every page wears its own card's colours, and the header shows what the
+   card shows: the photo, the Nexus video, the app screen, or the number */
+type PageLook = { cls: string; media?: "photo" | "video" | "screen"; block: string };
+const PAGE_LOOK: Record<string, PageLook> = {
+  about: { cls: "page-ink", media: "photo", block: "" },
+  skills: { cls: "page-light", block: "bg-primary text-[#111111]" },
+  experience: { cls: "page-charcoal", block: "bg-primary text-[#111111]" },
+  company: { cls: "page-black", media: "video", block: "" },
+  personal: { cls: "page-ink", media: "screen", block: "" },
+  education: { cls: "page-light", block: "bg-primary text-[#111111]" },
+  resume: { cls: "page-black", block: "bg-primary text-[#111111]" },
+  contact: { cls: "page-red", block: "bg-[#111111] text-[#E04637]" },
+};
+
 const PlusMark = ({ className = "" }: { className?: string }) => (
-  <span aria-hidden="true" className={`absolute text-[#111111]/40 text-sm leading-none select-none ${className}`}>
+  <span aria-hidden="true" className={`absolute text-foreground/40 text-sm leading-none select-none ${className}`}>
     +
   </span>
 );
@@ -814,6 +828,7 @@ const CardView = ({
   const [vw, setVw] = useState(0);
   const [vh, setVh] = useState(0);
   const n = DECK.findIndex((c) => c.id === card.id);
+  const look = PAGE_LOOK[card.id] ?? PAGE_LOOK.skills;
   const prev = DECK[mod(n - 1)];
   const next = DECK[mod(n + 1)];
   const { scrollYProgress } = useScroll({ container: scrollRef });
@@ -865,7 +880,7 @@ const CardView = ({
 
       {/* the card itself, flying from its slot to full screen */}
       <motion.div
-        className="board-light absolute overflow-hidden bg-[#E5E5E5] text-[#111111]"
+        className={`${look.cls} absolute overflow-hidden bg-background text-foreground transition-colors duration-500`}
         initial={reduceMotion ? { ...to, opacity: 0 } : from}
         animate={{ ...to, opacity: 1 }}
         exit={reduceMotion ? { opacity: 0 } : { ...from, transition: { duration: 0.6, ease, delay: 0.15 } }}
@@ -873,7 +888,7 @@ const CardView = ({
       >
         {/* top bar: page number, progress, close */}
         <motion.div
-          className="absolute inset-x-0 top-0 z-20 h-16 md:h-20 flex items-center justify-between px-6 md:px-16 bg-[#E5E5E5]/85 backdrop-blur-md"
+          className="absolute inset-x-0 top-0 z-20 h-16 md:h-20 flex items-center justify-between px-6 md:px-16 bg-background/85 backdrop-blur-md transition-colors duration-500"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0, transition: { duration: 0.1 } }}
@@ -892,7 +907,7 @@ const CardView = ({
             className="group inline-flex items-center gap-3 font-wide text-[0.65rem] uppercase tracking-[0.18em]"
           >
             <span className="hidden sm:inline">Close</span>
-            <span className="w-11 h-11 rounded-full bg-[#111111] text-white flex items-center justify-center transition-transform duration-300 group-hover:rotate-90 group-hover:bg-primary">
+            <span className="w-11 h-11 rounded-full bg-foreground text-background flex items-center justify-center transition-transform duration-300 group-hover:rotate-90">
               <X size={18} />
             </span>
           </button>
@@ -913,7 +928,7 @@ const CardView = ({
               transition={{ duration: 0.45, ease: soft }}
             >
               {/* header: big black title, the board's red bar, + marks */}
-              <header className="relative px-6 md:px-16 pt-28 md:pt-32 pb-12 md:pb-16 border-b border-[#111111]/15 overflow-hidden">
+              <header className="relative px-6 md:px-16 pt-28 md:pt-32 pb-12 md:pb-16 border-b border-foreground/15 overflow-hidden">
                 <PlusMark className="left-4 md:left-8 top-20 md:top-24" />
                 <PlusMark className="right-4 md:right-8 top-20 md:top-24" />
                 <PlusMark className="left-4 md:left-8 bottom-3" />
@@ -944,18 +959,32 @@ const CardView = ({
                     animate={{ scaleY: 1 }}
                     transition={{ duration: 0.7, delay: reduceMotion ? 0 : 0.5, ease: soft }}
                   >
-                    {card.id === "about" ? (
-                      <div className="absolute inset-0 rounded-2xl overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.25)] rotate-3">
-                        <img
-                          src="/images/ananthu-card.jpg"
-                          alt=""
-                          className="w-full h-full object-cover grayscale contrast-125"
-                        />
+                    {look.media ? (
+                      <div className="absolute inset-0 rounded-2xl overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.35)] rotate-3 bg-black">
+                        {look.media === "photo" && (
+                          <img src="/images/ananthu-card.jpg" alt="" className="w-full h-full object-cover grayscale contrast-125" />
+                        )}
+                        {look.media === "screen" && (
+                          <img src="/images/expensetrack.png" alt="" className="cf-anim cf-pan w-full h-full object-cover" />
+                        )}
+                        {look.media === "video" && (
+                          <video
+                            muted
+                            loop
+                            autoPlay
+                            playsInline
+                            disablePictureInPicture
+                            poster="/videos/nexus-poster.jpg"
+                            className="w-full h-full object-cover"
+                          >
+                            <source src="/videos/nexus-walkthrough.mp4" type="video/mp4" />
+                          </video>
+                        )}
                         <span className="absolute inset-x-0 bottom-0 h-1.5 bg-primary" />
                       </div>
                     ) : (
-                      <div className="absolute inset-0 bg-primary flex items-end justify-start p-4">
-                        <span className="font-wide text-6xl lg:text-7xl leading-none text-[#111111]">{pad2(n + 1)}</span>
+                      <div className={`absolute inset-0 flex items-end justify-start p-4 ${look.block}`}>
+                        <span className="font-wide text-6xl lg:text-7xl leading-none">{pad2(n + 1)}</span>
                       </div>
                     )}
                   </motion.div>
@@ -968,10 +997,10 @@ const CardView = ({
               </div>
 
               {/* prev / next */}
-              <nav aria-label="More sections" className="border-t border-[#111111]/15 grid grid-cols-2">
+              <nav aria-label="More sections" className="border-t border-foreground/15 grid grid-cols-2">
                 <button
                   onClick={() => onNavigate(prev.id)}
-                  className="group text-left px-6 md:px-16 py-10 md:py-14 border-r border-[#111111]/15 hover:bg-[#111111] hover:text-white transition-colors duration-300"
+                  className="group text-left px-6 md:px-16 py-10 md:py-14 border-r border-foreground/15 hover:bg-foreground hover:text-background transition-colors duration-300"
                 >
                   <span className="font-wide text-[0.6rem] uppercase tracking-[0.25em] opacity-50">← Previous</span>
                   <span className="block font-wide uppercase text-lg sm:text-2xl lg:text-4xl mt-3 transition-transform duration-300 group-hover:-translate-x-0 sm:group-hover:translate-x-2">
