@@ -236,7 +236,8 @@ const cardStyle = (pos: number, angle: number) => {
 const applyCard = (el: HTMLDivElement, pos: number, angle: number) => {
   const c = cardStyle(pos, angle);
   el.style.transform = c.transform;
-  el.style.zIndex = c.zIndex;
+  // a card under the mouse pops up above its neighbours
+  el.style.zIndex = el.hasAttribute("data-hover") ? "1000" : c.zIndex;
   /* past half a turn a card is out of sight under the board; hiding it keeps
      cards a lap apart from stacking during the fast load-in spin */
   const hide = Math.abs(pos * SPACING + angle) > 170 ? "hidden" : "";
@@ -310,6 +311,7 @@ export const HeroDeck = () => {
   const [index, setIndex] = useState(REST); // the position at the top
   const [interacted, setInteracted] = useState(false);
   const [hovering, setHovering] = useState(false);
+  const [hoverPos, setHoverPos] = useState<number | null>(null); // the card under the mouse
   const [opened, setOpened] = useState<Opened | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const indexRef = useRef(index);
@@ -703,6 +705,17 @@ export const HeroDeck = () => {
                   } else cardEls.current.delete(pos);
                 }}
                 data-wheel-card=""
+                onPointerEnter={(e) => {
+                  if (e.pointerType !== "mouse") return;
+                  e.currentTarget.setAttribute("data-hover", "");
+                  e.currentTarget.style.zIndex = "1000";
+                  setHoverPos(pos);
+                }}
+                onPointerLeave={(e) => {
+                  e.currentTarget.removeAttribute("data-hover");
+                  applyCard(e.currentTarget, pos, rot.get());
+                  setHoverPos((h) => (h === pos ? null : h));
+                }}
                 className="absolute will-change-transform"
                 style={{
                   width: CARD_W,
@@ -711,7 +724,7 @@ export const HeroDeck = () => {
                   top: -CARD_H / 2,
                   transformOrigin: "50% 50%",
                   transform: c.transform,
-                  zIndex: c.zIndex,
+                  zIndex: hoverPos === pos ? "1000" : c.zIndex,
                 }}
               >
                 <motion.button
@@ -723,7 +736,11 @@ export const HeroDeck = () => {
                   tabIndex={isActive ? 0 : -1}
                   onClick={(e) => onCardClick(pos, e.currentTarget)}
                   style={{ borderRadius: CARD_RADIUS, boxShadow: c.shadow }}
-                  whileHover={reduceMotion ? undefined : { y: -10 }}
+                  animate={
+                    hoverPos === pos && !reduceMotion
+                      ? { y: isActive ? -12 : -36, scale: isActive ? 1.02 : 1.08 }
+                      : { y: 0, scale: 1 }
+                  }
                   whileTap={{ scale: 0.97 }}
                   transition={{ type: "spring", stiffness: 320, damping: 26 }}
                   className={`relative block w-full h-full overflow-hidden focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary transition-opacity ${
