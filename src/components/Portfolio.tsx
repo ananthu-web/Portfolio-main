@@ -51,6 +51,8 @@ type Project = {
   live?: string;
   image?: string;
   badge?: string;
+  /** small label above the title, instead of "Featured" */
+  kind?: string;
   /** what the visitor's role was, shown under the title */
   role?: string;
   /** a product walkthrough that plays inside the card */
@@ -116,15 +118,15 @@ const Portfolio = ({ embedded = false, group }: { embedded?: boolean; group?: "c
     {
       id: 103,
       title: "ExpenseTrack",
+      kind: "Finance app · Web, iOS, Android",
       description: "One finance tracker for web (Next.js 16) and mobile (React Native/Expo) on a shared TypeScript/Express 5 API and MongoDB Atlas.",
       categories: ["MERN", "Frontend", "Backend"],
       technologies: ["Next.js 16", "React Native", "Expo", "TypeScript", "Express 5", "MongoDB Atlas"],
       features: [
-        "Rule-based spending insights",
-        "60fps charts",
+        "Rule-based spending insights and 60fps charts",
         "Secure Keychain/Keystore login storage",
-        "Offline-first sync that prevents duplicate records",
-        "Android release cut by 47% (120 MB to 64 MB)",
+        "Offline-first sync that prevents duplicate records when the phone reconnects",
+        "Android release size cut by 47% (120 MB to 64 MB) with ARM-only Gradle builds",
       ],
       github: "https://github.com/ananthu-web/Expense-Tracker",
       live: "https://expense-tracker-xi-mauve-74.vercel.app",
@@ -133,10 +135,11 @@ const Portfolio = ({ embedded = false, group }: { embedded?: boolean; group?: "c
     {
       id: 104,
       title: "SportSpot",
-      description: "Turf booking app with JWT login and slot reservation.",
+      kind: "Turf booking app",
+      description: "A turf booking app with JWT login and slot reservation, built with React, Node.js, Express and MongoDB.",
       categories: ["MERN", "Frontend", "Backend"],
       technologies: ["React", "Node.js", "Express", "MongoDB"],
-      features: ["JWT login", "Slot reservation"],
+      features: [],
       github: "https://github.com/ananthu-web/SportSpot",
       live: "https://sportspot-1.onrender.com",
       image: "/images/sportspot.png",
@@ -149,7 +152,7 @@ const Portfolio = ({ embedded = false, group }: { embedded?: boolean; group?: "c
       title: "Doorstep Mechanic",
       description: "An on-demand mechanic booking platform that connects users with certified mechanics for doorstep vehicle services and repairs.",
       categories: ["MERN"],
-      technologies: ["React", "Node.js", "Express", "MongoDB", "Socket.io"],
+      technologies: ["React", "Node.js", "Express"],
       features: [
         "Real-time Mechanic Tracking",
         "Service Booking System",
@@ -251,7 +254,7 @@ const Portfolio = ({ embedded = false, group }: { embedded?: boolean; group?: "c
 
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="label-spaced text-[0.65rem] text-primary">
-                    Featured
+                    {project.kind ?? "Featured"}
                   </span>
                   {project.badge && (
                     <span className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground border border-border px-3 py-1 rounded-full">
@@ -272,12 +275,16 @@ const Portfolio = ({ embedded = false, group }: { embedded?: boolean; group?: "c
                   </p>
                 )}
 
-                <p className="label-spaced text-[0.65rem] mt-5">· Highlights</p>
-                <ul className="list-disc pl-5 mt-2 space-y-1.5 text-sm text-muted-foreground">
-                  {project.features.map((feature) => (
-                    <li key={feature}>{feature}</li>
-                  ))}
-                </ul>
+                {project.features.length > 0 && (
+                  <>
+                    <p className="label-spaced text-[0.65rem] mt-5">· Highlights</p>
+                    <ul className="list-disc pl-5 mt-2 space-y-1.5 text-sm text-muted-foreground">
+                      {project.features.map((feature) => (
+                        <li key={feature}>{feature}</li>
+                      ))}
+                    </ul>
+                  </>
+                )}
 
                 <div className="flex flex-wrap gap-2 mt-5">
                   {project.technologies.map((tech) => (
