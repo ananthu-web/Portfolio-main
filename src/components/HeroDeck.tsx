@@ -8,6 +8,8 @@ import {
   useMotionValue,
   useMotionValueEvent,
   useReducedMotion,
+  useScroll,
+  useSpring,
 } from "framer-motion";
 import { ArrowRight, Download, X } from "lucide-react";
 import { CompanyFace, ContactFace, EducationFace, ExperienceFace, MeFace, PersonalFace, ResumeFace, SkillsFace } from "./CardFaces";
@@ -169,7 +171,7 @@ const DECK: CardDef[] = [
               src={`/images/resume-page-${n}.jpg`}
               alt={`Resume, page ${n} of 2. The full text is in the PDF.`}
               loading="lazy"
-              className="w-full h-auto rounded-md bg-white shadow-[0_18px_50px_rgba(0,0,0,0.5)]"
+              className="w-full h-auto rounded-md bg-white shadow-[0_18px_50px_rgba(0,0,0,0.14)] border border-[#111111]/10"
             />
           ))}
         </div>
@@ -446,17 +448,37 @@ export const HeroDeck = () => {
     [goTo]
   );
 
+  /* from inside an open page: swap to another card's page in place, while
+     the wheel turns to that card underneath (so closing lands on it) */
+  const swapTo = useCallback(
+    (id: string) => {
+      const n = DECK.findIndex((c) => c.id === id);
+      const cur = openedRef.current;
+      if (n < 0 || !cur) return;
+      const from = cur.pos;
+      let k = from + mod(n - from);
+      if (k - from > N / 2) k -= N;
+      byUser.current = true;
+      lastStepAt.current = performance.now();
+      setIndex(k);
+      setOpened({ ...cur, card: DECK[n], pos: k });
+      setTimeout(() => {
+        const el = cardAt(k);
+        if (el) triggerRef.current = el;
+      }, 50);
+    },
+    []
+  );
+
   useEffect(() => {
     const onOpen = (e: Event) => {
       const id = (e as CustomEvent<string>).detail;
-      if (openedRef.current) {
-        setOpened(null);
-        setTimeout(() => openById(id), 750);
-      } else openById(id);
+      if (openedRef.current) swapTo(id);
+      else openById(id);
     };
     window.addEventListener("open-card", onOpen);
     return () => window.removeEventListener("open-card", onOpen);
-  }, [openById]);
+  }, [openById, swapTo]);
 
   /* ── controls: wheel / trackpad, arrow keys, swipe ── */
   useEffect(() => {
@@ -756,18 +778,25 @@ export const HeroDeck = () => {
       </div>
 
       <AnimatePresence>{opened && (
-          <CardView
-            key={opened.card.id}
-            opened={opened}
-            onClose={close}
-            onNavigate={(id) => window.dispatchEvent(new CustomEvent("open-card", { detail: id }))}
-          />
+          <CardView key="card-view" opened={opened} onClose={close} onNavigate={swapTo} />
         )}</AnimatePresence>
     </>
   );
 };
 
-/* ───────────────────── Full-screen view ───────────────────── */
+/* ───────────────────── Full-screen view ─────────────────────
+   The open page continues the home board: light grey #E5E5E5, black ink,
+   one red bar, small + marks. A slim top bar holds the page number, a red
+   scroll-progress line and Close; Prev / Next (and the ← → keys) swap pages
+   in place. */
+
+const pad2 = (n: number) => String(n).padStart(2, "0");
+
+const PlusMark = ({ className = "" }: { className?: string }) => (
+  <span aria-hidden="true" className={`absolute text-[#111111]/40 text-sm leading-none select-none ${className}`}>
+    +
+  </span>
+);
 
 const CardView = ({
   opened,
@@ -780,33 +809,54 @@ const CardView = ({
 }) => {
   const { card, rect } = opened;
   const closeRef = useRef<HTMLButtonElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
   const [vw, setVw] = useState(0);
   const [vh, setVh] = useState(0);
+  const n = DECK.findIndex((c) => c.id === card.id);
+  const prev = DECK[mod(n - 1)];
+  const next = DECK[mod(n + 1)];
+  const { scrollYProgress } = useScroll({ container: scrollRef });
+  const progress = useSpring(scrollYProgress, { stiffness: 220, damping: 32, restDelta: 0.001 });
 
   useEffect(() => {
     setVw(window.innerWidth);
     setVh(window.innerHeight);
-    const prev = document.body.style.overflow;
+    const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     closeRef.current?.focus({ preventScroll: true });
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = prev;
-      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prevOverflow;
     };
-  }, [onClose]);
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+      if (e.key === "ArrowRight") onNavigate(next.id);
+      if (e.key === "ArrowLeft") onNavigate(prev.id);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose, onNavigate, next.id, prev.id]);
+
+  /* a new page starts at its top */
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: 0 });
+  }, [card.id]);
 
   const from = { left: rect.x, top: rect.y, width: rect.w, height: rect.h, rotate: rect.rotate, borderRadius: 12 };
   const to = { left: 0, top: 0, width: vw || "100vw", height: vh || "100vh", rotate: 0, borderRadius: 0 };
   const ease = [0.76, 0, 0.24, 1] as const;
+  const soft = [0.22, 1, 0.36, 1] as const;
 
   return (
-    <div className="fixed inset-0 z-[90]" role="dialog" aria-modal="true" aria-labelledby={`card-${card.id}-title`}>
+    <div className="fixed inset-0 z-[90]" role="dialog" aria-modal="true" aria-labelledby="card-view-title">
       {/* dim backdrop */}
       <motion.div
-        className="absolute inset-0 bg-black/70"
+        className="absolute inset-0 bg-black/60"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0, transition: { duration: 0.3, delay: 0.25 } }}
@@ -815,75 +865,132 @@ const CardView = ({
 
       {/* the card itself, flying from its slot to full screen */}
       <motion.div
-        className={`absolute overflow-hidden ${themeBg[card.theme]}`}
+        className="board-light absolute overflow-hidden bg-[#E5E5E5] text-[#111111]"
         initial={reduceMotion ? { ...to, opacity: 0 } : from}
         animate={{ ...to, opacity: 1 }}
         exit={reduceMotion ? { opacity: 0 } : { ...from, transition: { duration: 0.6, ease, delay: 0.15 } }}
         transition={{ duration: 0.75, ease }}
       >
-        <div className="h-full overflow-y-auto overscroll-contain">
-          {/* header band in the card's own colours */}
-          <div
-            className={`relative flex flex-col justify-end px-6 md:px-16 pb-10 pt-24 overflow-hidden ${
-              card.section ? "min-h-[34vh]" : "min-h-[42vh]"
-            }`}
-          >
-            {card.theme === "photo" && (
-              <img
-                src="/images/ananthu-card.jpg"
-                alt=""
-                className="absolute inset-0 w-full h-full object-cover object-[center_28%] grayscale opacity-40"
-              />
-            )}
-            <motion.div
-              className="relative"
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, transition: { duration: 0.15 } }}
-              transition={{ duration: 0.5, delay: 0.55 }}
-            >
-              <p className="font-display text-xs font-bold uppercase tracking-[0.3em] opacity-80">{card.kicker}</p>
-              <h2
-                id={`card-${card.id}-title`}
-                className="font-display font-extrabold uppercase leading-[0.9] text-5xl sm:text-7xl lg:text-8xl mt-3"
-              >
-                {card.title}
-              </h2>
-            </motion.div>
-          </div>
-
-          {/* content panel slides up over the card */}
-          <motion.div
-            className="relative bg-background text-foreground rounded-t-3xl px-6 md:px-16 py-12 min-h-[58vh]"
-            initial={{ y: "40%", opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: "20%", opacity: 0, transition: { duration: 0.2 } }}
-            transition={{ duration: 0.6, delay: 0.5, ease }}
-          >
-            <div className={card.section ? "max-w-7xl mx-auto" : "max-w-5xl"}>{card.body}</div>
-            {card.link && (
-              <button
-                onClick={() => onNavigate(card.link!.id)}
-                className="mt-12 inline-flex items-center gap-2 font-display text-sm font-bold uppercase tracking-wider text-primary hover:gap-4 transition-all"
-              >
-                {card.link.label} <ArrowRight size={16} />
-              </button>
-            )}
-          </motion.div>
-        </div>
-
-        <motion.button
-          ref={closeRef}
-          onClick={onClose}
-          aria-label="Close"
-          initial={{ opacity: 0, scale: 0.6 }}
-          animate={{ opacity: 1, scale: 1 }}
+        {/* top bar: page number, progress, close */}
+        <motion.div
+          className="absolute inset-x-0 top-0 z-20 h-16 md:h-20 flex items-center justify-between px-6 md:px-16 bg-[#E5E5E5]/85 backdrop-blur-md"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
           exit={{ opacity: 0, transition: { duration: 0.1 } }}
-          transition={{ delay: 0.6 }}
-          className="absolute top-5 right-5 md:top-8 md:right-8 w-12 h-12 rounded-full bg-background text-foreground flex items-center justify-center border border-border hover:bg-primary hover:text-primary-foreground transition-colors"
+          transition={{ delay: 0.55, duration: 0.4 }}
         >
-          <X size={20} />
-        </motion.button>
+          <p className="font-wide text-[0.65rem] md:text-xs uppercase tracking-[0.18em]">
+            <span className="text-primary">{pad2(n + 1)}</span>
+            <span className="opacity-40"> / {pad2(DECK.length)}</span>
+            <span className="mx-3 opacity-30">·</span>
+            {card.wheelLabel}
+          </p>
+          <button
+            ref={closeRef}
+            onClick={onClose}
+            aria-label="Close"
+            className="group inline-flex items-center gap-3 font-wide text-[0.65rem] uppercase tracking-[0.18em]"
+          >
+            <span className="hidden sm:inline">Close</span>
+            <span className="w-11 h-11 rounded-full bg-[#111111] text-white flex items-center justify-center transition-transform duration-300 group-hover:rotate-90 group-hover:bg-primary">
+              <X size={18} />
+            </span>
+          </button>
+          <motion.span
+            aria-hidden="true"
+            className="absolute left-0 bottom-0 h-[3px] w-full origin-left bg-primary"
+            style={{ scaleX: progress }}
+          />
+        </motion.div>
+
+        <div ref={scrollRef} className="h-full overflow-y-auto overscroll-contain">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={card.id}
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -16, transition: { duration: 0.2 } }}
+              transition={{ duration: 0.45, ease: soft }}
+            >
+              {/* header: big black title, the board's red bar, + marks */}
+              <header className="relative px-6 md:px-16 pt-28 md:pt-32 pb-12 md:pb-16 border-b border-[#111111]/15 overflow-hidden">
+                <PlusMark className="left-4 md:left-8 top-20 md:top-24" />
+                <PlusMark className="right-4 md:right-8 top-20 md:top-24" />
+                <PlusMark className="left-4 md:left-8 bottom-3" />
+                <PlusMark className="right-4 md:right-8 bottom-3" />
+
+                <div className="relative max-w-7xl mx-auto grid md:grid-cols-[1fr_auto] items-end gap-8">
+                  <motion.div
+                    initial={{ opacity: 0, y: 30 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.6, delay: reduceMotion ? 0 : 0.55, ease: soft }}
+                  >
+                    <p className="font-wide text-[0.65rem] md:text-xs uppercase tracking-[0.25em] opacity-60">
+                      {card.kicker}
+                    </p>
+                    <h2
+                      id="card-view-title"
+                      className="font-wide uppercase leading-[0.95] text-[2.4rem] sm:text-6xl lg:text-7xl xl:text-8xl mt-4 break-words"
+                    >
+                      {card.title}
+                    </h2>
+                  </motion.div>
+
+                  {/* the red bar from the board, holding the page number (or the photo) */}
+                  <motion.div
+                    aria-hidden="true"
+                    className="hidden md:block relative w-44 lg:w-56 h-56 lg:h-64 origin-bottom"
+                    initial={{ scaleY: 0 }}
+                    animate={{ scaleY: 1 }}
+                    transition={{ duration: 0.7, delay: reduceMotion ? 0 : 0.5, ease: soft }}
+                  >
+                    {card.id === "about" ? (
+                      <div className="absolute inset-0 rounded-2xl overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.25)] rotate-3">
+                        <img
+                          src="/images/ananthu-card.jpg"
+                          alt=""
+                          className="w-full h-full object-cover grayscale contrast-125"
+                        />
+                        <span className="absolute inset-x-0 bottom-0 h-1.5 bg-primary" />
+                      </div>
+                    ) : (
+                      <div className="absolute inset-0 bg-primary flex items-end justify-start p-4">
+                        <span className="font-wide text-6xl lg:text-7xl leading-none text-[#111111]">{pad2(n + 1)}</span>
+                      </div>
+                    )}
+                  </motion.div>
+                </div>
+              </header>
+
+              {/* content */}
+              <div className="px-6 md:px-16 py-12 md:py-16">
+                <div className={card.section ? "max-w-7xl mx-auto" : "max-w-7xl mx-auto"}>{card.body}</div>
+              </div>
+
+              {/* prev / next */}
+              <nav aria-label="More sections" className="border-t border-[#111111]/15 grid grid-cols-2">
+                <button
+                  onClick={() => onNavigate(prev.id)}
+                  className="group text-left px-6 md:px-16 py-10 md:py-14 border-r border-[#111111]/15 hover:bg-[#111111] hover:text-white transition-colors duration-300"
+                >
+                  <span className="font-wide text-[0.6rem] uppercase tracking-[0.25em] opacity-50">← Previous</span>
+                  <span className="block font-wide uppercase text-lg sm:text-2xl lg:text-4xl mt-3 transition-transform duration-300 group-hover:-translate-x-0 sm:group-hover:translate-x-2">
+                    {prev.wheelLabel}
+                  </span>
+                </button>
+                <button
+                  onClick={() => onNavigate(next.id)}
+                  className="group text-right px-6 md:px-16 py-10 md:py-14 hover:bg-primary transition-colors duration-300"
+                >
+                  <span className="font-wide text-[0.6rem] uppercase tracking-[0.25em] opacity-50">Next →</span>
+                  <span className="block font-wide uppercase text-lg sm:text-2xl lg:text-4xl mt-3 transition-transform duration-300 sm:group-hover:-translate-x-2">
+                    {next.wheelLabel}
+                  </span>
+                </button>
+              </nav>
+            </motion.div>
+          </AnimatePresence>
+        </div>
       </motion.div>
     </div>
   );

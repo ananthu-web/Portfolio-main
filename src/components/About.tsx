@@ -104,7 +104,7 @@ const About = ({ embedded = false, part }: { embedded?: boolean; part?: "bio" | 
           >
             {show("bio") && (
             <div className="space-y-6">
-              <SectionHeading>About Me</SectionHeading>
+              {!embedded && <SectionHeading>About Me</SectionHeading>}
               <PillTag>Bio</PillTag>
               <p className="text-foreground/90 leading-relaxed">
                 I&apos;m <strong className="text-foreground">Ananthu Vinod NM</strong>, a Full Stack Software Developer from Calicut, Kerala. I build and run production ERP systems end to end, from database design to Play Store release to Linux server.
@@ -139,7 +139,7 @@ const About = ({ embedded = false, part }: { embedded?: boolean; part?: "bio" | 
               A commerce and computer application background, which gives me a business view of the software I build, plus certified MERN stack training.
             </p>
             <div className="space-y-6">
-              <SectionHeading as="h3" size="md">Education</SectionHeading>
+              <SectionHeading as="h3" size="md">{embedded ? "Degree" : "Education"}</SectionHeading>
               <ul className="space-y-6">
                 {education.map((item) => (
                   <li key={item.title}>
@@ -177,7 +177,7 @@ const About = ({ embedded = false, part }: { embedded?: boolean; part?: "bio" | 
             transition={{ duration: 0.7, delay: 0.15 }}
             className="p-8 md:p-12 bg-background space-y-8"
           >
-            <SectionHeading>Work Experience</SectionHeading>
+            {!embedded && <SectionHeading>Work Experience</SectionHeading>}
 
             <p className="label-spaced text-sm">· {experience.year} · {experience.location}</p>
 

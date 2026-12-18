@@ -102,6 +102,44 @@
   }
 }
 
+/* ─────────── Open card pages: the light board ───────────
+   Inside .board-light the theme tokens switch to the home board's palette
+   (#E5E5E5 ground, #111111 ink, red accent), so every section restyles. */
+.board-light {
+  --background: 0 0% 90%;
+  --foreground: 0 0% 7%;
+  --card: 0 0% 97%;
+  --card-foreground: 0 0% 7%;
+  --popover: 0 0% 97%;
+  --popover-foreground: 0 0% 7%;
+  --primary: 5 73% 55%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 0 0% 85%;
+  --secondary-foreground: 0 0% 7%;
+  --muted: 0 0% 86%;
+  --muted-foreground: 0 0% 36%;
+  --accent: 5 73% 55%;
+  --accent-foreground: 0 0% 100%;
+  --border: 0 0% 78%;
+  --input: 0 0% 80%;
+  color-scheme: light;
+}
+.board-light .bg-wireframe {
+  background-image:
+    linear-gradient(hsl(0 0% 0% / 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(0 0% 0% / 0.045) 1px, transparent 1px);
+}
+.board-light .neumorphic-inset {
+  background-color: hsl(0 0% 92%);
+}
+.board-light .shadow-soft {
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+}
+.board-light ::selection {
+  background: hsl(5 73% 55%);
+  color: #fff;
+}
+
 /* ─────────── Living card faces (see CardFaces.tsx) ───────────
    The animation classes come first; .cf-anim after them holds every one of
    them paused until the card is near the top of the wheel (data-near). */
