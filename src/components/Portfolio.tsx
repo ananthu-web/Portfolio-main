@@ -21,6 +21,10 @@ type Project = {
   live?: string;
   image?: string;
   badge?: string;
+  /** what the visitor's role was, shown under the title */
+  role?: string;
+  /** a product walkthrough that plays inside the card */
+  video?: { src: string; poster: string; label: string };
 };
 
 /* group: show only company or personal projects (used by the hero's cards) */
@@ -33,30 +37,49 @@ const Portfolio = ({ embedded = false, group }: { embedded?: boolean; group?: "c
     {
       id: 101,
       title: "D-AIDE Nexus",
-      description: "Learning Support Centre ERP. A TypeScript monorepo that automates admissions, documents, fees and university processing.",
+      description: "Learning Support Centre ERP. An ERP that automates student admissions, documents, fees and university processing.",
+      role: "Co-architect in a team of 2.",
       categories: ["Production", "Backend"],
-      technologies: ["Next.js", "TypeScript", "PostgreSQL", "BullMQ", "Razorpay"],
+      technologies: [
+        "Next.js 16",
+        "TypeScript",
+        "Express 5",
+        "PostgreSQL",
+        "BullMQ",
+        "Redis",
+        "Razorpay",
+        "PaddleOCR",
+        "Tesseract.js",
+        "Backblaze B2",
+      ],
       features: [
-        "76 tables, 183 REST endpoints and 3 roles",
-        "416 passing API tests (Vitest, Supertest)",
+        "76 tables, 183 REST endpoints and 3 roles in a TypeScript monorepo",
+        "416 passing API tests, including concurrency and payment edge cases",
         "Razorpay payments with webhook verification, safe refunds and an append-only ledger",
         "Bank reconciliation from PDF, Excel and CSV statements, matched by UTR and amount",
-        "Receipt OCR pipeline that read 34 of 34 test receipts correctly",
+        "Receipt OCR that read 34 of 34 test receipts correctly",
+        "Background jobs for university submission files, with Excel and PDF export",
       ],
       badge: "Production, private",
+      video: {
+        src: "/videos/nexus-walkthrough.mp4",
+        poster: "/videos/nexus-poster.jpg",
+        label: "D-AIDE Nexus product walkthrough",
+      },
     },
     {
       id: 102,
       title: "Obsera",
-      description: "HR, CRM and accounting ERP for web and Android, built as a 3-app system across five subsidiary brands.",
+      description:
+        "Enterprise HR, CRM & Accounting ERP. A three-app platform (React 19 web, React Native Android, Node/Express API) that runs HR, CRM, payroll and accounting for five subsidiary brands. It manages 8,000+ students in production, covering admissions, documents, payments and EMIs.",
+      role: "Sole developer. I designed and built everything and deployed it to a self-managed VPS.",
       categories: ["Production", "Frontend", "Backend"],
-      technologies: ["React 19", "React Native", "Node.js", "Express", "PostgreSQL"],
+      technologies: ["React 19", "React Native", "Node.js", "Express", "PostgreSQL", "Redis", "Nginx", "PM2"],
       features: [
-        "55 data models, about 100 endpoints and 6 roles",
-        "Manages 8,000+ students in production",
-        "Double-entry accounting with financial reports, a 13-week cash forecast and risk alerts",
-        "Migrated about 6,000 legacy student records with a custom importer",
-        "Android app on Google Play with GPS geo-fenced attendance and push notifications",
+        "55 data models, about 100 endpoints and 6 user roles",
+        "Double-entry accounting with a 13-week cash forecast and automated risk alerts",
+        "About 6,000 legacy student records migrated with a custom importer",
+        "Android app live on the Play Store with GPS geo-fenced attendance and push notifications",
       ],
       badge: "Production, Google Play",
     },
@@ -175,7 +198,18 @@ const Portfolio = ({ embedded = false, group }: { embedded?: boolean; group?: "c
               >
                 {/* Visual */}
                 <div className="relative rounded-xl overflow-hidden border border-border bg-background bg-wireframe aspect-video mb-6 flex items-center justify-center">
-                  {project.image ? (
+                  {project.video ? (
+                    <video
+                      controls
+                      playsInline
+                      preload="none"
+                      poster={project.video.poster}
+                      aria-label={project.video.label}
+                      className="w-full h-full object-cover bg-black"
+                    >
+                      <source src={project.video.src} type="video/mp4" />
+                    </video>
+                  ) : project.image ? (
                     <img
                       src={project.image}
                       alt={`${project.title} screenshot`}
@@ -190,8 +224,8 @@ const Portfolio = ({ embedded = false, group }: { embedded?: boolean; group?: "c
                       <BracketCaption left={project.title.replace(/\s+/g, "_")} right="ERP" />
                     </div>
                   )}
-                  <Crosshair className="absolute top-3 left-3" />
-                  <Crosshair className="absolute top-3 right-3" />
+                  {!project.video && <Crosshair className="absolute top-3 left-3" />}
+                  {!project.video && <Crosshair className="absolute top-3 right-3" />}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
@@ -210,8 +244,15 @@ const Portfolio = ({ embedded = false, group }: { embedded?: boolean; group?: "c
                 <p className="text-muted-foreground text-sm mt-2 leading-relaxed">
                   {project.description}
                 </p>
+                {project.role && (
+                  <p className="text-sm mt-3 text-foreground/90">
+                    <span className="label-spaced text-[0.65rem] mr-2">· My role</span>
+                    {project.role}
+                  </p>
+                )}
 
-                <ul className="list-disc pl-5 mt-4 space-y-1.5 text-sm text-muted-foreground">
+                <p className="label-spaced text-[0.65rem] mt-5">· Highlights</p>
+                <ul className="list-disc pl-5 mt-2 space-y-1.5 text-sm text-muted-foreground">
                   {project.features.map((feature) => (
                     <li key={feature}>{feature}</li>
                   ))}
