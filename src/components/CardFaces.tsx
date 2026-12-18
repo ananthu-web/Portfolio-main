@@ -17,7 +17,7 @@ const useMotionOk = () => {
   return ok;
 };
 
-/* ── Me: slow push-in, a light sweep and a spinning role badge ── */
+/* ── Me: slow push-in and a light sweep ── */
 export const MeFace = () => (
   <div className="relative w-full h-full bg-neutral-900 overflow-hidden">
     <img
@@ -26,19 +26,11 @@ export const MeFace = () => (
       className="cf-anim cf-kenburns w-full h-full object-cover grayscale contrast-125"
     />
     <span aria-hidden="true" className="cf-anim cf-sweep absolute inset-0" />
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 100 100"
-      className="cf-anim cf-spin absolute top-1.5 right-1.5 w-14 h-14 text-white"
-    >
-      <defs>
-        <path id="cf-badge" d="M50,50 m-36,0 a36,36 0 1,1 72,0 a36,36 0 1,1 -72,0" />
-      </defs>
-      <text fontSize="12.5" fontWeight="700" letterSpacing="2.2" fill="currentColor" className="font-display">
-        <textPath href="#cf-badge">FULL STACK • DEVELOPER • AVN •</textPath>
-      </text>
-    </svg>
-    <span aria-hidden="true" className="cf-anim cf-ping absolute top-[1.55rem] right-[1.55rem] w-2.5 h-2.5 rounded-full bg-primary" />
+    <span className="absolute top-2 right-2 font-display text-[0.5rem] font-bold leading-tight text-white/80 text-right">
+      AVN
+      <br />
+      2026
+    </span>
   </div>
 );
 
