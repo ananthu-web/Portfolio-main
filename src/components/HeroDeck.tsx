@@ -9,7 +9,8 @@ import {
   useMotionValueEvent,
   useReducedMotion,
 } from "framer-motion";
-import { ArrowRight, Code2, Download, FileText, GraduationCap, Mail, X } from "lucide-react";
+import { ArrowRight, Download, X } from "lucide-react";
+import { CompanyFace, ContactFace, EducationFace, ExperienceFace, MeFace, PersonalFace, ResumeFace, SkillsFace } from "./CardFaces";
 import About from "./About";
 import Skills from "./Skills";
 import Portfolio from "./Portfolio";
@@ -55,16 +56,7 @@ const DECK: CardDef[] = [
     kicker: "About me",
     section: true,
     link: { id: "experience", label: "Experience" },
-    face: (
-      <div className="relative w-full h-full bg-neutral-900">
-        <img src="/images/ananthu-card.jpg" alt="" className="w-full h-full object-cover grayscale contrast-125" />
-        <span className="absolute top-2 right-2 font-display text-[0.5rem] font-bold leading-tight text-white/80 text-right">
-          AVN
-          <br />
-          2026
-        </span>
-      </div>
-    ),
+    face: <MeFace />,
     body: <About embedded part="bio" />,
   },
   {
@@ -75,13 +67,7 @@ const DECK: CardDef[] = [
     title: "Skills",
     kicker: "Full stack",
     section: true,
-    face: (
-      <div className="w-full h-full flex flex-col items-center justify-center gap-3 bg-neutral-100 text-neutral-950">
-        <span className="absolute top-3 w-1.5 h-1.5 rounded-full bg-primary" />
-        <Code2 className="w-16 h-16 text-primary" strokeWidth={2.5} />
-        <span className="font-display text-[0.6rem] font-bold uppercase tracking-[0.25em]">Skills</span>
-      </div>
-    ),
+    face: <SkillsFace />,
     body: <Skills embedded />,
   },
   {
@@ -93,19 +79,7 @@ const DECK: CardDef[] = [
     kicker: "Work",
     section: true,
     link: { id: "company", label: "Company projects" },
-    face: (
-      <div className="w-full h-full p-3 flex flex-col bg-neutral-800 text-white">
-        <span className="font-display text-[0.5rem] uppercase tracking-[0.3em] text-white/60">2026 → now</span>
-        <span className="mt-3 flex flex-col gap-1.5" aria-hidden="true">
-          <span className="h-1 w-16 bg-primary" />
-          <span className="h-1 w-10 bg-white/25" />
-          <span className="h-1 w-12 bg-white/25" />
-        </span>
-        <span className="mt-auto font-display text-3xl font-extrabold leading-none text-primary">416</span>
-        <span className="text-[0.5rem] uppercase tracking-widest text-white/70 mt-1">tests · 8,000+ students</span>
-        <span className="mt-2 font-display text-base font-extrabold uppercase leading-none">Experience</span>
-      </div>
-    ),
+    face: <ExperienceFace />,
     body: (
       <div className="space-y-10">
         <dl className="grid grid-cols-2 md:grid-cols-4 border-y border-border divide-x divide-border">
@@ -135,22 +109,7 @@ const DECK: CardDef[] = [
     kicker: "D-AIDE Nexus · Obsera",
     section: true,
     link: { id: "personal", label: "Personal projects" },
-    face: (
-      <div className="w-full h-full p-3 flex flex-col bg-neutral-100 text-neutral-950">
-        <span className="text-lg leading-none self-end">✦</span>
-        <div className="mt-3 grid grid-cols-6 gap-0.5" aria-hidden="true">
-          {Array.from({ length: 18 }).map((_, i) => (
-            <span key={i} className={`aspect-square ${i % 5 === 0 ? "bg-primary" : "bg-neutral-300"}`} />
-          ))}
-        </div>
-        <span className="mt-auto font-display text-[0.5rem] uppercase tracking-[0.25em] text-neutral-500">Production ERPs</span>
-        <span className="font-display text-base font-extrabold uppercase leading-none mt-1">
-          Company
-          <br />
-          Projects
-        </span>
-      </div>
-    ),
+    face: <CompanyFace />,
     body: <Portfolio embedded group="company" />,
   },
   {
@@ -162,19 +121,7 @@ const DECK: CardDef[] = [
     kicker: "ExpenseTrack · SportSpot · more",
     section: true,
     link: { id: "company", label: "Company projects" },
-    face: (
-      <div className="relative w-full h-full bg-neutral-900">
-        <img src="/images/expensetrack.png" alt="" className="w-full h-full object-cover object-left-top opacity-70" />
-        <span className="absolute bottom-0 inset-x-0 p-3 bg-gradient-to-t from-black via-black/80 to-transparent">
-          <span className="block font-display text-[0.5rem] uppercase tracking-[0.25em] text-primary">Side builds</span>
-          <span className="block font-display text-base font-extrabold uppercase leading-none text-white">
-            Personal
-            <br />
-            Projects
-          </span>
-        </span>
-      </div>
-    ),
+    face: <PersonalFace />,
     body: <Portfolio embedded group="personal" />,
   },
   {
@@ -185,14 +132,7 @@ const DECK: CardDef[] = [
     title: "Education",
     kicker: "Degree · Certifications",
     section: true,
-    face: (
-      <div className="w-full h-full p-3 flex flex-col bg-neutral-100 text-neutral-950">
-        <GraduationCap className="w-8 h-8" strokeWidth={2} />
-        <span className="mt-auto font-display text-[0.5rem] font-semibold uppercase tracking-[0.25em]">BCom · MERN</span>
-        <span className="font-display text-lg font-extrabold uppercase leading-none">Education</span>
-        <span className="mt-2 h-1 w-8 bg-primary" />
-      </div>
-    ),
+    face: <EducationFace />,
     body: <About embedded part="education" />,
   },
   {
@@ -202,14 +142,7 @@ const DECK: CardDef[] = [
     theme: "dark",
     title: "Resume",
     kicker: "CV",
-    face: (
-      <div className="w-full h-full p-3 flex flex-col bg-neutral-950 text-white">
-        <FileText className="w-6 h-6 text-white/70" />
-        <span className="mt-auto font-display text-4xl font-extrabold uppercase leading-none text-primary">CV</span>
-        <span className="mt-1 font-display text-base font-extrabold uppercase leading-none">Resume</span>
-        <span className="mt-1 text-[0.5rem] uppercase tracking-widest text-white/60">View · Download</span>
-      </div>
-    ),
+    face: <ResumeFace />,
     body: (
       <div className="space-y-8">
         <div className="flex flex-wrap items-center gap-3">
@@ -251,17 +184,7 @@ const DECK: CardDef[] = [
     title: "Let's Work Together",
     kicker: "Contact",
     section: true,
-    face: (
-      <div className="w-full h-full p-3 flex flex-col bg-primary text-neutral-950">
-        <Mail className="w-6 h-6" />
-        <span className="mt-auto font-display text-lg font-extrabold uppercase leading-none">
-          Let&apos;s
-          <br />
-          Talk
-        </span>
-        <span className="mt-2 h-1 w-8 bg-neutral-950" />
-      </div>
-    ),
+    face: <ContactFace />,
     body: <Contact embedded />,
   },
 ];
@@ -304,6 +227,7 @@ const cardStyle = (pos: number, angle: number) => {
   const f = smooth(Math.max(0, 1 - ad / SPACING));
   const mix = (i: number) => SHADOW_REST[i] + (SHADOW_TOP[i] - SHADOW_REST[i]) * f;
   return {
+    near: ad < SPACING * 1.6, // the top card and its two neighbours
     transform: `rotate(${d.toFixed(3)}deg) translateY(${(-(REST_R + f * LIFT)).toFixed(2)}px) scale(${(1 + f * LIFT_SCALE).toFixed(4)})`,
     zIndex: String(100 - Math.round(ad * 10)),
     shadow: `0 ${mix(0).toFixed(1)}px ${mix(1).toFixed(1)}px rgba(0,0,0,${mix(2).toFixed(3)})`,
@@ -313,6 +237,10 @@ const applyCard = (el: HTMLDivElement, pos: number, angle: number) => {
   const c = cardStyle(pos, angle);
   el.style.transform = c.transform;
   el.style.zIndex = c.zIndex;
+  if (c.near !== el.hasAttribute("data-near")) {
+    if (c.near) el.setAttribute("data-near", "");
+    else el.removeAttribute("data-near");
+  }
   const b = el.firstElementChild as HTMLElement | null;
   if (b && b.style.boxShadow !== c.shadow) b.style.boxShadow = c.shadow;
 };
@@ -725,6 +653,7 @@ export const HeroDeck = () => {
                     applyCard(el, pos, rot.get());
                   } else cardEls.current.delete(pos);
                 }}
+                data-wheel-card=""
                 className="absolute will-change-transform"
                 style={{
                   width: CARD_W,

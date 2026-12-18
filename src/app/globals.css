@@ -101,3 +101,101 @@
     letter-spacing: 0.25em;
   }
 }
+
+/* ─────────── Living card faces (see CardFaces.tsx) ───────────
+   The animation classes come first; .cf-anim after them holds every one of
+   them paused until the card is near the top of the wheel (data-near). */
+.cf-kenburns {
+  transform-origin: 50% 22%;
+  animation: cf-kenburns 9s ease-in-out infinite alternate;
+}
+.cf-sweep {
+  background: linear-gradient(100deg, transparent 35%, rgba(255, 255, 255, 0.22) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: cf-sweep 5s ease-in-out infinite;
+}
+.cf-sweep-red {
+  background: linear-gradient(100deg, transparent 35%, rgba(232, 65, 43, 0.16) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: cf-sweep 5.5s ease-in-out infinite;
+}
+.cf-bob {
+  animation: cf-bob 2.6s ease-in-out infinite;
+}
+.cf-grow {
+  transform-origin: left center;
+  animation: cf-grow 3.4s ease-in-out infinite both;
+}
+.cf-pan {
+  animation: cf-pan 11s ease-in-out infinite alternate;
+}
+.cf-nudge {
+  animation: cf-nudge 1.4s ease-in-out infinite;
+}
+.cf-blink {
+  animation: cf-blink 1s steps(1) infinite;
+}
+.cf-mail-a {
+  animation: cf-mail-a 3.2s ease-in-out infinite;
+}
+.cf-mail-b {
+  animation: cf-mail-b 3.2s ease-in-out infinite;
+}
+.cf-ping {
+  animation: cf-ping 1.6s ease-out infinite;
+}
+.cf-anim {
+  animation-play-state: paused;
+}
+[data-near] .cf-anim {
+  animation-play-state: running;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cf-anim {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+@keyframes cf-kenburns {
+  from { transform: scale(1); }
+  to { transform: scale(1.1); }
+}
+@keyframes cf-sweep {
+  0%, 55% { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+}
+@keyframes cf-bob {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-5px) rotate(4deg); }
+}
+@keyframes cf-grow {
+  0% { transform: scaleX(0); }
+  35%, 80% { transform: scaleX(1); }
+  100% { transform: scaleX(0); }
+}
+@keyframes cf-pan {
+  from { object-position: 0% 0%; }
+  to { object-position: 100% 100%; }
+}
+@keyframes cf-nudge {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(4px); }
+}
+@keyframes cf-blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+@keyframes cf-mail-a {
+  0%, 42% { opacity: 1; }
+  50%, 92% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes cf-mail-b {
+  0%, 42% { opacity: 0; }
+  50%, 92% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes cf-ping {
+  0% { transform: scale(0.7); opacity: 1; }
+  70%, 100% { transform: scale(1.8); opacity: 0; }
+}
