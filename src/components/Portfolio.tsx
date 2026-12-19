@@ -114,6 +114,11 @@ const Portfolio = ({ embedded = false, group }: { embedded?: boolean; group?: "c
         "Android app live on the Play Store with GPS geo-fenced attendance and push notifications",
       ],
       badge: "Production, Google Play",
+      video: {
+        src: "/videos/obsera-ad-film.mp4",
+        poster: "/videos/obsera-poster.jpg",
+        label: "Obsera product film",
+      },
     },
     {
       id: 103,
