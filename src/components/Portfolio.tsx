@@ -148,6 +148,11 @@ const Portfolio = ({ embedded = false, group }: { embedded?: boolean; group?: "c
       github: "https://github.com/ananthu-web/SportSpot",
       live: "https://sportspot-1.onrender.com",
       image: "/images/sportspot.png",
+      video: {
+        src: "/videos/sportspot-film.mp4",
+        poster: "/videos/sportspot-poster.jpg",
+        label: "SportSpot product film",
+      },
     },
   ];
 
