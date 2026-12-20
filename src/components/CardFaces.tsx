@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { Code2, FileText, GraduationCap, Mail, MailOpen, Send } from "lucide-react";
 
 /* ─────────────── Living card faces for the hero wheel ───────────────
@@ -15,6 +15,33 @@ const useMotionOk = () => {
   const [ok, setOk] = useState(false);
   useEffect(() => setOk(!prefersReducedMotion()), []);
   return ok;
+};
+
+/** play a video only while it is on screen (the wheel keeps unseen copies of cards) */
+const usePlayOnScreen = (vid: RefObject<HTMLVideoElement>, enabled: boolean) => {
+  useEffect(() => {
+    const v = vid.current;
+    if (!v || !enabled) return;
+    v.muted = true;
+    // Play only the one film that is on the front of the wheel: two or more
+    // decoding at once inside 3D-transformed cards halves the frame rate.
+    const host = v.closest("[data-wheel-card]");
+    const sync = () => {
+      if (!host || host.hasAttribute("data-near")) v.play().catch(() => {});
+      else v.pause();
+    };
+    const mo = host ? new MutationObserver(sync) : null;
+    if (host && mo) mo.observe(host, { attributes: true, attributeFilter: ["data-near"] });
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) sync();
+        else v.pause();
+      },
+      { threshold: 0.05 }
+    );
+    io.observe(v);
+    return () => { io.disconnect(); mo?.disconnect(); };
+  }, [vid, enabled]);
 };
 
 /* ── Me: slow push-in and a light sweep ── */
@@ -159,12 +186,7 @@ export const ExperienceFace = () => {
 export const CompanyFace = () => {
   const vid = useRef<HTMLVideoElement>(null);
   const live = useMotionOk();
-  useEffect(() => {
-    const v = vid.current;
-    if (!v) return;
-    v.muted = true;
-    if (live) v.play().catch(() => {});
-  }, [live]);
+  usePlayOnScreen(vid, live);
   return (
     <div className="relative w-full h-full bg-neutral-950 overflow-hidden">
       <video
@@ -195,29 +217,9 @@ export const CompanyFace = () => {
 
 /* ── Personal projects: the ExpenseTrack film plays inside the card ── */
 export const PersonalFace = () => {
-  const vid = useRef<HTMLVideoElement>(null);
-  const live = useMotionOk();
-  useEffect(() => {
-    const v = vid.current;
-    if (!v) return;
-    v.muted = true;
-    if (live) v.play().catch(() => {});
-  }, [live]);
   return (
     <div className="relative w-full h-full bg-neutral-900 overflow-hidden">
-      <video
-        ref={vid}
-        muted
-        loop
-        playsInline
-        disablePictureInPicture
-        preload="auto"
-        poster="/videos/expensetrack-poster.jpg"
-        aria-hidden="true"
-        className="absolute inset-0 w-full h-full object-cover"
-      >
-        <source src="/videos/expensetrack-film.mp4" type="video/mp4" />
-      </video>
+      <img src="/videos/expensetrack-poster.jpg" alt="" className="cf-anim cf-kenburns absolute inset-0 w-full h-full object-cover" />
       <span className="absolute bottom-0 inset-x-0 p-3 pt-10 bg-gradient-to-t from-black via-black/85 to-transparent">
         <span className="block font-display text-[0.5rem] uppercase tracking-[0.25em] text-primary">Side builds</span>
         <span className="block font-display text-base font-extrabold uppercase leading-none text-white mt-1">
