@@ -136,6 +136,11 @@ const Portfolio = ({ embedded = false, group }: { embedded?: boolean; group?: "c
       github: "https://github.com/ananthu-web/Expense-Tracker",
       live: "https://expense-tracker-xi-mauve-74.vercel.app",
       image: "/images/expensetrack.png",
+      video: {
+        src: "/videos/expensetrack-film.mp4",
+        poster: "/videos/expensetrack-poster.jpg",
+        label: "ExpenseTrack product film",
+      },
     },
     {
       id: 104,
