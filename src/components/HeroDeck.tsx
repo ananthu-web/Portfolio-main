@@ -965,7 +965,17 @@ const CardView = ({
                           <img src="/images/ananthu-card.jpg" alt="" className="w-full h-full object-cover grayscale contrast-125" />
                         )}
                         {look.media === "screen" && (
-                          <img src="/images/expensetrack.png" alt="" className="cf-anim cf-pan w-full h-full object-cover" />
+                          <video
+                            muted
+                            loop
+                            autoPlay
+                            playsInline
+                            disablePictureInPicture
+                            poster="/videos/expensetrack-poster.jpg"
+                            className="w-full h-full object-cover"
+                          >
+                            <source src="/videos/expensetrack-film.mp4" type="video/mp4" />
+                          </video>
                         )}
                         {look.media === "video" && (
                           <video

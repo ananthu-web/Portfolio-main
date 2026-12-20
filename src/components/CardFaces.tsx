@@ -193,25 +193,42 @@ export const CompanyFace = () => {
   );
 };
 
-/* ── Personal projects: a tall app screen scrolls past, like using it ── */
-export const PersonalFace = () => (
-  <div className="relative w-full h-full bg-neutral-900 overflow-hidden">
-    <img
-      src="/images/expensetrack.png"
-      alt=""
-      className="cf-anim cf-scroll-y absolute left-0 top-0 w-full h-[170%] object-cover object-top opacity-80"
-    />
-    <span aria-hidden="true" className="cf-anim cf-sweep absolute inset-0" />
-    <span className="absolute bottom-0 inset-x-0 p-3 bg-gradient-to-t from-black via-black/80 to-transparent">
-      <span className="block font-display text-[0.5rem] uppercase tracking-[0.25em] text-primary">Side builds</span>
-      <span className="block font-display text-base font-extrabold uppercase leading-none text-white mt-1">
-        Personal
-        <br />
-        Projects
+/* ── Personal projects: the ExpenseTrack film plays inside the card ── */
+export const PersonalFace = () => {
+  const vid = useRef<HTMLVideoElement>(null);
+  const live = useMotionOk();
+  useEffect(() => {
+    const v = vid.current;
+    if (!v) return;
+    v.muted = true;
+    if (live) v.play().catch(() => {});
+  }, [live]);
+  return (
+    <div className="relative w-full h-full bg-neutral-900 overflow-hidden">
+      <video
+        ref={vid}
+        muted
+        loop
+        playsInline
+        disablePictureInPicture
+        preload="auto"
+        poster="/videos/expensetrack-poster.jpg"
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full object-cover"
+      >
+        <source src="/videos/expensetrack-film.mp4" type="video/mp4" />
+      </video>
+      <span className="absolute bottom-0 inset-x-0 p-3 pt-10 bg-gradient-to-t from-black via-black/85 to-transparent">
+        <span className="block font-display text-[0.5rem] uppercase tracking-[0.25em] text-primary">Side builds</span>
+        <span className="block font-display text-base font-extrabold uppercase leading-none text-white mt-1">
+          Personal
+          <br />
+          Projects
+        </span>
       </span>
-    </span>
-  </div>
-);
+    </div>
+  );
+};
 
 /* ── Education: rings spread from the cap, which bobs; stars twinkle ── */
 export const EducationFace = () => (
