@@ -121,6 +121,29 @@ const Portfolio = ({ embedded = false, group }: { embedded?: boolean; group?: "c
       },
     },
     {
+      id: 105,
+      title: "StudyDesk",
+      kind: "Freelance · Client project",
+      description:
+        "A study workspace for students that works on phone and desktop. It keeps subjects, PDFs, notes, a focus timer, a planner and a calendar in one place. Built as one full-stack Next.js 16 app with TypeScript and MongoDB.",
+      role: "I designed and built it.",
+      categories: ["Frontend", "Backend"],
+      technologies: ["Next.js 16", "React 19", "TypeScript", "MongoDB", "Better Auth", "Tailwind CSS 4", "Backblaze B2", "PDF.js"],
+      features: [
+        "Subjects with nested folders, links and private PDF uploads, read inside the app",
+        "Quick notes that save as you type",
+        "Focus timer with 45-minute study and 10-minute break sessions, timed on the server",
+        "Planner with day, week and month views, linked to the focus timer",
+        "Email and password login with database-backed sessions and rate limits",
+        "Light and dark themes",
+      ],
+      video: {
+        src: "/videos/studydesk-film.mp4",
+        poster: "/videos/studydesk-poster.jpg",
+        label: "StudyDesk product film",
+      },
+    },
+    {
       id: 103,
       title: "ExpenseTrack",
       kind: "Finance app · Web, iOS, Android",
